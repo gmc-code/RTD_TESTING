@@ -19,12 +19,17 @@ def visit_wordjumble_html(self, node):
     theme_class = f"theme-{chosen_theme}" if chosen_theme else ""
     color_class = f"wj-color-{chosen_color}"
     style_class = f"wj-style-{chosen_style}"
+    tiles_class = "wj-mode-tiles" if node.get("tiles") else ""
+    upper_class = "wj-uppercase" if node.get("uppercase") else ""
+    fit_class = "wj-fit" if node.get("fit") else ""
 
     classes = " ".join(
-        filter(None, ["wordjumble-block", theme_class, color_class, style_class])
+        filter(None, ["wordjumble-block", theme_class, color_class, style_class, tiles_class, upper_class, fit_class])
     )
 
-    self.body.append(f'<div class="{classes}">')
+    scale = node.get("scale", 1)
+    style_attr = f' style="--wj-scale: {scale}"' if scale != 1 else ""
+    self.body.append(f'<div class="{classes}"{style_attr}>')
     self.body.append(
         f'<div class="wordjumble-instructions">{node.get("instructions", "")}</div>'
     )
@@ -51,6 +56,10 @@ class WordJumbleDirective(SphinxDirective):
         "instructions": directives.unchanged,
         "color": directives.unchanged,
         "style": directives.unchanged,
+        "tiles": directives.flag,  # Show each word as coloured letter tiles to swap/drag
+        "uppercase": directives.flag,  # Show all words (and answers) in capital letters
+        "fit": directives.flag,  # Shrink the tiles of long words so each word fits on one line
+        "size": directives.unchanged,  # small, medium, large, x-large, xx-large or a % such as 150%
     }
 
     def _jumble_word(self, word, num_letters, keep_first, keep_first_two, keep_last, shuffle_mode):
@@ -167,6 +176,62 @@ class WordJumbleDirective(SphinxDirective):
 
         return jumbled_result
 
+    def _tiles_html(self, word, jumbled, keep_first, keep_first_two, keep_last):
+        """Build a row of letter tiles. Kept first/last letters are locked in place."""
+        length = len(word)
+        locked = set()
+        if keep_first_two:
+            prefix = 2 if length >= 3 else 1
+        elif keep_first:
+            prefix = 1
+        else:
+            prefix = 0
+        for i in range(min(prefix, length)):
+            if jumbled[i] == word[i]:
+                locked.add(i)
+            else:
+                break
+        if keep_last and length > 1 and jumbled[-1] == word[-1]:
+            locked.add(length - 1)
+
+        tiles = []
+        for i, ch in enumerate(jumbled):
+            if i in locked:
+                tiles.append(
+                    f'<span class="wj-tile wj-locked" title="This letter stays here">'
+                    f'{html.escape(ch)}</span>'
+                )
+            else:
+                tiles.append(
+                    f'<button type="button" class="wj-tile wj-tc-{i % 12}">'
+                    f'{html.escape(ch)}</button>'
+                )
+        return (
+            f'<span class="wj-item wj-tile-item" data-answer="{html.escape(word)}">'
+            f'<span class="wj-tiles">{"".join(tiles)}</span>'
+            f'</span>'
+        )
+
+    SIZES = {"small": 0.85, "medium": 1, "large": 1.3, "x-large": 1.6, "xx-large": 2}
+
+    def _scale(self, value):
+        """:size: as a name or a percentage (e.g. 150%) -> scale factor."""
+        text = (value or "medium").strip().lower().replace("xlarge", "x-large")
+        if text in self.SIZES:
+            return self.SIZES[text]
+        try:
+            number = float(text.rstrip("%"))
+            if text.endswith("%") or number > 4:
+                number /= 100
+            if 0.5 <= number <= 4:
+                return round(number, 3)
+        except ValueError:
+            pass
+        raise self.error(
+            f'wordjumble: unknown :size: "{value}". Use small, medium, large, '
+            'x-large, xx-large or a percentage such as 150%.'
+        )
+
     def run(self):
         full_text = "\n".join(self.content)
         node = wordjumble_node()
@@ -200,11 +265,26 @@ class WordJumbleDirective(SphinxDirective):
             chosen_style = "filled"
         node["style"] = chosen_style
 
-        node["instructions"] = html.escape(
-            self.options.get(
-                "instructions",
-                "Unjumble each word by typing the correct spelling in the box next to it.",
+        use_tiles = "tiles" in self.options
+        node["tiles"] = use_tiles
+
+        node["fit"] = "fit" in self.options
+        node["scale"] = self._scale(self.options.get("size", "medium"))
+
+        use_uppercase = "uppercase" in self.options
+        node["uppercase"] = use_uppercase
+
+        if use_tiles:
+            default_instructions = (
+                "Put the letters of each word in the right order. Click two tiles to "
+                "swap them, or drag a tile to a new position."
             )
+        else:
+            default_instructions = (
+                "Unjumble each word by typing the correct spelling in the box next to it."
+            )
+        node["instructions"] = html.escape(
+            self.options.get("instructions", default_instructions)
         )
 
         token_pattern = re.compile(r"(\w+)|([^\w\s]+|\s+)")
@@ -214,19 +294,26 @@ class WordJumbleDirective(SphinxDirective):
             word_group, symbol_group = match.groups()
 
             if word_group:
+                if use_uppercase:
+                    word_group = word_group.upper()
                 jumbled = self._jumble_word(
                     word_group, num_letters, keep_first, keep_first_two, keep_last, shuffle_mode
                 )
                 escaped_orig = html.escape(word_group)
                 escaped_jumbled = html.escape(jumbled)
 
-                item_html = (
-                    f'<span class="wj-item">'
-                    f'<span class="wj-word">{escaped_jumbled}</span>'
-                    f'<input type="text" class="wj-input" data-answer="{escaped_orig}" '
-                    f'autocomplete="off" spellcheck="false" />'
-                    f'</span>'
-                )
+                if use_tiles:
+                    item_html = self._tiles_html(
+                        word_group, jumbled, keep_first, keep_first_two, keep_last
+                    )
+                else:
+                    item_html = (
+                        f'<span class="wj-item">'
+                        f'<span class="wj-word">{escaped_jumbled}</span>'
+                        f'<input type="text" class="wj-input" data-answer="{escaped_orig}" '
+                        f'autocomplete="off" spellcheck="false" />'
+                        f'</span>'
+                    )
                 html_tokens.append(item_html)
             elif symbol_group:
                 if symbol_group.isspace():
@@ -254,7 +341,7 @@ def setup(app):
     app.add_css_file("wordjumble.css")
 
     return {
-        "version": "1.4",
+        "version": "1.5",
         "parallel_read_safe": True,
         "parallel_write_safe": True,
     }

@@ -4,6 +4,7 @@ WordJumble
 
 The wordjumble directive creates an interactive text unscrambling exercise.
 Words in the input text are automatically jumbled, rendering an interactive input text box to the right of each word for student entry and answer validation.
+With the ``:tiles:`` option, each word is shown as coloured letter tiles that students click to swap or drag into order.
 
 ----
 
@@ -72,6 +73,28 @@ Options for the wordjumble directive
      - ``filled``
      - | Container border variant.
        | Options are ``filled``,  or ``plain``.
+   * - ``:tiles:``
+     - flag
+     - *None*
+     - | Shows each word as coloured letter tiles instead of a text box.
+       | Click two tiles to swap them, or drag a tile to a new position.
+   * - ``:uppercase:``
+     - flag
+     - *None*
+     - | Shows every word in capital letters, in both the jumbled words
+       | and the answers. Works with the text box and with ``:tiles:``.
+   * - ``:size:``
+     - string
+     - ``medium``
+     - | Size of the letters, tiles and text boxes.
+       | ``small`` (85%), ``medium`` (100%), ``large`` (130%),
+       | ``x-large`` (160%), ``xx-large`` (200%), or a percentage such as ``150%``.
+   * - ``:fit:``
+     - flag
+     - *None*
+     - | With ``:tiles:``, keeps each word on one line. A word that is too wide
+       | gets narrower tiles, then smaller letters, until it fits. Short words
+       | stay at the ``:size:`` setting. Re-fits when the window is resized.
 
 | Minimum Scramble Rule: A minimum of 2 letters will always be jumbled per word.
 | Anti-Identity Guarantee: If a shuffle, using specified options produces the original word, it automatically retries. If it fails repeatedly, it falls back to a shuffle to ensure the word is never displayed unshuffled.
@@ -286,3 +309,186 @@ Example 7: Theme
 
     nucleus membrane
 
+----
+
+Example 8: Letter Tiles (:tiles:)
+---------------------------------
+
+| Uses ``:tiles:`` to show each word as a row of coloured letter tiles instead of a text box. Each letter has its own colour, which moves with it.
+| Click one tile, then another tile in the same word, to swap them. Or drag a tile to a new position (works with a mouse or a finger on a touch screen).
+| Click "Check" to mark each word: correct words get a green border and a tick, incorrect words show the right spelling. "Reset" puts the tiles back in their starting order.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+
+        energy circuit battery
+
+.. wordjumble::
+    :tiles:
+
+    energy circuit battery
+
+| Combines ``:tiles:`` with ``:keep-first:`` and ``:keep-last:``. Kept letters show as grey dashed tiles that can't be moved.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :keep-first:
+        :keep-last:
+
+        resistor voltage current
+
+.. wordjumble::
+    :tiles:
+    :keep-first:
+    :keep-last:
+
+    resistor voltage current
+
+| Combines ``:tiles:`` with ``:letters: 3`` so only three letters per word are moved, which suits long words.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :letters: 3
+
+        photosynthesis chlorophyll respiration
+
+.. wordjumble::
+    :tiles:
+    :letters: 3
+
+    photosynthesis chlorophyll respiration
+
+| Combines ``:tiles:`` with ``:shuffle: alpha``, a colour, the ``light`` theme and custom instructions.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :shuffle: alpha
+        :color: green
+        :theme: light
+        :instructions: Put the letters in order to name these parts of a plant cell:
+
+        nucleus vacuole membrane
+
+.. wordjumble::
+    :tiles:
+    :shuffle: alpha
+    :color: green
+    :theme: light
+    :instructions: Put the letters in order to name these parts of a plant cell:
+
+    nucleus vacuole membrane
+
+----
+
+Example 9: Capital Letters (:uppercase:)
+-----------------------------------------
+
+| ``:uppercase:`` shows every word in capital letters. It works with both the text box and ``:tiles:``. Typed answers are shown in capitals and are marked correct whatever case is typed.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :uppercase:
+        :keep-first:
+        :keep-last:
+        :letters: 2
+
+        energy potential kinetic
+
+.. wordjumble::
+    :tiles:
+    :uppercase:
+    :keep-first:
+    :keep-last:
+    :letters: 2
+
+    energy potential kinetic
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :uppercase:
+
+        mitochondria nucleus
+
+.. wordjumble::
+    :uppercase:
+
+    mitochondria nucleus
+
+----
+
+Example 10: Bigger Letters (:size:)
+-----------------------------------------
+
+| ``:size:`` makes the letters, tiles and text boxes bigger or smaller. Use a name or a percentage.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :size: large
+        :keep-first:
+        :keep-last:
+        :letters: 2
+
+        energy potential kinetic
+
+.. wordjumble::
+    :tiles:
+    :size: large
+    :keep-first:
+    :keep-last:
+    :letters: 2
+
+    energy potential kinetic
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :size: 150%
+
+        mitochondria nucleus
+
+.. wordjumble::
+    :size: 150%
+
+    mitochondria nucleus
+
+----
+
+Example 11: Fit Long Words (:fit:)
+-----------------------------------------
+
+| ``:fit:`` shrinks only the words that are too wide for the page, so long words stay on one line while short words keep the ``:size:`` setting.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :size: x-large
+        :fit:
+        :keep-first:
+        :keep-last:
+        :letters: 2
+
+        cell photosynthesis electromagnetic biodiversity
+
+.. wordjumble::
+    :tiles:
+    :size: x-large
+    :fit:
+    :keep-first:
+    :keep-last:
+    :letters: 2
+
+    cell photosynthesis electromagnetic biodiversity
