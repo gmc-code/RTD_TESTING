@@ -29,7 +29,8 @@ def visit_wordjumble_html(self, node):
 
     scale = node.get("scale", 1)
     style_attr = f' style="--wj-scale: {scale}"' if scale != 1 else ""
-    self.body.append(f'<div class="{classes}"{style_attr}>')
+    auto_attr = ' data-auto-feedback="true"' if node.get("auto_feedback") else ""
+    self.body.append(f'<div class="{classes}"{style_attr}{auto_attr}>')
     self.body.append(
         f'<div class="wordjumble-instructions">{node.get("instructions", "")}</div>'
     )
@@ -58,6 +59,7 @@ class WordJumbleDirective(SphinxDirective):
         "style": directives.unchanged,
         "tiles": directives.flag,  # Show each word as coloured letter tiles to swap/drag
         "uppercase": directives.flag,  # Show all words (and answers) in capital letters
+        "auto-feedback": directives.flag,  # Start with Auto feedback switched on
         "fit": directives.flag,  # Shrink the tiles of long words so each word fits on one line
         "size": directives.unchanged,  # small, medium, large, x-large, xx-large or a % such as 150%
     }
@@ -269,6 +271,7 @@ class WordJumbleDirective(SphinxDirective):
         node["tiles"] = use_tiles
 
         node["fit"] = "fit" in self.options
+        node["auto_feedback"] = "auto-feedback" in self.options
         node["scale"] = self._scale(self.options.get("size", "medium"))
 
         use_uppercase = "uppercase" in self.options

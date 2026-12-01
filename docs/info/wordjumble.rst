@@ -95,11 +95,17 @@ Options for the wordjumble directive
      - | With ``:tiles:``, keeps each word on one line. A word that is too wide
        | gets narrower tiles, then smaller letters, until it fits. Short words
        | stay at the ``:size:`` setting. Re-fits when the window is resized.
+   * - ``:auto-feedback:``
+     - flag
+     - *None*
+     - | Starts with the **Auto feedback** button switched on.
+       | Students can still switch it off.
 
 | Minimum Scramble Rule: A minimum of 2 letters will always be jumbled per word.
 | Anti-Identity Guarantee: If a shuffle, using specified options produces the original word, it automatically retries. If it fails repeatedly, it falls back to a shuffle to ensure the word is never displayed unshuffled.
 | Dynamic Input Box Sizing: Text boxes automatically size themselves based on the character length of the target word.
 | Answer Verification: Click the "Check" button to validate entries. Incorrect entries reveal the correct spelling in green.
+| Auto Feedback: The "Auto feedback" button marks each word green and locks it as soon as it is correct, and shows how many words are done. Wrong words are not marked until "Check" is pressed.
 
 ----
 
@@ -492,3 +498,42 @@ Example 11: Fit Long Words (:fit:)
     :letters: 2
 
     cell photosynthesis electromagnetic biodiversity
+
+----
+
+Example 12: Auto Feedback (:auto-feedback:)
+--------------------------------------------
+
+| Every wordjumble has an **Auto feedback** button. When it is on, each word turns green and locks as soon as it is correct, and a counter shows how many are done. ``:auto-feedback:`` switches it on from the start.
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :tiles:
+        :auto-feedback:
+        :keep-first:
+        :keep-last:
+        :letters: 2
+
+        energy potential kinetic
+
+.. wordjumble::
+    :tiles:
+    :auto-feedback:
+    :keep-first:
+    :keep-last:
+    :letters: 2
+
+    energy potential kinetic
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :auto-feedback:
+
+        mitochondria nucleus
+
+.. wordjumble::
+    :auto-feedback:
+
+    mitochondria nucleus

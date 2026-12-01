@@ -12,7 +12,8 @@
 }
 
 .wordjumble-btn-score,
-.wordjumble-btn-reset {
+.wordjumble-btn-reset,
+.wordjumble-btn-auto {
   padding: 0.45rem 0.9rem;
   font-size: 0.95rem;
   font-weight: 500;
@@ -233,7 +234,7 @@
   align-items: center;
   justify-content: center;
   width: 2.1em;
-  height: 2.3em;
+  height: 2.0em;
   padding: 0;
   margin: 0;
   font-family: "Consolas", "Courier New", Courier, monospace;
@@ -333,3 +334,17 @@
   border-bottom-width: 3px;
   border-radius: 5px;
 }
+
+/* Auto feedback toggle: correct words are marked as soon as they are done */
+.wordjumble-btn-auto {
+  background-color: #ffffff;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+.wordjumble-btn-auto:hover { background-color: #f8fafc; color: #1e293b; }
+.wordjumble-btn-auto[aria-pressed="true"] {
+  background-color: #dcfce7;
+  color: #15803d;
+  border-color: #22c55e;
+}
+.wordjumble-btn-auto:disabled { opacity: 0.5; cursor: not-allowed; }
