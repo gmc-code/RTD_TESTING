@@ -48,6 +48,10 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/lever.rst
     info/circuit.rst
     info/gifscene.rst
+    info/particles.rst
+    info/chemchange.rst
+    info/reactiontype.rst
+    info/massconservation.rst
 
 
 

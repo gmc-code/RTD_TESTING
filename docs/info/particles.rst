@@ -1,0 +1,616 @@
+================================================
+Particles
+================================================
+
+The particles directive draws particle diagrams in boxes. Atoms are coloured circles, and the atoms in a molecule overlap. Particles are spread out in a gas, jumbled together at the bottom of a liquid and packed in rows at the bottom of a solid. A key shows which atom each colour stands for.
+
+With no content, a set of boxes is made from box types such as an element, a compound and a mixture, and students classify each box. With content, each line is one box and lists the particles in it, e.g. a before and after picture of a reaction.
+
+The diagrams are drawn by the page using a "seed", so the same page always shows the same picture. With ``:dynamic:`` a "New set" button draws different boxes.
+
+Syntax
+-------------------
+
+.. code-block:: rst
+
+    .. particles::
+
+A set of six boxes (one of each box type) to classify as element, compound or mixture.
+
+.. code-block:: rst
+
+    .. particles::
+
+        label (state): count formula, count formula
+        label (state): count formula
+
+Each line of content is one box:
+
+.. list-table::
+   :widths: 18 82
+   :header-rows: 1
+
+   * - Part
+     - Description
+   * - ``label``
+     - | Optional name above the box, followed by a colon, e.g. ``Before:``.
+       | Without a label the boxes are lettered A, B, C ...
+   * - ``(state)``
+     - | Optional ``(gas)``, ``(liquid)`` or ``(solid)`` after the label,
+       | to draw this box in a different state from ``:state:``,
+       | e.g. ``Ice (solid): 24 H2O``.
+   * - ``count formula``
+     - | The number of particles and the formula, separated by commas,
+       | e.g. ``6 H2, 3 O2``. ``H2 x 6`` and ``H2 6`` also work.
+       | ``empty`` gives an empty box for students to draw in.
+
+Particles that can be drawn
+------------------------------
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Kind
+     - Formulas
+   * - Elements made of single atoms
+     - ``He`` ``Ne`` ``Ar`` ``Kr`` ``Hg`` ``Cu`` ``Fe`` ``Mg`` ``Al`` ``Na`` ``C``
+   * - Elements made of molecules
+     - ``H2`` ``O2`` ``N2`` ``Cl2`` ``F2`` ``Br2`` ``I2`` ``O3``
+   * - Compounds
+     - ``H2O`` ``CO2`` ``CO`` ``NH3`` ``CH4`` ``HCl`` ``HF`` ``NO`` ``NO2`` ``SO2`` ``H2S`` ``CCl4``
+
+Box types for generated sets
+------------------------------
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Type
+     - Box
+   * - ``atoms``
+     - An element made of single atoms, e.g. helium.
+   * - ``molecules``
+     - An element made of molecules, e.g. oxygen (O\ :sub:`2`).
+   * - ``compound``
+     - A compound, e.g. water or carbon dioxide.
+   * - ``mix-elements``
+     - A mixture of two elements.
+   * - ``mix-compounds``
+     - A mixture of two compounds.
+   * - ``mix-element-compound``
+     - A mixture of an element and a compound.
+
+Options for the particles directive
+--------------------------------------
+
+.. list-table::
+   :widths: 22 16 14 48
+   :header-rows: 1
+
+   * - Option
+     - Type
+     - Default
+     - Description
+   * - ``:title:``
+     - string
+     - None
+     - Title shown above the boxes.
+   * - ``:task:``
+     - ``classify`` or ``none``
+     - by content
+     - | ``classify`` puts answer buttons under each box. It is the default
+       | with no content. ``none`` just draws the boxes, the default with content.
+   * - ``:types:``
+     - list
+     - all six
+     - | Box types for a generated set, separated by commas,
+       | e.g. ``compound, mix-compounds``.
+   * - ``:boxes:``
+     - 1 to 12
+     - one per type
+     - | Number of boxes in a generated set. With more boxes than types,
+       | each type is used once and the rest are chosen at random.
+   * - ``:answers:``
+     - ``simple`` or ``detailed``
+     - ``simple``
+     - | ``simple``: Element, Compound or Mixture.
+       | ``detailed``: a list with all six box types,
+       | e.g. "Mixture of an element and a compound".
+   * - ``:state:``
+     - ``gas``, ``liquid`` or ``solid``
+     - ``gas``
+     - State of the particles in every box.
+   * - ``:columns:``
+     - 1 to 6
+     - ``3``
+     - Boxes in each row.
+   * - ``:size:``
+     - | ``small``, ``medium``,
+       | ``large``, ``x-large``
+       | or 6 to 24
+     - ``medium``
+     - | Size of the atoms. A number gives an exact size: ``small`` is 8,
+       | ``medium`` 10.5, ``large`` 13 and ``x-large`` 16.
+       | Smaller atoms fit more particles in a box; bigger atoms make
+       | symbols easier to read.
+   * - ``:atom-sizes:``
+     - ``real`` or ``equal``
+     - ``real``
+     - | ``real``: atoms have different sizes, e.g. hydrogen is small and
+       | chlorine is big. ``equal``: every atom is the same size, so every
+       | symbol is the same size.
+   * - ``:key:``
+     - ``names``, ``symbols`` or ``none``
+     - ``names``
+     - | ``names``: "Oxygen atom". ``symbols``: "O".
+       | ``none`` hides the key.
+   * - ``:symbols:``
+     - flag
+     - Off
+     - | If present, writes the element symbol on each atom.
+       | Small atoms such as hydrogen are drawn a little bigger
+       | so their symbol fits.
+   * - ``:palette:``
+     - ``colour`` or ``grey``
+     - ``colour``
+     - | ``grey`` uses shades of grey and patterns,
+       | for printing on a black and white printer.
+   * - ``:dynamic:``
+     - flag
+     - Off
+     - | If present, adds a "New set" button that draws different boxes.
+       | With content the button is "Redraw": the same particles in new places.
+   * - ``:seed:``
+     - number
+     - from the page
+     - | Starting picture. Change the number to get a different picture
+       | that stays the same every time the page is built.
+   * - ``:arrow:``
+     - string
+     - None
+     - | Puts the boxes in one row with an arrow between them,
+       | with the text above each arrow, e.g. ``:arrow: heat``.
+       | Labels separated by commas give each arrow its own label,
+       | e.g. ``:arrow: melting, boiling``.
+   * - ``:back-arrow:``
+     - string
+     - None
+     - | Adds a second arrow pointing back under each arrow,
+       | with its label below, e.g. ``:back-arrow: freezing, condensation``.
+   * - ``:layout:``
+     - ``grid`` or ``cycle``
+     - ``grid``
+     - | ``cycle`` draws exactly three boxes in a triangle: the first at the
+       | bottom left, the second at the bottom right and the third at the top,
+       | with arrows between each pair. ``:arrow:`` labels go in the order
+       | first → second, second → third, first → third; ``:back-arrow:``
+       | labels go the other way in the same order.
+   * - ``:no-solution:``
+     - flag
+     - Off
+     - If present, hides the "Show answer" button.
+   * - ``:no-labels:``
+     - flag
+     - Off
+     - If present, the boxes are not lettered.
+   * - ``:no-size-buttons:``
+     - flag
+     - Off
+     - If present, hides the − and + "Particle size" buttons.
+   * - ``:no-png:``
+     - flag
+     - Off
+     - If present, hides the "Save PNG" button.
+
+
+| **Answers**: The answer for each box is worked out from the particles in it. One kind of particle made of one kind of atom is an element; one kind of particle with different atoms joined together is a compound; more than one kind of particle is a mixture. So every new set can be checked.
+| **Check**: Marks each box right or wrong and gives a score.
+| **Show answer**: Fills in the answers and explains each one. Answers are then locked until "Start again" or "New set" is pressed.
+| **Particle size**: The − and + buttons make the particles smaller or bigger, e.g. to read the symbols on the board. The boxes keep the same particles and any answers already chosen. ``:size:`` sets the starting size.
+| **Same colours**: Each kind of atom always has the same colour, e.g. oxygen is red and hydrogen is white, so the key is the same for every box.
+| **Print**: The Print button prints just the boxes and key, with an answer line under each box. Print before answering for a worksheet, or after "Show answer" for the answer sheet.
+| **Save PNG**: Saves the title, key and boxes as a picture (PNG file) to put in a Word document, PowerPoint or test. Answer lines are included for a classify task. Save before answering for a worksheet picture, or after "Show answer" for the answers.
+| **Questions about the boxes**: Put the directive inside an :doc:`activitygroup <activitygroup>` to follow it with questions, which can stay locked until all the boxes are correct.
+
+
+----
+
+Example 1: Element, compound or mixture
+------------------------------------------
+
+| With no content, one box of each type is drawn in a random order. ``:dynamic:`` adds a "New set" button so students can practise with as many sets as they like.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Element, compound or mixture?
+        :dynamic:
+
+.. particles::
+    :title: Element, compound or mixture?
+    :dynamic:
+
+----
+
+Example 2: Detailed answers
+------------------------------------------
+
+| ``:answers: detailed`` asks which of the six box types each box shows.
+
+.. code-block:: rst
+
+    .. particles::
+        :answers: detailed
+        :dynamic:
+
+.. particles::
+    :answers: detailed
+    :dynamic:
+
+----
+
+Example 3: Mixtures only, with symbols
+------------------------------------------
+
+| ``:types:`` chooses the box types. ``:symbols:`` writes the symbol on each atom and ``:key: symbols`` shortens the key.
+
+.. code-block:: rst
+
+    .. particles::
+        :types: mix-elements, mix-compounds, mix-element-compound
+        :boxes: 3
+        :answers: detailed
+        :symbols:
+        :key: symbols
+        :dynamic:
+
+.. particles::
+    :types: mix-elements, mix-compounds, mix-element-compound
+    :boxes: 3
+    :answers: detailed
+    :symbols:
+    :key: symbols
+    :dynamic:
+
+----
+
+Example 4: Big atoms with symbols
+------------------------------------------
+
+| ``:size: x-large`` and ``:atom-sizes: equal`` make every atom big and the same size, so all the symbols are easy to read. Fewer particles fit in each box at this size.
+
+.. code-block:: rst
+
+    .. particles::
+        :types: atoms, compound, mix-element-compound
+        :boxes: 3
+        :symbols:
+        :size: x-large
+        :atom-sizes: equal
+        :key: symbols
+        :dynamic:
+
+.. particles::
+    :types: atoms, compound, mix-element-compound
+    :boxes: 3
+    :symbols:
+    :size: x-large
+    :atom-sizes: equal
+    :key: symbols
+    :dynamic:
+
+----
+
+Example 5: Choosing the atom size
+------------------------------------------
+
+| ``:size:`` sets how big the atoms are. The same two boxes are drawn below at three sizes. Bigger atoms make the symbols easier to read, but fewer particles fit in each box. The − and + buttons under each set change the size on the page.
+
+| ``:size: small``
+
+.. code-block:: rst
+
+    .. particles::
+        :size: small
+        :symbols:
+        :key: symbols
+        :seed: 5
+
+        Methane: 5 CH4
+        Hydrogen chloride: 6 HCl
+
+.. particles::
+    :size: small
+    :symbols:
+    :key: symbols
+    :seed: 5
+
+    Methane: 5 CH4
+    Hydrogen chloride: 6 HCl
+
+| ``:size: large``
+
+.. code-block:: rst
+
+    .. particles::
+        :size: large
+        :symbols:
+        :key: symbols
+        :seed: 5
+
+        Methane: 5 CH4
+        Hydrogen chloride: 6 HCl
+
+.. particles::
+    :size: large
+    :symbols:
+    :key: symbols
+    :seed: 5
+
+    Methane: 5 CH4
+    Hydrogen chloride: 6 HCl
+
+| ``:size: 20`` (a number gives an exact size; ``medium`` is 10.5)
+
+.. code-block:: rst
+
+    .. particles::
+        :size: 20
+        :symbols:
+        :key: symbols
+        :seed: 5
+
+        Methane: 3 CH4
+        Hydrogen chloride: 4 HCl
+
+.. particles::
+    :size: 20
+    :symbols:
+    :key: symbols
+    :seed: 5
+
+    Methane: 3 CH4
+    Hydrogen chloride: 4 HCl
+
+----
+
+Example 6: Real or equal atom sizes
+------------------------------------------
+
+| With ``:atom-sizes: real`` (the default) atoms are different sizes, e.g. hydrogen is small and chlorine is big. With ``:atom-sizes: equal`` every atom is the same size, so every symbol is the same size.
+
+| ``:atom-sizes: real``
+
+.. code-block:: rst
+
+    .. particles::
+        :size: large
+        :symbols:
+        :key: symbols
+        :seed: 8
+
+        Methane: 4 CH4
+        Hydrogen chloride: 5 HCl
+
+.. particles::
+    :size: large
+    :symbols:
+    :key: symbols
+    :seed: 8
+
+    Methane: 4 CH4
+    Hydrogen chloride: 5 HCl
+
+| ``:atom-sizes: equal``
+
+.. code-block:: rst
+
+    .. particles::
+        :size: large
+        :atom-sizes: equal
+        :symbols:
+        :key: symbols
+        :seed: 8
+
+        Methane: 4 CH4
+        Hydrogen chloride: 5 HCl
+
+.. particles::
+    :size: large
+    :atom-sizes: equal
+    :symbols:
+    :key: symbols
+    :seed: 8
+
+    Methane: 4 CH4
+    Hydrogen chloride: 5 HCl
+
+----
+
+Example 7: Your own boxes to classify
+------------------------------------------
+
+| With content, ``:task: classify`` adds the answer buttons. The answers are worked out from the particles.
+
+.. code-block:: rst
+
+    .. particles::
+        :task: classify
+        :columns: 4
+
+        8 He
+        5 O2
+        6 CO2
+        4 N2, 4 O2
+
+.. particles::
+    :task: classify
+    :columns: 4
+
+    8 He
+    5 O2
+    6 CO2
+    4 N2, 4 O2
+
+----
+
+Example 8: Before and after a reaction
+------------------------------------------
+
+| ``:arrow:`` puts the boxes in a row with an arrow between them. The same number of each kind of atom is in both boxes, which shows conservation of mass.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Hydrogen burning in oxygen
+        :arrow: reacts
+        :dynamic:
+
+        Before: 6 H2, 3 O2
+        After: 6 H2O
+
+.. particles::
+    :title: Hydrogen burning in oxygen
+    :arrow: reacts
+    :dynamic:
+
+    Before: 6 H2, 3 O2
+    After: 6 H2O
+
+----
+
+Example 9: Ice, water and steam
+------------------------------------------
+
+| A state in brackets after each label draws that box as a solid, liquid or gas.
+
+.. code-block:: rst
+
+    .. particles::
+        :arrow:
+        :key: none
+
+        Ice (solid): 24 H2O
+        Water (liquid): 24 H2O
+        Steam (gas): 8 H2O
+
+.. particles::
+    :arrow:
+    :key: none
+
+    Ice (solid): 24 H2O
+    Water (liquid): 24 H2O
+    Steam (gas): 8 H2O
+
+----
+
+Example 10: Changes of state
+------------------------------------------
+
+| ``:arrow:`` with a label for each arrow, and ``:back-arrow:`` for the arrows going back, show the changes between solid, liquid and gas.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Changes of state
+        :arrow: melting, evaporation / boiling
+        :back-arrow: freezing, condensation
+        :key: none
+
+        Solid (solid): 24 H2O
+        Liquid (liquid): 24 H2O
+        Gas (gas): 8 H2O
+
+.. particles::
+    :title: Changes of state
+    :arrow: melting, evaporation / boiling
+    :back-arrow: freezing, condensation
+    :key: none
+
+    Solid (solid): 24 H2O
+    Liquid (liquid): 24 H2O
+    Gas (gas): 8 H2O
+
+----
+
+Example 11: Change of state cycle
+------------------------------------------
+
+| ``:layout: cycle`` puts the three states in a triangle with arrows both ways between each pair, so sublimation (solid to gas) and deposition (gas to solid) can be shown too.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: The change of state cycle
+        :layout: cycle
+        :arrow: melting, evaporation / boiling, sublimation
+        :back-arrow: freezing, condensation, deposition
+        :key: none
+
+        Solid (solid): 24 H2O
+        Liquid (liquid): 24 H2O
+        Gas (gas): 8 H2O
+
+.. particles::
+    :title: The change of state cycle
+    :layout: cycle
+    :arrow: melting, evaporation / boiling, sublimation
+    :back-arrow: freezing, condensation, deposition
+    :key: none
+
+    Solid (solid): 24 H2O
+    Liquid (liquid): 24 H2O
+    Gas (gas): 8 H2O
+
+| Leave out the labels for a worksheet where the names of the changes are written in:
+
+.. code-block:: rst
+
+    .. particles::
+        :layout: cycle
+        :arrow:
+        :back-arrow:
+        :key: none
+        :seed: 3
+
+        Solid (solid): 24 H2O
+        Liquid (liquid): 24 H2O
+        Gas (gas): 8 H2O
+
+.. particles::
+    :layout: cycle
+    :arrow:
+    :back-arrow:
+    :key: none
+    :seed: 3
+
+    Solid (solid): 24 H2O
+    Liquid (liquid): 24 H2O
+    Gas (gas): 8 H2O
+
+----
+
+Example 12: Worksheet for a black and white printer
+------------------------------------------------------
+
+| ``:palette: grey`` uses grey shades and patterns. ``:seed:`` fixes the picture, and an ``empty`` box is left for students to draw in. Print it with the Print button.
+
+.. code-block:: rst
+
+    .. particles::
+        :palette: grey
+        :seed: 12
+        :arrow: reacts
+
+        Before: 4 CH4, 8 O2
+        After: empty
+
+.. particles::
+    :palette: grey
+    :seed: 12
+    :arrow: reacts
+
+    Before: 4 CH4, 8 O2
+    After: empty

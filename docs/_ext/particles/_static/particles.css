@@ -1,0 +1,494 @@
+/* ==========================================================================
+   particles directive - particle diagrams in boxes
+   ========================================================================== */
+:root {
+  --pt-border: #cbd5e1;
+  --pt-text: #334155;
+  --pt-primary: #4f46e5;
+  --pt-primary-dark: #4338ca;
+  --pt-right: #16a34a;
+  --pt-wrong: #dc2626;
+}
+
+.particles-block {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  color: var(--pt-text);
+  max-width: 800px;
+}
+
+.particles-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+  color: #111827;
+}
+
+/* ---------- key ---------- */
+.particles-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.92rem;
+}
+
+.particles-key:empty { display: none; }
+
+.particles-key-title { font-weight: 700; }
+
+.particles-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.particles-key-svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: 0 0 auto;
+}
+
+/* ---------- boxes ---------- */
+.particles-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--particles-columns, 3), minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+/* boxes in one row with arrows between them (e.g. before and after) */
+.particles-grid.particles-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+
+.particles-row .particles-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 260px;
+}
+
+.particles-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 8px;
+  padding: 0.3rem;
+  border: 2px solid transparent;
+}
+
+.particles-label {
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.2rem;
+  color: #111827;
+}
+
+.particles-block svg.particles-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.particles-frame {
+  fill: #ffffff;
+  stroke: #334155;
+  stroke-width: 2.5;
+}
+
+.particles-atom {
+  stroke: #1f2937;
+  stroke-width: 0.9;
+}
+
+.particles-shine {
+  fill: #ffffff;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.particles-symbol {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  fill: #111827;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.particles-symbol-light { fill: #ffffff; }
+
+/* symbols on a patterned (grey) atom get a white outline so they can be read */
+.particles-symbol-boxed {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 2.4px;
+}
+
+.particles-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  color: #334155;
+  padding-top: 1.2rem;
+  gap: 0.15rem;
+}
+
+.particles-arrow-svg {
+  display: block;
+  width: 100%;
+  height: 0.85rem;
+}
+
+.particles-arrow-svg line { stroke: #334155; stroke-width: 2.5; }
+.particles-arrow-svg polygon { fill: #334155; }
+
+.particles-arrow-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.particles-arrow-text:empty { display: none; }
+
+/* cycle layout: one picture with the three boxes and the arrows */
+.particles-grid.particles-cycle { display: block; }
+
+.particles-block svg.particles-cycle-svg {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.particles-cycle-label {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  fill: #111827;
+  text-anchor: middle;
+}
+
+.particles-cycle-text {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  fill: #334155;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.particles-cycle-arrow {
+  stroke: #334155;
+  stroke-width: 2.5;
+}
+
+.particles-is-fullscreen svg.particles-cycle-svg { max-width: 900px; }
+
+/* ---------- answers ---------- */
+.particles-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-top: 0.4rem;
+}
+
+.particles-btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--pt-border);
+  background: #ffffff;
+  color: var(--pt-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.particles-btn:hover:not(:disabled) {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.particles-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.particles-btn-primary {
+  background: var(--pt-primary);
+  border-color: var(--pt-primary);
+  color: #ffffff;
+}
+
+.particles-btn-primary:hover:not(:disabled) {
+  background: var(--pt-primary-dark);
+  border-color: var(--pt-primary-dark);
+}
+
+.particles-choice {
+  padding: 0.15rem 0.4rem;
+  font-size: 0.76rem;
+}
+
+.particles-choice.particles-choice-on,
+.particles-choice.particles-choice-on:hover:not(:disabled) {
+  background: #e0e7ff;
+  border-color: var(--pt-primary);
+  color: var(--pt-primary-dark);
+}
+
+.particles-choice.particles-choice-on:disabled { opacity: 0.9; }
+
+.particles-select {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--pt-border);
+  border-radius: 6px;
+  max-width: 100%;
+  background: #ffffff;
+}
+
+.particles-cell.particles-right { border-color: var(--pt-right); background: #f0fdf4; }
+.particles-cell.particles-wrong { border-color: var(--pt-wrong); background: #fef2f2; }
+
+.particles-mark {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 0;
+}
+
+.particles-mark:empty { display: none; }
+.particles-right .particles-mark { color: #15803d; }
+.particles-wrong .particles-mark { color: #b91c1c; }
+
+.particles-explain {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  margin-top: 0.3rem;
+  color: #1e3a8a;
+}
+
+.particles-explain:empty { display: none; }
+
+/* written answer line: only printed */
+.particles-answer-line { display: none; }
+
+.particles-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.8rem;
+}
+
+/* smaller buttons so the whole row fits on one line */
+.particles-controls .particles-btn {
+  font-size: 0.85rem;
+  padding: 0.32rem 0.55rem;
+  white-space: nowrap;
+}
+
+.particles-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.particles-size-label { margin-right: 0.15rem; }
+
+.particles-controls .particles-btn.particles-size-btn {
+  min-width: 1.9rem;
+  padding: 0.25rem 0.4rem;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+
+.particles-feedback {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.particles-feedback:empty { display: none; }
+
+.particles-feedback-good,
+.particles-feedback-bad,
+.particles-feedback-info {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid;
+}
+
+.particles-feedback-good { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+.particles-feedback-bad { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+.particles-feedback-info { background: #e0f2fe; border-color: #38bdf8; color: #0c4a6e; }
+
+.particles-instructions {
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+@media (max-width: 560px) {
+  .particles-grid:not(.particles-row) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- printing ---------- */
+@media print {
+  .particles-noprint { display: none !important; }
+
+  .particles-block {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    break-inside: avoid;
+  }
+
+  .particles-cell,
+  .particles-cell.particles-right,
+  .particles-cell.particles-wrong {
+    border-color: transparent;
+    background: none;
+    break-inside: avoid;
+  }
+
+  .particles-atom, .particles-key-svg, .particles-svg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .particles-answer-line {
+    display: block;
+    margin: 0.5rem auto 0 auto;
+    width: 85%;
+    min-height: 1.4em;
+    border-bottom: 1px solid #111827;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  body.particles-printing > *:not(.particles-print-host) { display: none !important; }
+  body.particles-printing { background: #ffffff; margin: 0; }
+}
+
+/* ---------- Full screen ---------- */
+.particles-fs-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  order: -1;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 0.35rem;
+  margin: 0 0 0.4rem 0;
+}
+
+.particles-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+
+.particles-fs-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.particles-fs-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.particles-fs-btn svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.particles-fs-zoom { display: none; }
+.particles-is-fullscreen .particles-fs-zoom { display: inline-flex; }
+
+.particles-is-fullscreen { background-color: #ffffff; }
+
+.particles-is-fullscreen.particles-is-fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1rem 3vw 2rem 3vw;
+  border-radius: 0;
+  overflow: auto;
+}
+
+.particles-is-fullscreen > :not(.particles-fs-toolbar) {
+  zoom: var(--particles-fs-zoom, 1.25);
+}
+
+.particles-is-fullscreen svg.particles-svg { max-width: 340px; }
+.particles-is-fullscreen .particles-row .particles-cell { max-width: 340px; }
+
+.particles-is-fullscreen .particles-fs-toolbar {
+  position: sticky;
+  top: -1rem;
+  z-index: 5;
+  padding: 0.4rem 0;
+  background: inherit;
+}
+
+.particles-is-pseudo.particles-is-pseudo {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  width: auto;
+  height: auto;
+}
+
+html.rtd-fs-lock,
+html.rtd-fs-lock body {
+  overflow: hidden;
+}
+
+@media print {
+  .particles-fs-toolbar { display: none !important; }
+}

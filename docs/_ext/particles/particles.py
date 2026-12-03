@@ -1,0 +1,303 @@
+"""particles - a Sphinx directive for particle diagrams in boxes.
+
+Particles (atoms and molecules) are drawn as coloured circles in square boxes,
+spread out as a gas, jumbled together as a liquid or in rows as a solid.
+
+With no content a set of boxes is made from box types (element, compound,
+mixture ...) and students classify each box:
+
+    .. particles::
+        :dynamic:
+
+With content, each line is one box and lists the particles in it:
+
+    .. particles::
+        :arrow: reacts
+
+        Before: 6 H2, 3 O2
+        After: 6 H2O
+
+The drawing is done in the browser by _static/particles.js with a seeded
+random number generator, so the same seed always gives the same picture.
+``:dynamic:`` adds a "New set" button that picks a new seed.  This module
+only checks the options and content and passes them to the page as JSON.
+"""
+
+import html
+import json
+import re
+import zlib
+from pathlib import Path
+
+from docutils import nodes
+from docutils.parsers.rst import directives
+from sphinx.util import logging
+from sphinx.util.docutils import SphinxDirective
+
+logger = logging.getLogger(__name__)
+
+MAX_BOXES = 12
+MAX_PARTICLES = 40      # in one box
+
+# Must match SPECIES in particles.js
+KNOWN_SPECIES = {
+    # elements made of single atoms
+    'He', 'Ne', 'Ar', 'Kr', 'Hg', 'Cu', 'Fe', 'Mg', 'Al', 'Na', 'C',
+    # elements made of molecules
+    'H2', 'O2', 'N2', 'Cl2', 'F2', 'Br2', 'I2', 'O3',
+    # compounds
+    'H2O', 'CO2', 'CO', 'NH3', 'CH4', 'HCl', 'NO', 'NO2', 'SO2', 'H2S',
+    'CCl4', 'HF',
+}
+
+BOX_TYPES = (
+    'atoms',                  # element made of single atoms
+    'molecules',              # element made of molecules
+    'compound',
+    'mix-elements',
+    'mix-compounds',
+    'mix-element-compound',
+)
+TYPE_ALIASES = {
+    'element-atoms': 'atoms',
+    'element-molecules': 'molecules',
+    'compounds': 'compound',
+    'mixture-elements': 'mix-elements',
+    'mixture-compounds': 'mix-compounds',
+    'mixture-element-compound': 'mix-element-compound',
+    'mix-compound-element': 'mix-element-compound',
+}
+
+STATES = ('gas', 'liquid', 'solid')
+SUBSCRIPTS = str.maketrans('₀₁₂₃₄₅₆₇₈₉', '0123456789')
+LABEL_STATE_RE = re.compile(r'\((gas|liquid|solid)\)', re.IGNORECASE)
+COUNT_FIRST_RE = re.compile(r'^(\d+)\s*[x×*]?\s*([A-Za-z0-9₀-₉]+)$')
+COUNT_LAST_RE = re.compile(r'^([A-Za-z0-9₀-₉]+)\s*[x×*]?\s*(\d+)$')
+
+
+def choice(values):
+    def convert(argument):
+        return directives.choice((argument or '').strip().lower(), values)
+    return convert
+
+
+SIZE_NAMES = ('small', 'medium', 'large', 'x-large')
+MIN_SIZE, MAX_SIZE = 6, 24
+
+
+def atom_size(argument):
+    """A size name, or a number from 6 to 24 (medium is 10.5)."""
+    text = (argument or '').strip().lower()
+    if text in SIZE_NAMES:
+        return text
+    try:
+        value = float(text)
+    except ValueError:
+        raise ValueError('expected %s or a number from %d to %d'
+                         % (', '.join(SIZE_NAMES), MIN_SIZE, MAX_SIZE))
+    if not MIN_SIZE <= value <= MAX_SIZE:
+        raise ValueError('expected a number from %d to %d' % (MIN_SIZE, MAX_SIZE))
+    return value
+
+
+def ranged_int(low, high):
+    def convert(argument):
+        value = directives.nonnegative_int(argument)
+        if not low <= value <= high:
+            raise ValueError('expected a whole number from %d to %d' % (low, high))
+        return value
+    return convert
+
+
+class ParticlesDirective(SphinxDirective):
+    has_content = True
+    required_arguments = 0
+    optional_arguments = 0
+
+    option_spec = {
+        'title': directives.unchanged,
+        'task': choice(('classify', 'none')),
+        'types': directives.unchanged,
+        'boxes': ranged_int(1, MAX_BOXES),
+        'answers': choice(('simple', 'detailed')),
+        'state': choice(STATES),
+        'columns': ranged_int(1, 6),
+        'size': atom_size,
+        'atom-sizes': choice(('real', 'equal')),
+        'no-size-buttons': directives.flag,
+        'no-png': directives.flag,
+        'key': choice(('names', 'symbols', 'none')),
+        'symbols': directives.flag,
+        'palette': choice(('colour', 'color', 'grey', 'gray')),
+        'dynamic': directives.flag,
+        'seed': directives.nonnegative_int,
+        'arrow': directives.unchanged,
+        'back-arrow': directives.unchanged,
+        'layout': choice(('grid', 'cycle')),
+        'no-solution': directives.flag,
+        'no-labels': directives.flag,
+    }
+
+    def _warn(self, message, *args):
+        logger.warning('particles: ' + message, *args, location=self.get_location())
+
+    def _parse_types(self):
+        text = self.options.get('types', '').strip()
+        if not text:
+            return list(BOX_TYPES)
+        types = []
+        for word in re.split(r'[,\s]+', text):
+            word = word.strip().lower()
+            if not word:
+                continue
+            word = TYPE_ALIASES.get(word, word)
+            if word not in BOX_TYPES:
+                self._warn('unknown box type "%s" (use %s) - ignored.',
+                           word, ', '.join(BOX_TYPES))
+                continue
+            types.append(word)
+        return types or list(BOX_TYPES)
+
+    def _parse_item(self, item, line):
+        item = item.strip()
+        if not item:
+            return None
+        match = COUNT_FIRST_RE.match(item)
+        if match:
+            count, formula = int(match.group(1)), match.group(2)
+        else:
+            match = COUNT_LAST_RE.match(item)
+            if match:
+                formula, count = match.group(1), int(match.group(2))
+            else:
+                formula, count = item, 1
+        formula = formula.translate(SUBSCRIPTS)
+        if formula not in KNOWN_SPECIES:
+            self._warn('"%s" is not a particle the directive knows (use one of '
+                       '%s) - ignored: %s', formula,
+                       ', '.join(sorted(KNOWN_SPECIES)), line)
+            return None
+        if count < 1:
+            return None
+        return {'f': formula, 'n': count}
+
+    def _parse_boxes(self, default_state):
+        """Each content line is ``label (state): 6 H2, 3 O2``.
+
+        The label and state are optional.  ``empty`` gives an empty box.
+        """
+        boxes = []
+        for raw in self.content:
+            line = raw.strip()
+            if not line or line.startswith('#'):
+                continue
+            label, state, body = '', default_state, line
+            if ':' in line:
+                label, body = line.split(':', 1)
+                state_match = LABEL_STATE_RE.search(label)
+                if state_match:
+                    state = state_match.group(1).lower()
+                    label = LABEL_STATE_RE.sub('', label)
+                label = label.strip()
+            body = body.strip()
+            if body.lower() in ('empty', 'blank', '?', ''):
+                boxes.append({'label': label, 'state': state, 'items': [], 'empty': True})
+                continue
+            items = [self._parse_item(item, line) for item in body.split(',')]
+            items = [item for item in items if item]
+            total = sum(item['n'] for item in items)
+            if total > MAX_PARTICLES:
+                self._warn('a box can hold at most %d particles - extra ones '
+                           'may not fit: %s', MAX_PARTICLES, line)
+            if not items:
+                self._warn('no particles in this box - line ignored: %s', line)
+                continue
+            boxes.append({'label': label, 'state': state, 'items': items, 'empty': False})
+        if len(boxes) > MAX_BOXES:
+            self._warn('only the first %d boxes are used.', MAX_BOXES)
+            boxes = boxes[:MAX_BOXES]
+        return boxes
+
+    def run(self):
+        state = self.options.get('state', 'gas')
+        boxes = self._parse_boxes(state)
+        has_content = bool(boxes)
+
+        task = self.options.get('task', 'none' if has_content else 'classify')
+        types = self._parse_types()
+        box_count = self.options.get('boxes', len(boxes) if has_content else len(types))
+
+        if 'seed' in self.options:
+            seed = self.options['seed']
+        else:
+            # the same page always gives the same picture until it is changed
+            where = '%s:%s' % (self.env.docname, self.lineno)
+            seed = zlib.crc32(where.encode('utf-8'))
+
+        palette = self.options.get('palette', 'colour')
+        palette = 'grey' if palette in ('grey', 'gray') else 'colour'
+
+        arrow = self.options.get('arrow')
+        back_arrow = self.options.get('back-arrow')
+        layout = self.options.get('layout', 'grid')
+        if layout == 'cycle':
+            if len(boxes) != 3:
+                self._warn(':layout: cycle needs exactly three boxes in the content '
+                           '- drawn as a normal set of boxes instead.')
+                layout = 'grid'
+            elif task == 'classify':
+                self._warn(':task: classify is not used with :layout: cycle.')
+                task = 'none'
+        has_arrows = arrow is not None or back_arrow is not None
+        default_columns = len(boxes) if (has_content and has_arrows) else 3
+        columns = self.options.get('columns', min(default_columns, 6) or 3)
+
+        config = {
+            'title': self.options.get('title', '').strip(),
+            'task': task,
+            'types': types,
+            'boxCount': box_count,
+            'answers': self.options.get('answers', 'simple'),
+            'state': state,
+            'columns': columns,
+            'size': self.options.get('size', 'medium'),
+            'atomSizes': self.options.get('atom-sizes', 'real'),
+            'noSizeButtons': 'no-size-buttons' in self.options,
+            'noPng': 'no-png' in self.options,
+            'key': self.options.get('key', 'names'),
+            'symbols': 'symbols' in self.options,
+            'palette': palette,
+            'dynamic': 'dynamic' in self.options,
+            'seed': seed,
+            'arrow': None if arrow is None else arrow.strip(),
+            'backArrow': None if back_arrow is None else back_arrow.strip(),
+            'layout': layout,
+            'noSolution': 'no-solution' in self.options,
+            'noLabels': 'no-labels' in self.options,
+            'boxes': boxes if has_content else None,
+        }
+
+        config_attr = html.escape(json.dumps(config), quote=True)
+        html_output = (
+            f'<div class="particles-block" data-activitygroup-events="check answer" '
+            f'data-config="{config_attr}">'
+            '<noscript>The particle diagrams need JavaScript.</noscript>'
+            '</div>'
+        )
+        return [nodes.raw('', html_output, format='html')]
+
+
+def setup(app):
+    app.add_directive('particles', ParticlesDirective)
+
+    static_path = Path(__file__).parent / '_static'
+    if str(static_path) not in app.config.html_static_path:
+        app.config.html_static_path.append(str(static_path))
+
+    app.add_js_file('particles.js')
+    app.add_css_file('particles.css')
+    return {
+        'version': '1.0',
+        'parallel_read_safe': True,
+        'parallel_write_safe': True,
+    }

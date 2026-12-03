@@ -115,7 +115,9 @@ extensions = [
     "lever.lever",  # custom directive
     "circuit.circuit",  # custom directive
     "gifscene.gifscene",  # custom directive
-]
+    "particles.particles",  # custom directive
+    "chemchange.chemchange",  # custom directive
+ ]
 
 # "sphinx.ext.doctest",
 #     "sphinx.ext.napoleon",
