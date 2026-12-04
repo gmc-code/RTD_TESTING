@@ -59,8 +59,11 @@ the air.
         Marble chips in acid: marble-acid | open
         Marble chips in acid: marble-acid | sealed
 
-Everything is drawn in the browser by _static/chemchange.js with a seeded
-random number generator, so the same page always gives the same picture.
+Everything is drawn in the browser with a seeded random number generator,
+so the same page always gives the same picture.  The JavaScript is in
+_static: chemchange-common.js (shared code, loaded first) and one file for
+each directive (changetype.js, changeevidence.js, reactiontype.js and
+massconservation.js).
 This module only checks the options and content and passes them to the page
 as JSON.
 """
@@ -146,7 +149,7 @@ def raw_block(css_class, config):
 # changetype
 # ---------------------------------------------------------------------------
 
-# Must match SPECIES in chemchange.js (the same particles as the particles
+# Must match SPECIES in _static/chemchange-common.js (the same particles as the particles
 # directive, plus a sugar particle for dissolving)
 KNOWN_SPECIES = {
     'He', 'Ne', 'Ar', 'Kr', 'Hg', 'Cu', 'Fe', 'Mg', 'Al', 'Na', 'C',
@@ -156,7 +159,7 @@ KNOWN_SPECIES = {
     'sugar',
 }
 
-# Must match CHANGES in chemchange.js
+# Must match CHANGES in _static/changetype.js
 PHYSICAL_CHANGES = ('melting', 'freezing', 'boiling', 'condensing',
                     'dry-ice', 'iodine', 'bromine', 'dissolving')
 CHEMICAL_CHANGES = ('hydrogen-burning', 'methane-burning', 'ammonia',
@@ -246,7 +249,11 @@ class ChangeTypeDirective(SphinxDirective):
             state = SHORT_STATE.get(word, word)
             item = item[:match.start()].strip()
         match = COUNT_FIRST_RE.match(item)
-        if match:
+        # a known formula on its own is one particle, so "CO2" is not 2 CO
+        # and "CH4" is not 4 CH
+        if item.translate(SUBSCRIPTS) in KNOWN_SPECIES:
+            formula, count = item, 1
+        elif match:
             count, formula = int(match.group(1)), match.group(2)
         else:
             match = COUNT_LAST_RE.match(item)
@@ -364,7 +371,7 @@ class ChangeTypeDirective(SphinxDirective):
 # changeevidence
 # ---------------------------------------------------------------------------
 
-# Must match EVIDENCE in chemchange.js
+# Must match EVIDENCE in _static/changeevidence.js
 EVIDENCE = ('bubbles', 'colour', 'precipitate', 'light', 'sound', 'temperature', 'odour')
 EVIDENCE_ALIASES = {
     'bubble': 'bubbles', 'gas': 'bubbles', 'fizz': 'bubbles', 'fizzing': 'bubbles',
@@ -382,7 +389,7 @@ TEMP_WORDS = {'hotter': 'up', 'warmer': 'up', 'heat': 'up', 'up': 'up', 'hot': '
               'colder': 'down', 'cooler': 'down', 'down': 'down', 'cold': 'down',
               'cool': 'down', 'decrease': 'down', 'decreases': 'down', 'falls': 'down'}
 
-# Must match COLOURS in chemchange.js
+# Must match COLOURS in _static/chemchange-common.js
 COLOUR_NAMES = {
     'clear', 'colourless', 'colorless', 'pale blue', 'light blue', 'blue', 'dark blue',
     'pale green', 'light green', 'green', 'dark green', 'pale yellow', 'yellow',
@@ -390,7 +397,7 @@ COLOUR_NAMES = {
     'blue-black', 'black', 'white', 'milky', 'grey', 'gray', 'silver', 'none',
 }
 VESSELS = ('tube', 'beaker', 'dish')
-# Must match SCENARIOS in chemchange.js
+# Must match SCENARIOS in _static/changeevidence.js
 SCENARIO_NAMES = (
     'magnesium-acid', 'bicarb-vinegar', 'magnesium-burning', 'silver-nitrate',
     'lead-iodide', 'copper-hydroxide', 'iron-copper-sulfate', 'hydrogen-pop',
@@ -566,7 +573,7 @@ TYPE_ALIASES = {
     'burning': 'combustion', 'burn': 'combustion',
     'precipitate': 'precipitation',
 }
-# Must match REACTIONS in chemchange.js
+# Must match REACTIONS in _static/reactiontype.js
 BUILTIN_REACTIONS = {
     'combination': ('magnesium-oxygen', 'iron-sulfur', 'sodium-chlorine', 'copper-oxygen',
                     'hydrogen-oxygen', 'nitrogen-hydrogen', 'hydrogen-chlorine'),
@@ -799,7 +806,7 @@ class ReactionTypeDirective(SphinxDirective):
 # massconservation
 # ---------------------------------------------------------------------------
 
-# Must match MASS_REACTIONS in chemchange.js
+# Must match MASS_REACTIONS in _static/massconservation.js
 MASS_REACTIONS = {
     'marble-acid': 'out', 'magnesium-acid': 'out', 'peroxide': 'out',
     'silver-chloride': None, 'lead-iodide': None,
@@ -1014,7 +1021,11 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file('chemchange.js')
+    # the shared code first, then one file for each directive;
+    # reactiontype.js must come before massconservation.js
+    for js_file in ('chemchange-common.js', 'changetype.js', 'changeevidence.js',
+                    'reactiontype.js', 'massconservation.js'):
+        app.add_js_file(js_file)
     app.add_css_file('chemchange.css')
     return {
         'version': '1.0',
