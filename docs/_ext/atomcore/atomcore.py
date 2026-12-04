@@ -1,0 +1,31 @@
+"""atomcore - the shared atom and particle drawing for the particles and
+chemchange extensions.
+
+It has no directive of its own.  particles.py and chemchange.py load it in
+their own setup() with ``app.setup_extension('atomcore.atomcore')``, so it
+does not need to be listed in conf.py, and either extension works without
+the other.  Sphinx loads it only once, however many extensions ask for it.
+
+  _static/atomcore.js  elements, particles, shapes, layouts and atom drawing
+                       for the browser (shared as window.AtomCore)
+  species.py           the particles both extensions know, and reading a
+                       count and formula such as "6 H2" from directive content
+"""
+
+from pathlib import Path
+
+# loaded before the default priority (500), so it is always ready before
+# particles.js and chemchange-common.js
+JS_PRIORITY = 400
+
+
+def setup(app):
+    static_path = Path(__file__).parent / '_static'
+    if str(static_path) not in app.config.html_static_path:
+        app.config.html_static_path.append(str(static_path))
+    app.add_js_file('atomcore.js', priority=JS_PRIORITY)
+    return {
+        'version': '1.0',
+        'parallel_read_safe': True,
+        'parallel_write_safe': True,
+    }

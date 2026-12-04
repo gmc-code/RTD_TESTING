@@ -63,7 +63,8 @@ Everything is drawn in the browser with a seeded random number generator,
 so the same page always gives the same picture.  The JavaScript is in
 _static: chemchange-common.js (shared code, loaded first) and one file for
 each directive (changetype.js, changeevidence.js, reactiontype.js and
-massconservation.js).
+massconservation.js).  The atoms and particles are drawn by the shared
+atomcore extension, which setup() loads first.
 This module only checks the options and content and passes them to the page
 as JSON.
 """
@@ -80,13 +81,14 @@ from docutils.parsers.rst import directives
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
+from atomcore.species import BASE_SPECIES, SUBSCRIPTS, split_count
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # shared
 # ---------------------------------------------------------------------------
 
-SUBSCRIPTS = str.maketrans('₀₁₂₃₄₅₆₇₈₉', '0123456789')
 STATES = ('gas', 'liquid', 'solid')
 SIZE_NAMES = ('small', 'medium', 'large', 'x-large')
 MIN_SIZE, MAX_SIZE = 6, 24
@@ -149,15 +151,10 @@ def raw_block(css_class, config):
 # changetype
 # ---------------------------------------------------------------------------
 
-# Must match SPECIES in _static/chemchange-common.js (the same particles as the particles
-# directive, plus a sugar particle for dissolving)
-KNOWN_SPECIES = {
-    'He', 'Ne', 'Ar', 'Kr', 'Hg', 'Cu', 'Fe', 'Mg', 'Al', 'Na', 'C',
-    'H2', 'O2', 'N2', 'Cl2', 'F2', 'Br2', 'I2', 'O3',
-    'H2O', 'CO2', 'CO', 'NH3', 'CH4', 'HCl', 'NO', 'NO2', 'SO2', 'H2S',
-    'CCl4', 'HF',
-    'sugar',
-}
+# The particles shared with particles come from atomcore; chemchange adds a
+# sugar particle for dissolving.  Must match the kit's extra particles in
+# _static/chemchange-common.js
+KNOWN_SPECIES = BASE_SPECIES | {'sugar'}
 
 # Must match CHANGES in _static/changetype.js
 PHYSICAL_CHANGES = ('melting', 'freezing', 'boiling', 'condensing',
@@ -171,8 +168,6 @@ CHANGE_GROUPS = {'physical': PHYSICAL_CHANGES, 'chemical': CHEMICAL_CHANGES}
 
 ARROW_RE = re.compile(r'\s*(?:->|→|=>)\s*')
 STATE_RE = re.compile(r'\((gas|liquid|solid|g|l|s)\)\s*$', re.IGNORECASE)
-COUNT_FIRST_RE = re.compile(r'^(\d+)\s*[x×*]?\s*([A-Za-z0-9₀-₉]+)$')
-COUNT_LAST_RE = re.compile(r'^([A-Za-z0-9₀-₉]+)\s*[x×*]?\s*(\d+)$')
 ATOM_RE = re.compile(r'([A-Z][a-z]?)(\d*)')
 SHORT_STATE = {'g': 'gas', 'l': 'liquid', 's': 'solid'}
 MAX_PAIRS = 8
@@ -248,20 +243,7 @@ class ChangeTypeDirective(SphinxDirective):
             word = match.group(1).lower()
             state = SHORT_STATE.get(word, word)
             item = item[:match.start()].strip()
-        match = COUNT_FIRST_RE.match(item)
-        # a known formula on its own is one particle, so "CO2" is not 2 CO
-        # and "CH4" is not 4 CH
-        if item.translate(SUBSCRIPTS) in KNOWN_SPECIES:
-            formula, count = item, 1
-        elif match:
-            count, formula = int(match.group(1)), match.group(2)
-        else:
-            match = COUNT_LAST_RE.match(item)
-            if match:
-                formula, count = match.group(1), int(match.group(2))
-            else:
-                formula, count = item, 1
-        formula = formula.translate(SUBSCRIPTS)
+        formula, count = split_count(item, KNOWN_SPECIES)
         if formula.lower() == 'sugar':
             formula = 'sugar'
         if formula not in KNOWN_SPECIES:
@@ -1012,6 +994,8 @@ class MassConservationDirective(SphinxDirective):
 
 
 def setup(app):
+    # the shared atom drawing (loaded once, before chemchange's own files)
+    app.setup_extension('atomcore.atomcore')
     app.add_directive('changetype', ChangeTypeDirective)
     app.add_directive('changeevidence', ChangeEvidenceDirective)
     app.add_directive('reactiontype', ReactionTypeDirective)

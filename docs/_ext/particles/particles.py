@@ -39,23 +39,17 @@ from docutils.parsers.rst import directives
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
+from atomcore.species import BASE_SPECIES, split_count
+
 logger = logging.getLogger(__name__)
 
 MAX_BOXES = 12
 MAX_PARTICLES = 40      # in one box
 
-# Must match SPECIES in particles.js
-KNOWN_SPECIES = {
-    # elements made of single atoms
-    'He', 'Ne', 'Ar', 'Kr', 'Hg', 'Cu', 'Fe', 'Mg', 'Al', 'Na', 'C',
-    # elements made of molecules
-    'H2', 'O2', 'N2', 'Cl2', 'F2', 'Br2', 'I2', 'O3',
-    # compounds
-    'H2O', 'CO2', 'CO', 'NH3', 'CH4', 'HCl', 'NO', 'NO2', 'SO2', 'H2S',
-    'CCl4', 'HF',
-    # a compound drawn as a lattice (repeating pattern), not molecules
-    'NaCl',
-}
+# The particles shared with chemchange come from atomcore; particles adds
+# NaCl, drawn as a lattice (repeating pattern), not molecules.
+# Must match the kit's extra particles in particles.js
+KNOWN_SPECIES = BASE_SPECIES | {'NaCl'}
 LATTICES = {'NaCl'}
 
 BOX_TYPES = (
@@ -86,10 +80,7 @@ TYPE_ALIASES = {
 }
 
 STATES = ('gas', 'liquid', 'solid')
-SUBSCRIPTS = str.maketrans('₀₁₂₃₄₅₆₇₈₉', '0123456789')
 LABEL_STATE_RE = re.compile(r'\((gas|liquid|solid)\)', re.IGNORECASE)
-COUNT_FIRST_RE = re.compile(r'^(\d+)\s*[x×*]?\s*([A-Za-z0-9₀-₉]+)$')
-COUNT_LAST_RE = re.compile(r'^([A-Za-z0-9₀-₉]+)\s*[x×*]?\s*(\d+)$')
 
 
 def choice(values):
@@ -179,20 +170,7 @@ class ParticlesDirective(SphinxDirective):
         item = item.strip()
         if not item:
             return None
-        # a known formula on its own is one particle, so "CO2" is not 2 CO
-        # and "CH4" is not 4 CH
-        match = COUNT_FIRST_RE.match(item)
-        if item.translate(SUBSCRIPTS) in KNOWN_SPECIES:
-            formula, count = item, 1
-        elif match:
-            count, formula = int(match.group(1)), match.group(2)
-        else:
-            match = COUNT_LAST_RE.match(item)
-            if match:
-                formula, count = match.group(1), int(match.group(2))
-            else:
-                formula, count = item, 1
-        formula = formula.translate(SUBSCRIPTS)
+        formula, count = split_count(item, KNOWN_SPECIES)
         if formula not in KNOWN_SPECIES:
             self._warn('"%s" is not a particle the directive knows (use one of '
                        '%s) - ignored: %s', formula,
@@ -366,6 +344,8 @@ class ParticlesDirective(SphinxDirective):
 
 
 def setup(app):
+    # the shared atom drawing (loaded once, before particles.js)
+    app.setup_extension('atomcore.atomcore')
     app.add_directive('particles', ParticlesDirective)
 
     static_path = Path(__file__).parent / '_static'
