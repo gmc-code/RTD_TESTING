@@ -17,6 +17,11 @@ With content, each line is one box and lists the particles in it:
         Before: 6 H2, 3 O2
         After: 6 H2O
 
+:task: formula asks for the formula of the particle in each box (NaCl is
+drawn as a lattice), :task: build has students click atoms to build the
+particle named above each box, and the box types solution, suspension and
+colloid draw water with another substance mixed in.
+
 The drawing is done in the browser by _static/particles.js with a seeded
 random number generator, so the same seed always gives the same picture.
 ``:dynamic:`` adds a "New set" button that picks a new seed.  This module
@@ -48,7 +53,10 @@ KNOWN_SPECIES = {
     # compounds
     'H2O', 'CO2', 'CO', 'NH3', 'CH4', 'HCl', 'NO', 'NO2', 'SO2', 'H2S',
     'CCl4', 'HF',
+    # a compound drawn as a lattice (repeating pattern), not molecules
+    'NaCl',
 }
+LATTICES = {'NaCl'}
 
 BOX_TYPES = (
     'atoms',                  # element made of single atoms
@@ -57,7 +65,13 @@ BOX_TYPES = (
     'mix-elements',
     'mix-compounds',
     'mix-element-compound',
+    # the three kinds of mixture of a substance in water
+    'solution',
+    'suspension',
+    'colloid',
 )
+DEFAULT_TYPES = BOX_TYPES[:6]
+MIXTURE_KINDS = ('solution', 'suspension', 'colloid')
 TYPE_ALIASES = {
     'element-atoms': 'atoms',
     'element-molecules': 'molecules',
@@ -66,6 +80,9 @@ TYPE_ALIASES = {
     'mixture-compounds': 'mix-compounds',
     'mixture-element-compound': 'mix-element-compound',
     'mix-compound-element': 'mix-element-compound',
+    'solutions': 'solution',
+    'suspensions': 'suspension',
+    'colloids': 'colloid',
 }
 
 STATES = ('gas', 'liquid', 'solid')
@@ -116,10 +133,10 @@ class ParticlesDirective(SphinxDirective):
 
     option_spec = {
         'title': directives.unchanged,
-        'task': choice(('classify', 'none')),
+        'task': choice(('classify', 'formula', 'build', 'none')),
         'types': directives.unchanged,
         'boxes': ranged_int(1, MAX_BOXES),
-        'answers': choice(('simple', 'detailed')),
+        'answers': choice(('simple', 'detailed', 'mixture-type')),
         'state': choice(STATES),
         'columns': ranged_int(1, 6),
         'size': atom_size,
@@ -144,7 +161,7 @@ class ParticlesDirective(SphinxDirective):
     def _parse_types(self):
         text = self.options.get('types', '').strip()
         if not text:
-            return list(BOX_TYPES)
+            return list(DEFAULT_TYPES)
         types = []
         for word in re.split(r'[,\s]+', text):
             word = word.strip().lower()
@@ -156,14 +173,18 @@ class ParticlesDirective(SphinxDirective):
                            word, ', '.join(BOX_TYPES))
                 continue
             types.append(word)
-        return types or list(BOX_TYPES)
+        return types or list(DEFAULT_TYPES)
 
     def _parse_item(self, item, line):
         item = item.strip()
         if not item:
             return None
+        # a known formula on its own is one particle, so "CO2" is not 2 CO
+        # and "CH4" is not 4 CH
         match = COUNT_FIRST_RE.match(item)
-        if match:
+        if item.translate(SUBSCRIPTS) in KNOWN_SPECIES:
+            formula, count = item, 1
+        elif match:
             count, formula = int(match.group(1)), match.group(2)
         else:
             match = COUNT_LAST_RE.match(item)
@@ -200,11 +221,23 @@ class ParticlesDirective(SphinxDirective):
                     label = LABEL_STATE_RE.sub('', label)
                 label = label.strip()
             body = body.strip()
+            kind = TYPE_ALIASES.get(body.lower(), body.lower())
+            if kind in MIXTURE_KINDS:
+                # water with another substance mixed in, e.g. "Milk: colloid"
+                boxes.append({'label': label, 'state': 'liquid', 'items': [],
+                              'empty': False, 'mixture': kind})
+                continue
             if body.lower() in ('empty', 'blank', '?', ''):
                 boxes.append({'label': label, 'state': state, 'items': [], 'empty': True})
                 continue
             items = [self._parse_item(item, line) for item in body.split(',')]
             items = [item for item in items if item]
+            lattice = [item for item in items if item['f'] in LATTICES]
+            if lattice and len(items) > 1:
+                self._warn('%s is drawn as a lattice that fills the box, so it '
+                           'must be on its own - the other particles are left '
+                           'out: %s', lattice[0]['f'], line)
+                items = lattice[:1]
             total = sum(item['n'] for item in items)
             if total > MAX_PARTICLES:
                 self._warn('a box can hold at most %d particles - extra ones '
@@ -218,6 +251,29 @@ class ParticlesDirective(SphinxDirective):
             boxes = boxes[:MAX_BOXES]
         return boxes
 
+    def _check_targets(self, boxes, task):
+        """For :task: formula and :task: build each box has one kind of particle."""
+        good = []
+        for box in boxes:
+            name = box['label'] or 'a box'
+            if box.get('mixture') or box['empty']:
+                self._warn(':task: %s needs particles in every box - %s is left out.',
+                           task, name)
+                continue
+            kinds = {item['f'] for item in box['items']}
+            if len(kinds) != 1:
+                self._warn(':task: %s needs one kind of particle in each box - '
+                           '%s is left out.', task, name)
+                continue
+            formula = box['items'][0]['f']
+            if task == 'build':
+                if formula in LATTICES:
+                    self._warn('%s is a lattice and cannot be built - left out.', formula)
+                    continue
+                box['items'] = [{'f': formula, 'n': 1}]
+            good.append(box)
+        return good
+
     def run(self):
         state = self.options.get('state', 'gas')
         boxes = self._parse_boxes(state)
@@ -225,7 +281,24 @@ class ParticlesDirective(SphinxDirective):
 
         task = self.options.get('task', 'none' if has_content else 'classify')
         types = self._parse_types()
-        box_count = self.options.get('boxes', len(boxes) if has_content else len(types))
+        if task in ('formula', 'build'):
+            boxes = self._check_targets(boxes, task)
+            has_content = bool(boxes)
+            default_count = 4 if task == 'formula' else 3
+        else:
+            default_count = len(types)
+        box_count = self.options.get('boxes', len(boxes) if has_content else default_count)
+
+        answers = self.options.get('answers')
+        if answers is None:
+            # boxes that are all solutions, suspensions and colloids are
+            # answered with those three words
+            if has_content:
+                kinds = [b.get('mixture') for b in boxes]
+            else:
+                kinds = types
+            all_mixtures = kinds and all(k in MIXTURE_KINDS for k in kinds)
+            answers = 'mixture-type' if all_mixtures else 'simple'
 
         if 'seed' in self.options:
             seed = self.options['seed']
@@ -245,11 +318,16 @@ class ParticlesDirective(SphinxDirective):
                 self._warn(':layout: cycle needs exactly three boxes in the content '
                            '- drawn as a normal set of boxes instead.')
                 layout = 'grid'
-            elif task == 'classify':
-                self._warn(':task: classify is not used with :layout: cycle.')
+            elif task != 'none':
+                self._warn(':task: %s is not used with :layout: cycle.', task)
                 task = 'none'
         has_arrows = arrow is not None or back_arrow is not None
-        default_columns = len(boxes) if (has_content and has_arrows) else 3
+        if has_content and has_arrows:
+            default_columns = len(boxes)
+        elif task in ('formula', 'build'):
+            default_columns = min(box_count, 4)
+        else:
+            default_columns = 3
         columns = self.options.get('columns', min(default_columns, 6) or 3)
 
         config = {
@@ -257,7 +335,7 @@ class ParticlesDirective(SphinxDirective):
             'task': task,
             'types': types,
             'boxCount': box_count,
-            'answers': self.options.get('answers', 'simple'),
+            'answers': answers,
             'state': state,
             'columns': columns,
             'size': self.options.get('size', 'medium'),

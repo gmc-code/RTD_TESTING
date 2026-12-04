@@ -46,6 +46,9 @@
     Kr: { name: "krypton",  r: 1.00, fill: "#5eead4" },
     I:  { name: "iodine",   r: 1.32, fill: "#7c3aed" },
     Hg: { name: "mercury",  r: 1.05, fill: "#cbd5e1" },
+    // not atoms: the plain particles used for solutions, suspensions and colloids
+    _w: { name: "water", r: 0.55, fill: "#93c5fd", key: "Water particle" },
+    _s: { name: "other substance", r: 0.62, fill: "#f59e0b", key: "Particle of the other substance" },
   };
 
   /* ---------- particles ----------
@@ -89,7 +92,14 @@
     NH3: molecule("N", [90, 210, 330].map(a => ["H", a]), ["gas"]),
     CH4: molecule("C", [45, 135, 225, 315].map(a => ["H", a]), ["gas"]),
     CCl4: molecule("C", [45, 135, 225, 315].map(a => ["Cl", a]), ["liquid"], 0.8),
+
+    // a lattice: sodium and chlorine in a repeating pattern that fills the box
+    NaCl: { centre: "Na", outer: [["Cl", 0]], states: ["solid"], bond: 1, lattice: true },
   };
+
+  function isLattice(formula) {
+    return !!(SPECIES[formula] && SPECIES[formula].lattice);
+  }
 
   function elementsIn(formula) {
     const s = SPECIES[formula];
@@ -116,7 +126,13 @@
   function shapeOf(formula, sizing) {
     const key = [formula, sizing.unit, sizing.equal, sizing.minRel, sizing.spread].join("@");
     if (shapeCache[key]) return shapeCache[key];
-    const s = SPECIES[formula];
+    const shape = buildShape(SPECIES[formula], sizing, formula);
+    shapeCache[key] = shape;
+    return shape;
+  }
+
+  // spec = {centre, outer: [[el, angle]], bond}
+  function buildShape(s, sizing, formula) {
     const rc = radiusOf(s.centre, sizing);
     const atoms = [];
     s.outer.forEach(([el, angle]) => {
@@ -137,10 +153,135 @@
     atoms.forEach(a => { a.x -= cx; a.y -= cy; });
     const reach = Math.max(...atoms.map(a => Math.hypot(a.x, a.y) + a.r));
     const area = atoms.reduce((sum, a) => sum + Math.PI * a.r * a.r, 0);
-    const shape = { formula: formula, atoms: atoms, reach: reach,
+    return { formula: formula, atoms: atoms, reach: reach,
       w: x1 - x0, h: y1 - y0, area: area };
-    shapeCache[key] = shape;
-    return shape;
+  }
+
+  // a single particle drawn big in the middle of its box
+  function soloSizing(spec, sizing) {
+    const big = Object.assign({}, sizing, { unit: sizing.unit * 3 });
+    const reach = buildShape(spec, big).reach;
+    const limit = BOX / 2 - PAD - 8;
+    if (reach > limit) big.unit *= limit / reach;
+    return big;
+  }
+
+  function soloGroups(spec, sizing, formula) {
+    if (!spec) return [];
+    const shape = buildShape(spec, soloSizing(spec, sizing), formula);
+    return [{ index: 0, formula: formula, atoms: placeAtoms(shape, BOX / 2, BOX / 2, 0) }];
+  }
+
+  // the atoms a student has built: the atom there is only one of (not
+  // hydrogen if possible) goes in the middle, the rest evenly round it
+  function builtSpec(list) {
+    if (!list || !list.length) return null;
+    const counts = {};
+    list.forEach(el => { counts[el] = (counts[el] || 0) + 1; });
+    let centre = list.find(el => counts[el] === 1 && el !== "H") ||
+      list.find(el => el !== "H") || list[0];
+    const rest = list.slice();
+    rest.splice(rest.indexOf(centre), 1);
+    const n = rest.length;
+    const angles = n === 1 ? [0] : n === 2 ? [0, 180]
+      : rest.map((el, k) => k * 360 / n - 90);
+    return { centre: centre, outer: rest.map((el, k) => [el, angles[k]]), bond: 0.75 };
+  }
+
+  // NaCl: ions in a square grid, touching, filling the middle of the box
+  function layoutLattice(formula, sizing) {
+    const s = SPECIES[formula];
+    const ra = radiusOf(s.centre, sizing), rb = radiusOf(s.outer[0][0], sizing);
+    const step = ra + rb + 0.4;
+    const n = Math.max(2, Math.min(8, Math.floor((BOX - 2 * PAD) / step)));
+    const start = (BOX - n * step) / 2 + step / 2;
+    const atoms = [];
+    for (let row = 0; row < n; row++) {
+      for (let col = 0; col < n; col++) {
+        const el = (row + col) % 2 ? s.outer[0][0] : s.centre;
+        atoms.push({ el: el, r: el === s.centre ? ra : rb,
+          x: start + col * step, y: start + row * step });
+      }
+    }
+    return [{ index: 0, formula: formula, atoms: atoms }];
+  }
+
+  /* solutions, suspensions and colloids: water fills the box, and the other
+     substance is single particles (solution), small clumps spread through
+     the water (colloid) or big clumps settled at the bottom (suspension) */
+  function layoutMixture(kind, sizing, rnd) {
+    const rw = ELEMENTS._w.r * sizing.unit, rs = ELEMENTS._s.r * sizing.unit;
+    const solute = [];
+    const free = (x, y) => x - rs >= PAD && x + rs <= BOX - PAD &&
+      y - rs >= PAD && y + rs <= BOX - PAD &&
+      solute.every(a => Math.hypot(a.x - x, a.y - y) >= 2 * rs + 0.5);
+    const add = (x, y) => { solute.push({ el: "_s", r: rs, x: x, y: y }); };
+
+    // a round clump grown out from (cx, cy)
+    function clump(cx, cy, count) {
+      if (!free(cx, cy)) return;
+      add(cx, cy);
+      const mine = [solute[solute.length - 1]];
+      for (let tries = 0; mine.length < count && tries < count * 40; tries++) {
+        let best = null;
+        for (let k = 0; k < 10; k++) {
+          const base = rnd.pick(mine);
+          const a = rnd() * Math.PI * 2;
+          const x = base.x + (2 * rs + 0.6) * Math.cos(a);
+          const y = base.y + (2 * rs + 0.6) * Math.sin(a);
+          if (!free(x, y)) continue;
+          const d = Math.hypot(x - cx, y - cy);
+          if (!best || d < best.d) best = { x: x, y: y, d: d };
+        }
+        if (best) { add(best.x, best.y); mine.push(solute[solute.length - 1]); }
+      }
+    }
+
+    const inner = BOX - 2 * PAD;
+    if (kind === "solution") {
+      // one particle in most squares of a 4 x 4 grid, so they are spread evenly
+      const cell = inner / 4;
+      const skip = new Set(rnd.shuffle([...Array(16).keys()]).slice(0, 3));
+      for (let i = 0; i < 16; i++) {
+        if (skip.has(i)) continue;
+        const x0 = PAD + (i % 4) * cell, y0 = PAD + Math.floor(i / 4) * cell;
+        for (let t = 0; t < 30; t++) {
+          const x = rnd.between(x0 + rs + 2, x0 + cell - rs - 2);
+          const y = rnd.between(y0 + rs + 2, y0 + cell - rs - 2);
+          if (free(x, y)) { add(x, y); break; }
+        }
+      }
+    } else if (kind === "colloid") {
+      // small clumps in most squares of a 3 x 3 grid
+      const cell = inner / 3;
+      const skip = new Set(rnd.shuffle([...Array(9).keys()]).slice(0, 2));
+      for (let i = 0; i < 9; i++) {
+        if (skip.has(i)) continue;
+        const x0 = PAD + (i % 3) * cell, y0 = PAD + Math.floor(i / 3) * cell;
+        const m = Math.min(cell / 2 - 1, rs * 3.2);
+        clump(rnd.between(x0 + m, x0 + cell - m), rnd.between(y0 + m, y0 + cell - m), rnd.int(5, 7));
+      }
+    } else {
+      // suspension: big clumps resting on the bottom, and one still sinking
+      const spots = [0.2, 0.5, 0.8];
+      rnd.shuffle(spots).forEach(f => {
+        clump(PAD + inner * f + rnd.between(-6, 6), BOX - PAD - rs - 0.5, rnd.int(13, 18));
+      });
+      clump(rnd.between(PAD + inner * 0.3, PAD + inner * 0.7), PAD + inner * rnd.between(0.4, 0.5), rnd.int(7, 9));
+    }
+
+    // water: a slightly jumbled honeycomb filling the rest of the box
+    const water = [];
+    const step = 2 * rw + 1.6, rowH = step * 0.87;
+    for (let row = 0, y = PAD + rw + 0.5; y + rw <= BOX - PAD; row++, y += rowH) {
+      for (let x = PAD + rw + 0.5 + (row % 2 ? step / 2 : 0); x + rw <= BOX - PAD; x += step) {
+        const jx = x + rnd.between(-0.6, 0.6), jy = y + rnd.between(-0.6, 0.6);
+        if (solute.every(a => Math.hypot(a.x - jx, a.y - jy) >= a.r + rw + 0.8)) {
+          water.push({ el: "_w", r: rw, x: jx, y: jy });
+        }
+      }
+    }
+    return water.concat(solute).map((atom, i) => ({ index: i, formula: atom.el, atoms: [atom] }));
   }
 
   /* ---------- seeded random numbers ---------- */
@@ -272,7 +413,17 @@
     return groups;
   }
 
-  function layoutBox(box, sizing, rnd) {
+  function layoutBox(box, sizing, rnd, solo) {
+    if (box.mixture) return { groups: layoutMixture(box.mixture, sizing, rnd), missing: 0 };
+    if (box.items.length === 1 && isLattice(box.items[0].f)) {
+      const f = box.items[0].f;
+      const unit = solo ? Object.assign({}, sizing, { unit: sizing.unit * 1.5 }) : sizing;
+      return { groups: layoutLattice(f, unit), missing: 0 };
+    }
+    if (solo && box.items.length === 1 && box.items[0].n === 1) {
+      const f = box.items[0].f;
+      return { groups: soloGroups(SPECIES[f], sizing, f), missing: 0 };
+    }
     const shapes = [];
     box.items.forEach(item => {
       for (let n = 0; n < item.n; n++) shapes.push(shapeOf(item.f, sizing));
@@ -293,7 +444,7 @@
       molecule: f => isElement(f) && atomCount(f) > 1,
       compound: f => !isElement(f),
     }[kind];
-    const all = Object.keys(SPECIES).filter(test);
+    const all = Object.keys(SPECIES).filter(f => !isLattice(f)).filter(test);
     let list = all.filter(f => SPECIES[f].states.includes(state));
     const fresh = list.filter(f => !avoid.has(f));
     if (fresh.length) return fresh;
@@ -341,6 +492,9 @@
       used.add(f);
       return f;
     };
+    if (MIXTURE_KINDS.includes(type)) {
+      return { label: "", state: "liquid", items: [], mixture: type };
+    }
     const formulas = [];
     const add = kind => formulas.push(take(kind, formulas));
     switch (type) {
@@ -360,7 +514,19 @@
     return { label: "", state: state, items: formulas.map((f, i) => ({ f: f, n: counts[i] })) };
   }
 
+  // formula and build tasks: one particle in each box
+  function makeTargets(config, rnd) {
+    const list = Object.keys(SPECIES).filter(f => config.task === "formula"
+      ? atomCount(f) > 1 || isLattice(f)
+      : atomCount(f) > 1 && !isLattice(f));
+    let picked = rnd.shuffle(list);
+    while (picked.length < config.boxCount) picked = picked.concat(rnd.shuffle(list));
+    return picked.slice(0, config.boxCount)
+      .map(f => ({ label: "", state: "gas", items: [{ f: f, n: 1 }] }));
+  }
+
   function makeSet(config, sizing, rnd) {
+    if (config.task === "formula" || config.task === "build") return makeTargets(config, rnd);
     const types = config.types;
     let chosen;
     if (config.boxCount >= types.length) {
@@ -384,9 +550,12 @@
     ["mix-element-compound", "Mixture of an element and a compound"],
   ];
   const SIMPLE = [["element", "Element"], ["compound", "Compound"], ["mixture", "Mixture"]];
+  const MIXTURE_TYPES = [["solution", "Solution"], ["suspension", "Suspension"], ["colloid", "Colloid"]];
+  const MIXTURE_KINDS = MIXTURE_TYPES.map(m => m[0]);
   const SIMPLE_OF = {
     atoms: "element", molecules: "element", compound: "compound",
     "mix-elements": "mixture", "mix-compounds": "mixture", "mix-element-compound": "mixture",
+    solution: "mixture", suspension: "mixture", colloid: "mixture",
   };
   const EXPLAIN = {
     atoms: "Element: every particle is a single atom, and the atoms are all the same kind.",
@@ -395,9 +564,71 @@
     "mix-elements": "Mixture: there are different kinds of particle that are not joined to each other. Each kind is an element.",
     "mix-compounds": "Mixture: there are different kinds of particle that are not joined to each other. Each kind is a compound.",
     "mix-element-compound": "Mixture: there are different kinds of particle that are not joined to each other. One kind is an element and one is a compound.",
+    lattice: "Compound: two different kinds of atom are joined together in a repeating pattern called a lattice.",
+    solution: "Solution: the other substance is split into single particles that are spread evenly through the water. They are too small to see and never settle, so the liquid is clear.",
+    suspension: "Suspension: the other substance is in big clumps of particles. The clumps are big enough to see and they settle to the bottom, so the liquid is cloudy until it settles.",
+    colloid: "Colloid: the other substance is in small clumps of particles spread through the water. The clumps are too small to settle but big enough to scatter light, so the liquid looks cloudy.",
   };
 
+  /* ---------- formulas ---------- */
+
+  const SUB = "₀₁₂₃₄₅₆₇₈₉";
+
+  // "H2O" -> "H₂O"
+  function pretty(formula) {
+    return String(formula).replace(/\d/g, d => SUB[+d]);
+  }
+
+  // "H2O" -> [["H", 2], ["O", 1]], or null if it is not written as a formula
+  function parseFormula(text) {
+    const clean = String(text).replace(/[₀-₉]/g, c => SUB.indexOf(c)).replace(/\s+/g, "");
+    if (!clean || !/^([A-Z][a-z]?\d*)+$/.test(clean)) return null;
+    const out = [];
+    clean.replace(/([A-Z][a-z]?)(\d*)/g, (m, el, n) => {
+      const count = n === "" ? 1 : parseInt(n, 10);
+      const old = out.find(o => o[0] === el);
+      if (old) old[1] += count; else out.push([el, count]);
+      return m;
+    });
+    return out;
+  }
+
+  function sameCounts(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    return a.every(([el, n]) => b.some(([e, m]) => e === el && m === n));
+  }
+
+  function countsOf(list) {
+    const out = [];
+    list.forEach(el => {
+      const old = out.find(o => o[0] === el);
+      if (old) old[1]++; else out.push([el, 1]);
+    });
+    return out;
+  }
+
+  function atomWords(counts) {
+    const words = counts.map(([el, n]) => n + " " + ((ELEMENTS[el] || {}).name || el) +
+      " atom" + (n > 1 ? "s" : ""));
+    return words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words[words.length - 1] : words[0];
+  }
+
+  function formulaExplain(formula) {
+    const counts = parseFormula(formula);
+    if (isLattice(formula)) {
+      const names = counts.map(([el]) => ELEMENTS[el].name);
+      return pretty(formula) + ": " + names[0] + " and " + names[1] +
+        " atoms joined in a repeating pattern called a lattice. There are no separate molecules, " +
+        "so the formula gives the ratio: one " + names[0] + " for every " + names[1] + ".";
+    }
+    if (atomCount(formula) === 1) {
+      return pretty(formula) + ": single " + ELEMENTS[formula].name + " atoms, not joined to anything.";
+    }
+    return pretty(formula) + ": " + atomWords(counts) + " joined together in one molecule.";
+  }
+
   function classify(box) {
+    if (box.mixture) return box.mixture;
     const kinds = Array.from(new Set(box.items.map(i => i.f)));
     if (!kinds.length) return null;
     if (kinds.length === 1) {
@@ -519,8 +750,19 @@
       spread: !!config.symbols,
     };
     const generated = !config.boxes;
-    const classifying = config.task === "classify";
-    const options = config.answers === "detailed" ? DETAILED : SIMPLE;
+    const task = config.task;
+    const classifying = task === "classify";
+    const formulaTask = task === "formula";
+    const buildTask = task === "build";
+    const answering = classifying || formulaTask || buildTask;
+    const solo = formulaTask || buildTask;      // one particle drawn big
+    const MAX_BUILD = 8;                        // atoms in a built particle
+    const hasMixtureKinds = generated
+      ? config.types.some(t => MIXTURE_KINDS.includes(t))
+      : config.boxes.some(b => b.mixture);
+    const options = config.answers === "mixture-type" ? MIXTURE_TYPES
+      : config.answers === "detailed" ? (hasMixtureKinds ? DETAILED.concat(MIXTURE_TYPES) : DETAILED)
+      : SIMPLE;
     const labelOf = {};
     options.forEach(([value, label]) => { labelOf[value] = label; });
 
@@ -567,7 +809,7 @@
     btnSmaller.setAttribute("aria-label", "Smaller particles");
     btnBigger.setAttribute("aria-label", "Bigger particles");
     sizeGroup.append(btnSmaller, btnBigger);
-    if (classifying) {
+    if (answering) {
       controls.append(btnCheck);
       if (!config.noSolution) controls.append(btnAnswer);
       controls.append(btnReset);
@@ -578,11 +820,15 @@
     if (!config.noSizeButtons) controls.append(sizeGroup);
     root.append(controls, feedback);
 
-    if (classifying) {
+    if (answering) {
       const words = options.map(o => o[1]);
-      const list = config.answers === "detailed"
-        ? "Choose what each box shows from the list under it"
-        : "Choose " + words.slice(0, -1).join(", ") + " or " + words[words.length - 1] + " for each box";
+      const list = formulaTask
+        ? "Write the formula for the particles in each box, e.g. H2O. Each symbol starts with a capital letter"
+        : buildTask
+          ? "Click the atoms under each box to build the particle named above it. Undo takes away the last atom"
+          : config.answers === "detailed"
+            ? "Choose what each box shows from the list under it"
+            : "Choose " + words.slice(0, -1).join(", ") + " or " + words[words.length - 1] + " for each box";
       root.appendChild(htmlEl("div", "particles-instructions particles-noprint",
         list + ", then press Check." + (config.dynamic ? " Press New set for different boxes." : "")));
     }
@@ -594,15 +840,21 @@
     function chooseFills() {
       fills = {};
       const seen = [];
-      state.boxes.forEach(box => box.items.forEach(item => {
-        elementsIn(item.f).forEach(el => { if (!seen.includes(el)) seen.push(el); });
-      }));
+      state.boxes.forEach(box => {
+        box.items.forEach(item => {
+          elementsIn(item.f).forEach(el => { if (!seen.includes(el)) seen.push(el); });
+        });
+        if (box.mixture) ["_w", "_s"].forEach(el => { if (!seen.includes(el)) seen.push(el); });
+      });
       if (config.palette === "grey") {
         // hydrogen is white if it is there; the rest take the shades in turn
         const hasH = seen.includes("H");
         let next = hasH ? 1 : 0;
         seen.forEach(el => {
           if (el === "H") { fills[el] = GREYS[0]; return; }
+          // light and mid grey, not shades the atoms use
+          if (el === "_w") { fills[el] = "#e5e7eb"; return; }
+          if (el === "_s") { fills[el] = "#6b7280"; return; }
           fills[el] = GREYS[next % GREYS.length];
           next++;
         });
@@ -645,7 +897,7 @@
         svgEl("circle", { "class": "particles-shine", cx: (atom.x - atom.r * 0.35).toFixed(2),
           cy: (atom.y - atom.r * 0.35).toFixed(2), r: (atom.r * 0.28).toFixed(2) }, g);
       }
-      if (config.symbols) {
+      if (config.symbols && atom.el.charAt(0) !== "_") {
         const text = svgEl("text", { "class": "particles-symbol", x: atom.x.toFixed(2),
           y: atom.y.toFixed(2), "font-size": Math.max(4, atom.r * (atom.el.length > 1 ? 1.0 : 1.25)).toFixed(1) }, g);
         text.textContent = atom.el;
@@ -660,7 +912,10 @@
         role: "img", "aria-label": describe(box) });
       if (config.palette === "grey") addPatterns(svg);
       svgEl("rect", { "class": "particles-frame", x: 1.5, y: 1.5, width: BOX - 3, height: BOX - 3 }, svg);
-      const result = layoutBox(box, sizing, rnd);
+      const result = box.build
+        ? { groups: box.showReal ? soloGroups(SPECIES[box.answer], sizing, box.answer)
+            : soloGroups(builtSpec(box.built), sizing, "built"), missing: 0 }
+        : layoutBox(box, sizing, rnd, solo);
       if (result.missing && generated) {
         // keep the counts the same as the picture
         box.items.forEach(item => {
@@ -678,11 +933,17 @@
     }
 
     function describe(box) {
+      if (box.mixture) return "Box of water with another substance mixed in";
+      if (box.build) {
+        return box.built.length ? "Box with the atoms built so far: " + box.built.join(", ")
+          : "Empty box to build " + pretty(box.answer) + " in";
+      }
       if (!box.items.length) return "Empty box";
       return "Box containing " + box.items.map(i => i.n + " " + i.f).join(", ");
     }
 
     function keyText(el) {
+      if (ELEMENTS[el].key) return "= " + ELEMENTS[el].key;
       return "= " + (config.key === "symbols" ? el : capitalise(ELEMENTS[el].name) + " atom");
     }
 
@@ -715,14 +976,29 @@
       if (generated) {
         state.boxes = makeSet(config, sizing, setRnd);
       } else {
-        state.boxes = config.boxes.map(b => ({ label: b.label, state: b.state, items: b.items }));
+        state.boxes = config.boxes.map(b => ({ label: b.label, state: b.state, items: b.items,
+          mixture: b.mixture || null }));
       }
       const cycle = config.layout === "cycle" && state.boxes.length === 3;
       state.boxes.forEach((box, i) => {
-        box.answer = cycle ? null : classify(box);
+        if (solo) {
+          box.answer = box.items.length ? box.items[0].f : null;
+          if (buildTask) {
+            box.build = true;
+            box.built = [];
+            box.showReal = false;
+            // the name of the particle to build goes above the box
+            if (!box.label) box.label = pretty(box.answer);
+          }
+        } else {
+          box.answer = cycle ? null : classify(box);
+          // a box that is not a solution, suspension or colloid has no answer
+          // when those are the only choices
+          if (config.answers === "mixture-type" && !MIXTURE_KINDS.includes(box.answer)) box.answer = null;
+        }
         if (!box.label && !config.noLabels) box.label = LETTERS[i] || String(i + 1);
       });
-      state.choices = state.boxes.map(() => null);
+      state.choices = state.boxes.map(() => buildTask ? [] : null);
       state.checked = false;
       state.answerShown = false;
 
@@ -758,7 +1034,60 @@
         const cell = htmlEl("div", "particles-cell");
         if (box.label) cell.appendChild(htmlEl("div", "particles-label", box.label));
         cell.appendChild(drawBox(box, rnd));
-        const entry = { cell: cell, buttons: [], select: null, mark: null, explain: null, line: null };
+        const entry = { cell: cell, buttons: [], select: null, mark: null, explain: null, line: null,
+          input: null, atomButtons: [], undo: null, clear: null };
+        if (formulaTask && box.answer) {
+          const row = htmlEl("label", "particles-formula particles-noprint");
+          row.appendChild(htmlEl("span", "particles-formula-label", "Formula:"));
+          const input = htmlEl("input", "particles-formula-input");
+          input.type = "text";
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          input.setAttribute("autocapitalize", "off");
+          input.setAttribute("aria-label", "Formula for box " + (box.label || i + 1));
+          input.addEventListener("input", () => choose(i, input.value.trim() || null, true));
+          input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+          row.appendChild(input);
+          cell.appendChild(row);
+          entry.input = input;
+        }
+        if (buildTask && box.answer) {
+          const row = htmlEl("div", "particles-build particles-noprint");
+          keyElements.forEach(el => {
+            const b = button("", "particles-atom-btn");
+            const svg = svgEl("svg", { "class": "particles-key-svg", viewBox: "0 0 24 24",
+              "aria-hidden": "true" }, b);
+            if (config.palette === "grey") addPatterns(svg);
+            drawAtom(svg, { el: el, x: 12, y: 12, r: 9.5 });
+            b.appendChild(htmlEl("span", "", config.key === "symbols" ? el : capitalise(ELEMENTS[el].name)));
+            b.title = "Add a " + ELEMENTS[el].name + " atom";
+            b.setAttribute("aria-label", "Add a " + ELEMENTS[el].name + " atom to box " + (box.label || i + 1));
+            b.addEventListener("click", () => {
+              if (state.answerShown || state.choices[i].length >= MAX_BUILD) return;
+              choose(i, state.choices[i].concat([el]));
+            });
+            row.appendChild(b);
+            entry.atomButtons.push(b);
+          });
+          const tools = htmlEl("div", "particles-build-tools particles-noprint");
+          entry.undo = button("Undo", "particles-choice");
+          entry.clear = button("Clear", "particles-choice");
+          entry.undo.addEventListener("click", () => choose(i, state.choices[i].slice(0, -1)));
+          entry.clear.addEventListener("click", () => choose(i, []));
+          tools.append(entry.undo, entry.clear);
+          cell.append(row, tools);
+        }
+        if (solo && box.answer) {
+          entry.mark = htmlEl("div", "particles-mark particles-noprint");
+          entry.mark.setAttribute("aria-live", "polite");
+          cell.appendChild(entry.mark);
+          if (formulaTask) {
+            entry.line = htmlEl("div", "particles-answer-line");
+            cell.appendChild(entry.line);
+          }
+          entry.explain = htmlEl("div", "particles-explain");
+          cell.appendChild(entry.explain);
+        }
         if (classifying && box.answer) {
           const row = htmlEl("div", "particles-choices particles-noprint");
           if (config.answers === "detailed") {
@@ -795,13 +1124,41 @@
       if (saved && saved.choices.length === state.choices.length) {
         state.choices = saved.choices;
         state.answerShown = saved.shown;
-        if (saved.shown) {
-          state.boxes.forEach((box, i) => {
-            if (box.answer && cells[i].explain) cells[i].explain.textContent = EXPLAIN[box.answer];
-          });
-        }
+        state.boxes.forEach((box, i) => {
+          if (saved.shown && box.answer && cells[i].explain) cells[i].explain.textContent = explainFor(box);
+          if (box.build) redrawBox(i);
+        });
       }
       refresh();
+    }
+
+    function explainFor(box) {
+      if (solo) return formulaExplain(box.answer);
+      if (box.answer === "compound" && box.items.length === 1 && isLattice(box.items[0].f)) {
+        return EXPLAIN.lattice;
+      }
+      if (box.mixture && config.answers === "simple") {
+        return "Mixture: water and another substance are mixed but not joined together. " +
+          "This kind of mixture is " + (box.mixture === "colloid" ? "a colloid." : "a " + box.mixture + ".");
+      }
+      return EXPLAIN[box.answer];
+    }
+
+    // a build box is drawn again each time an atom is added or taken away
+    function redrawBox(i) {
+      const box = state.boxes[i];
+      box.built = state.choices[i];
+      box.showReal = state.answerShown;
+      const old = cells[i].cell.querySelector("svg.particles-svg");
+      if (old) old.replaceWith(drawBox(box, makeRandom(1)));
+    }
+
+    // the answer written on the line under a box (print and PNG)
+    function answerText(value) {
+      if (!value) return "";
+      if (formulaTask) return pretty(value);
+      if (buildTask) return "";
+      return labelOf[value] || "";
     }
 
     function hasArrows() {
@@ -869,21 +1226,34 @@
     /* ----- answering ----- */
 
     function correctValue(box) {
-      return config.answers === "detailed" ? box.answer : SIMPLE_OF[box.answer];
+      if (solo) return box.answer;
+      return config.answers === "simple" ? SIMPLE_OF[box.answer] : box.answer;
     }
 
-    function choose(i, value) {
+    // typing: true while typing in a formula box, so the box is not rewritten
+    function choose(i, value, typing) {
       if (state.answerShown) return;
       state.choices[i] = value;
       const entry = cells[i];
       entry.cell.classList.remove("particles-right", "particles-wrong");
       if (entry.mark) entry.mark.textContent = "";
-      refresh();
+      if (buildTask) redrawBox(i);
+      refresh(typing ? i : -1);
     }
 
-    function refresh() {
+    function refresh(typingIn) {
       cells.forEach((entry, i) => {
         const value = state.choices[i];
+        if (entry.input) {
+          if (i !== typingIn) entry.input.value = value || "";
+          entry.input.disabled = state.answerShown;
+        }
+        if (buildTask && entry.atomButtons.length) {
+          const full = value.length >= MAX_BUILD;
+          entry.atomButtons.forEach(b => { b.disabled = state.answerShown || full; });
+          entry.undo.disabled = state.answerShown || !value.length;
+          entry.clear.disabled = state.answerShown || !value.length;
+        }
         entry.buttons.forEach(b => {
           const on = b.dataset.value === value;
           b.classList.toggle("particles-choice-on", on);
@@ -894,7 +1264,7 @@
           entry.select.value = value || "";
           entry.select.disabled = state.answerShown;
         }
-        if (entry.line) entry.line.textContent = value ? labelOf[value] : "";
+        if (entry.line) entry.line.textContent = answerText(value);
       });
       btnCheck.disabled = state.answerShown;
       btnAnswer.disabled = state.answerShown;
@@ -918,11 +1288,11 @@
         const entry = cells[i];
         const value = state.choices[i];
         entry.cell.classList.remove("particles-right", "particles-wrong");
-        if (!value) { blank++; entry.mark.textContent = ""; return; }
-        const ok = value === correctValue(box);
-        if (ok) right++;
-        entry.cell.classList.add(ok ? "particles-right" : "particles-wrong");
-        entry.mark.textContent = ok ? "✓ Correct" : "✗ Try again";
+        if (!value || (buildTask && !value.length)) { blank++; entry.mark.textContent = ""; return; }
+        const result = solo ? markParticle(box, value) : { ok: value === correctValue(box), hint: "" };
+        if (result.ok) right++;
+        entry.cell.classList.add(result.ok ? "particles-right" : "particles-wrong");
+        entry.mark.textContent = result.ok ? "✓ Correct" : "✗ " + (result.hint || "Try again");
       });
       state.checked = true;
       if (right === total) {
@@ -935,16 +1305,41 @@
       }
     }
 
+    // formula and build answers: right, or wrong with a hint that does not
+    // give the answer away
+    function markParticle(box, value) {
+      const want = parseFormula(box.answer);
+      if (buildTask) {
+        const have = countsOf(value);
+        if (sameCounts(have, want)) return { ok: true };
+        const sameKinds = have.length === want.length && have.every(([el]) => want.some(w => w[0] === el));
+        return { ok: false, hint: sameKinds ? "Count the atoms again" : "Check the key: wrong kind of atom" };
+      }
+      const clean = value.replace(/[₀-₉]/g, c => SUB.indexOf(c)).replace(/\s+/g, "");
+      if (clean === box.answer) return { ok: true };
+      if (clean.toLowerCase() === box.answer.toLowerCase()) {
+        return { ok: false, hint: "Check the capital letters" };
+      }
+      const have = parseFormula(clean);
+      if (!have) return { ok: false, hint: "Use element symbols and numbers, e.g. CO2" };
+      if (sameCounts(have, want)) return { ok: false, hint: "Right atoms, but write it the usual way" };
+      return { ok: false, hint: "Count the atoms again" };
+    }
+
     function showAnswer() {
+      state.answerShown = true;
       state.boxes.forEach((box, i) => {
         if (!box.answer) return;
-        state.choices[i] = correctValue(box);
         const entry = cells[i];
+        if (buildTask) {
+          redrawBox(i);
+        } else {
+          state.choices[i] = correctValue(box);
+        }
         entry.cell.classList.remove("particles-right", "particles-wrong");
         entry.mark.textContent = "";
-        entry.explain.textContent = EXPLAIN[box.answer];
+        entry.explain.textContent = explainFor(box);
       });
-      state.answerShown = true;
       setFeedback("The answers are shown. Press Start again to have another go" +
         (config.dynamic ? ", or New set for different boxes." : "."), "info");
       refresh();
@@ -952,9 +1347,10 @@
     }
 
     function startAgain() {
-      state.choices = state.choices.map(() => null);
+      state.choices = state.choices.map(() => buildTask ? [] : null);
       state.answerShown = false;
       state.checked = false;
+      if (buildTask) state.boxes.forEach((box, i) => redrawBox(i));
       cells.forEach(entry => {
         entry.cell.classList.remove("particles-right", "particles-wrong");
         if (entry.mark) entry.mark.textContent = "";
@@ -1036,10 +1432,11 @@
       const ctx0 = document.createElement("canvas").getContext("2d");
 
       const labelH = state.boxes.some(b => b.label) ? 32 : 0;
-      const lineH = classifying ? 44 : 0;
+      const lined = classifying || formulaTask;
+      const lineH = lined ? 44 : buildTask ? 8 : 0;
       ctx0.font = "15px " + FONT;
       const explain = state.boxes.map(box =>
-        state.answerShown && box.answer ? wrapText(ctx0, EXPLAIN[box.answer], BOXPX) : []);
+        state.answerShown && box.answer ? wrapText(ctx0, explainFor(box), BOXPX) : []);
       const rowH = [];
       for (let r = 0; r < rows; r++) {
         const most = Math.max(0, ...explain.slice(r * cols, r * cols + cols).map(l => l.length));
@@ -1161,16 +1558,18 @@
             }
           }
 
-          if (classifying && box.answer) {
-            const ly = y + labelH + BOXPX + 36;
-            ctx.strokeStyle = "#111827";
-            ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(x + 24, ly); ctx.lineTo(x + BOXPX - 24, ly); ctx.stroke();
-            const value = state.choices[i];
-            if (value) {
-              ctx.fillStyle = "#111827";
-              ctx.font = "bold 16px " + FONT;
-              ctx.fillText(labelOf[value], x + BOXPX / 2, ly - 12);
+          if (answering && box.answer) {
+            const ly = y + labelH + BOXPX + (lined ? 36 : 0);
+            if (lined) {
+              ctx.strokeStyle = "#111827";
+              ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.moveTo(x + 24, ly); ctx.lineTo(x + BOXPX - 24, ly); ctx.stroke();
+              const text = answerText(state.choices[i]);
+              if (text) {
+                ctx.fillStyle = "#111827";
+                ctx.font = "bold 16px " + FONT;
+                ctx.fillText(text, x + BOXPX / 2, ly - 12);
+              }
             }
             ctx.textAlign = "left";
             ctx.fillStyle = "#1e3a8a";

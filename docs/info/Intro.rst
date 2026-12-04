@@ -29,6 +29,16 @@ The directives covered in this documentation include:
 - :doc:`flowchart <flowchart>`
 - :doc:`lever <lever>`
 - :doc:`circuit <circuit>`
+- :doc:`foodweb <foodweb>`
+- :doc:`gifscene <gifscene>`
+- :doc:`particles <particles>`
+
+Chemical change directives (all four come from the chemchange extension):
+
+- :doc:`changetype <chemchange>`
+- :doc:`changeevidence <chemchange>`
+- :doc:`reactiontype <reactiontype>`
+- :doc:`massconservation <massconservation>`
 
 
 Group directives:

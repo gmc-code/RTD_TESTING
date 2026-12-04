@@ -2,7 +2,7 @@
 Types of reactions
 ================================================
 
-The ``reactiontype`` directive is part of the chemchange extension (with :doc:`changetype and changeevidence <chemchange>`). It covers four types of reaction:
+The ``reactiontype`` directive is one of the four directives in the chemchange extension (see the table below). It covers four types of reaction:
 
 .. list-table::
    :widths: 24 76
@@ -25,6 +25,33 @@ The ``reactiontype`` directive is part of the chemchange extension (with :doc:`c
 | **Colours**: Each set picks its atom and block colours so that no two look alike. An element keeps its usual colour (e.g. oxygen red, carbon dark grey) unless it is too close to one already used, so the same element can have a different colour in a different set. The key always shows the colours in use.
 
 Pictures are drawn in the page using a "seed", so the same page always shows the same set. With ``:dynamic:`` a "New set" button chooses different reactions.
+
+The chemchange extension
+---------------------------
+
+.. list-table::
+   :widths: 26 16 58
+   :header-rows: 1
+
+   * - Directive
+     - Info page
+     - What it does
+   * - ``changetype``
+     - :doc:`chemchange <chemchange>`
+     - Before and after particle diagrams: is it a physical or a chemical change?
+   * - ``changeevidence``
+     - :doc:`chemchange <chemchange>`
+     - Evidence of a chemical change: icons, and scenario pictures to name the evidence in.
+   * - ``reactiontype``
+     - this page
+     - Types of reactions: combination, decomposition, combustion and precipitation, with word equations.
+   * - ``massconservation``
+     - :doc:`massconservation <massconservation>`
+     - Conservation of mass: reactions on a balance in open and sealed containers.
+
+| All four directives come from one extension, ``chemchange``, in ``_ext\chemchange``. Adding ``"chemchange.chemchange"`` to ``extensions`` in ``conf.py`` makes all four available, and they share one CSS file and one JS file.
+| There is no ``chemchange`` directive: a page uses ``.. changetype::``, ``.. changeevidence::``, ``.. reactiontype::`` or ``.. massconservation::``.
+
 
 ----
 

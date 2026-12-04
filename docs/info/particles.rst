@@ -6,6 +6,8 @@ The particles directive draws particle diagrams in boxes. Atoms are coloured cir
 
 With no content, a set of boxes is made from box types such as an element, a compound and a mixture, and students classify each box. With content, each line is one box and lists the particles in it, e.g. a before and after picture of a reaction.
 
+``:task: formula`` draws one particle big in each box for students to write its formula. ``:task: build`` gives each box atom buttons so students can build the particle named above it. The box types ``solution``, ``suspension`` and ``colloid`` show water with another substance mixed in.
+
 The diagrams are drawn by the page using a "seed", so the same page always shows the same picture. With ``:dynamic:`` a "New set" button draws different boxes.
 
 Syntax
@@ -43,6 +45,9 @@ Each line of content is one box:
      - | The number of particles and the formula, separated by commas,
        | e.g. ``6 H2, 3 O2``. ``H2 x 6`` and ``H2 6`` also work.
        | ``empty`` gives an empty box for students to draw in.
+       | ``solution``, ``suspension`` or ``colloid`` on its own draws water with
+       | another substance mixed in, e.g. ``Milk: colloid``.
+       | A formula on its own is one particle, e.g. ``CO2``.
 
 Particles that can be drawn
 ------------------------------
@@ -59,6 +64,9 @@ Particles that can be drawn
      - ``H2`` ``O2`` ``N2`` ``Cl2`` ``F2`` ``Br2`` ``I2`` ``O3``
    * - Compounds
      - ``H2O`` ``CO2`` ``CO`` ``NH3`` ``CH4`` ``HCl`` ``HF`` ``NO`` ``NO2`` ``SO2`` ``H2S`` ``CCl4``
+   * - Compound drawn as a lattice
+     - | ``NaCl``: sodium and chlorine in a repeating pattern that fills the box.
+       | It must be on its own in a box, and the number in front is not used.
 
 Box types for generated sets
 ------------------------------
@@ -81,6 +89,15 @@ Box types for generated sets
      - A mixture of two compounds.
    * - ``mix-element-compound``
      - A mixture of an element and a compound.
+   * - ``solution``
+     - | Water with single particles of another substance spread evenly through it.
+       | Not in the default set; name it in ``:types:``.
+   * - ``suspension``
+     - | Water with big clumps of another substance settled at the bottom.
+       | Not in the default set; name it in ``:types:``.
+   * - ``colloid``
+     - | Water with small clumps of another substance spread through it.
+       | Not in the default set; name it in ``:types:``.
 
 Options for the particles directive
 --------------------------------------
@@ -98,26 +115,35 @@ Options for the particles directive
      - None
      - Title shown above the boxes.
    * - ``:task:``
-     - ``classify`` or ``none``
+     - | ``classify``, ``formula``,
+       | ``build`` or ``none``
      - by content
      - | ``classify`` puts answer buttons under each box. It is the default
        | with no content. ``none`` just draws the boxes, the default with content.
+       | ``formula``: one particle drawn big in each box, and a box under it to
+       | type its formula. ``build``: an empty box with atom buttons under it, to
+       | build the particle named above it. With no content these two choose
+       | particles at random (4 for ``formula``, 3 for ``build``).
    * - ``:types:``
      - list
-     - all six
+     - the first six
      - | Box types for a generated set, separated by commas,
        | e.g. ``compound, mix-compounds``.
+       | Not used with ``:task: formula`` or ``:task: build``.
    * - ``:boxes:``
      - 1 to 12
      - one per type
      - | Number of boxes in a generated set. With more boxes than types,
        | each type is used once and the rest are chosen at random.
    * - ``:answers:``
-     - ``simple`` or ``detailed``
+     - | ``simple``, ``detailed``
+       | or ``mixture-type``
      - ``simple``
      - | ``simple``: Element, Compound or Mixture.
        | ``detailed``: a list with all six box types,
        | e.g. "Mixture of an element and a compound".
+       | ``mixture-type``: Solution, Suspension or Colloid. It is the default
+       | when every box is a solution, suspension or colloid.
    * - ``:state:``
      - ``gas``, ``liquid`` or ``solid``
      - ``gas``
@@ -205,6 +231,8 @@ Options for the particles directive
      - If present, hides the "Save PNG" button.
 
 
+| **Formula answers**: ``:task: formula`` marks the formula exactly, so ``H2O`` and ``H₂O`` are right but ``h2o`` is not. A wrong answer gets a hint that does not give the answer away: "Check the capital letters", "Count the atoms again" or "Right atoms, but write it the usual way" (e.g. ``OH2``). Show answer gives the number of each kind of atom.
+| **Building**: With ``:task: build`` the atom buttons are the atoms in the key, so a block with several boxes also offers atoms that are not needed. Up to 8 atoms can be added, and Undo and Clear take them away. Only the number of each kind of atom is checked, not where the atoms are, so a straight H–O–H is right for water. Show answer draws the real shape. The name above the box is the formula unless a label is given, e.g. ``Ammonia: NH3`` asks for ammonia without giving its formula.
 | **Answers**: The answer for each box is worked out from the particles in it. One kind of particle made of one kind of atom is an element; one kind of particle with different atoms joined together is a compound; more than one kind of particle is a mixture. So every new set can be checked.
 | **Check**: Marks each box right or wrong and gives a score.
 | **Show answer**: Fills in the answers and explains each one. Answers are then locked until "Start again" or "New set" is pressed.
@@ -614,3 +642,116 @@ Example 12: Worksheet for a black and white printer
 
     Before: 4 CH4, 8 O2
     After: empty
+
+----
+
+Example 13: Write the formula
+------------------------------------------
+
+| ``:task: formula`` draws one particle big in each box. Students use the key to write its formula. NaCl is drawn as a lattice, because it does not form separate molecules.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Write the formula
+        :task: formula
+        :key: symbols
+
+        H2O
+        CO2
+        CH4
+        NaCl
+
+.. particles::
+    :title: Write the formula
+    :task: formula
+    :key: symbols
+
+    H2O
+    CO2
+    CH4
+    NaCl
+
+----
+
+Example 14: Random formulas
+------------------------------------------
+
+| With no content, ``:task: formula`` picks particles at random. ``:key: names`` (the default) makes students work out each symbol from the name of the atom.
+
+.. code-block:: rst
+
+    .. particles::
+        :task: formula
+        :dynamic:
+
+.. particles::
+    :task: formula
+    :dynamic:
+
+----
+
+Example 15: Build a molecule
+------------------------------------------
+
+| ``:task: build`` gives each box atom buttons. Students click the atoms to build the particle named above the box. A label such as ``Ammonia:`` asks for the particle by name instead of by formula.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Build each molecule using the key
+        :task: build
+
+        H2O
+        Ammonia: NH3
+        CO2
+
+.. particles::
+    :title: Build each molecule using the key
+    :task: build
+
+    H2O
+    Ammonia: NH3
+    CO2
+
+----
+
+Example 16: Solution, suspension or colloid?
+----------------------------------------------
+
+| ``:types: solution, suspension, colloid`` draws water with another substance mixed in. The answers are Solution, Suspension or Colloid.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Solution, suspension or colloid?
+        :types: solution, suspension, colloid
+        :dynamic:
+
+.. particles::
+    :title: Solution, suspension or colloid?
+    :types: solution, suspension, colloid
+    :dynamic:
+
+----
+
+Example 17: Everyday mixtures
+------------------------------------------
+
+| With content, a label and ``solution``, ``suspension`` or ``colloid`` draws that mixture with an everyday example above it. Without ``:task: classify`` the boxes are just drawn, e.g. for a summary sheet.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Three kinds of mixture
+
+        Salt water: solution
+        Muddy water: suspension
+        Milk: colloid
+
+.. particles::
+    :title: Three kinds of mixture
+
+    Salt water: solution
+    Muddy water: suspension
+    Milk: colloid

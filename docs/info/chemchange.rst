@@ -2,14 +2,39 @@
 Physical and chemical change
 ================================================
 
-The chemchange extension has two directives for the outcome "reforming of atoms to create a new substance".
+The chemchange extension has four directives for physical and chemical change (see the table below). This page covers the first two, for the outcome "reforming of atoms to create a new substance".
 
 | ``changetype`` draws before and after particle diagrams. In a physical change the same particles are there before and after; they have only been rearranged or spread out (melting, boiling, dissolving). In a chemical change the atoms regroup into new molecules. Students decide which kind of change each pair shows, and can write an explanation that must use a key word such as "atoms".
 | ``changeevidence`` shows the evidence of a chemical change: bubbles of gas, colour change, precipitate, light, sound, temperature change and smell. It can show the icons as a revision sheet, or scenario pictures (a reaction in a test tube, beaker or dish) where students choose the evidence they can see.
 
-The third directive in the extension, :doc:`reactiontype <reactiontype>`, covers types of reactions (combination, decomposition, combustion and precipitation).
-
 Both directives draw their pictures in the page using a "seed", so the same page always shows the same pictures. With ``:dynamic:`` a "New set" button draws different ones.
+
+The chemchange extension
+===========================
+
+.. list-table::
+   :widths: 26 16 58
+   :header-rows: 1
+
+   * - Directive
+     - Info page
+     - What it does
+   * - ``changetype``
+     - this page
+     - Before and after particle diagrams: is it a physical or a chemical change?
+   * - ``changeevidence``
+     - this page
+     - Evidence of a chemical change: icons, and scenario pictures to name the evidence in.
+   * - ``reactiontype``
+     - :doc:`reactiontype <reactiontype>`
+     - Types of reactions: combination, decomposition, combustion and precipitation, with word equations.
+   * - ``massconservation``
+     - :doc:`massconservation <massconservation>`
+     - Conservation of mass: reactions on a balance in open and sealed containers.
+
+| All four directives come from one extension, ``chemchange``, in ``_ext\chemchange``. Adding ``"chemchange.chemchange"`` to ``extensions`` in ``conf.py`` makes all four available, and they share one CSS file and one JS file.
+| There is no ``chemchange`` directive: a page uses ``.. changetype::``, ``.. changeevidence::``, ``.. reactiontype::`` or ``.. massconservation::``.
+
 
 ----
 

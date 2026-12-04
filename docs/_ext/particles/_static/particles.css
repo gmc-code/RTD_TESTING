@@ -290,6 +290,63 @@
 
 .particles-explain:empty { display: none; }
 
+/* :task: formula - a box to type the formula in */
+.particles-formula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.particles-formula-input {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 6.5rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--pt-border);
+  border-radius: 6px;
+  text-align: center;
+  background: #ffffff;
+  color: #111827;
+}
+
+.particles-formula-input:focus {
+  outline: 2px solid var(--pt-primary);
+  outline-offset: 1px;
+}
+
+.particles-formula-input:disabled { background: #f1f5f9; }
+
+/* :task: build - atom buttons under the box */
+.particles-build {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.particles-btn.particles-atom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem 0.15rem 0.25rem;
+  font-size: 0.78rem;
+}
+
+.particles-atom-btn .particles-key-svg { width: 1.1rem; height: 1.1rem; }
+
+.particles-build-tools {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
 /* written answer line: only printed */
 .particles-answer-line { display: none; }
 
