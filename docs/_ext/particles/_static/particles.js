@@ -552,6 +552,9 @@
     const btnBigger = button("+", "particles-size-btn");
     btnSmaller.title = "Smaller particles";
     btnBigger.title = "Bigger particles";
+    let overflow = 0;          // particles that did not fit in the last drawing
+    let maxUnit = Infinity;    // biggest size where they all fit
+    let trying = false;        // drawing a bigger size to see if it fits
     btnSmaller.setAttribute("aria-label", "Smaller particles");
     btnBigger.setAttribute("aria-label", "Bigger particles");
     sizeGroup.append(btnSmaller, btnBigger);
@@ -633,13 +636,14 @@
         ? { groups: box.showReal ? soloGroups(SPECIES[box.answer], sizing, box.answer)
             : soloGroups(builtSpec(box.built), sizing, "built"), missing: 0 }
         : layoutBox(box, sizing, rnd, solo);
+      overflow += result.missing;
       if (result.missing && generated) {
         // keep the counts the same as the picture
         box.items.forEach(item => {
           item.n = result.groups.filter(g => g.formula === item.f).length;
         });
         box.items = box.items.filter(item => item.n > 0);
-      } else if (result.missing) {
+      } else if (result.missing && !trying) {
         console.warn("particles: " + result.missing + " particle(s) did not fit in box " + (box.label || ""));
       }
       result.groups.forEach(group => {
@@ -687,6 +691,7 @@
     // keep: keep the student's answers (used when only the size changes,
     // because the same seed gives the same boxes)
     function buildCells(keep) {
+      overflow = 0;
       const saved = keep ? { choices: state.choices.slice(), shown: state.answerShown } : null;
       const setRnd = makeRandom(state.seed);
       const rnd = makeRandom((state.seed ^ 0x5bd1e995) >>> 0);
@@ -928,16 +933,34 @@
 
     function setSizeButtons() {
       btnSmaller.disabled = sizing.unit <= SIZE_STEPS[0];
-      btnBigger.disabled = sizing.unit >= SIZE_STEPS[SIZE_STEPS.length - 1];
+      const full = sizing.unit >= maxUnit - 0.01;
+      btnBigger.disabled = full || sizing.unit >= SIZE_STEPS[SIZE_STEPS.length - 1];
+      btnBigger.title = full ? "The particles would not all fit if they were bigger"
+        : "Bigger particles";
     }
 
+    // + stops at the biggest size where every particle still fits: if one
+    // would not fit, the boxes go back to the size they were
     function changeSize(direction) {
       const steps = direction > 0 ? SIZE_STEPS.filter(v => v > sizing.unit + 0.01)
         : SIZE_STEPS.filter(v => v < sizing.unit - 0.01).reverse();
       if (!steps.length) return;
+      const before = sizing.unit;
       sizing.unit = steps[0];
+      trying = direction > 0;      // no warning for a size that is taken back
       buildCells(true);
+      trying = false;
+      if (direction > 0 && overflow > 0) {
+        sizing.unit = before;
+        maxUnit = before;
+        buildCells(true);
+      }
       setSizeButtons();
+    }
+
+    // a new set or a redraw moves the particles, so a bigger size may fit
+    function resetMaxUnit() {
+      maxUnit = overflow > 0 ? sizing.unit : Infinity;
     }
 
     /* ----- answering ----- */
@@ -1083,6 +1106,8 @@
     btnNew.addEventListener("click", () => {
       state.seed = (Math.random() * 4294967296) >>> 0;
       buildCells();
+      resetMaxUnit();
+      setSizeButtons();
     });
 
     /* ----- Save PNG ----- */
@@ -1350,6 +1375,9 @@
     root._particlesState = state;                 // used by tests
 
     buildCells();
+    // a starting :size: that is already too big is left as the page set it,
+    // but + cannot make it bigger
+    resetMaxUnit();
     setSizeButtons();
   }
 

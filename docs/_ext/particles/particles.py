@@ -24,6 +24,8 @@ colloid draw water with another substance mixed in.
 
 The drawing is done in the browser by _static/particles.js with a seeded
 random number generator, so the same seed always gives the same picture.
+The atoms and particles themselves (shapes, layouts and drawing an atom)
+come from the shared atomcore extension, which setup() loads first.
 ``:dynamic:`` adds a "New set" button that picks a new seed.  This module
 only checks the options and content and passes them to the page as JSON.
 """

@@ -54,7 +54,8 @@ The chemchange extension
      - this page
      - Conservation of mass: reactions on a balance in open and sealed containers.
 
-| All four directives come from one extension, ``chemchange``, in ``_ext\chemchange``. Adding ``"chemchange.chemchange"`` to ``extensions`` in ``conf.py`` makes all four available, and they share one CSS file and one JS file.
+| All four directives come from one extension, ``chemchange``, in ``_ext\chemchange``. Adding ``"chemchange.chemchange"`` to ``extensions`` in ``conf.py`` makes all four available. They share ``chemchange.css`` and ``chemchange-common.js``, and each directive has its own JavaScript file (``changetype.js``, ``changeevidence.js``, ``reactiontype.js`` and ``massconservation.js``).
+| The atoms and particles are drawn by the shared :ref:`atomcore <atomcore-note>` extension (in ``_ext\atomcore``), which :doc:`particles <particles>` also uses. ``chemchange`` loads it itself, so it is not added to ``conf.py``, but the ``atomcore`` folder must be in the project's ``_ext`` folder. ``sync_ext.py`` copies it automatically.
 | There is no ``chemchange`` directive: a page uses ``.. changetype::``, ``.. changeevidence::``, ``.. reactiontype::`` or ``.. massconservation::``.
 
 

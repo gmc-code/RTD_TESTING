@@ -10,6 +10,8 @@ With no content, a set of boxes is made from box types such as an element, a com
 
 The diagrams are drawn by the page using a "seed", so the same page always shows the same picture. With ``:dynamic:`` a "New set" button draws different boxes.
 
+The atoms and particles are drawn by the shared :ref:`atomcore <atomcore-note>` extension (in ``_ext\atomcore``), which the :doc:`chemchange <chemchange>` directives also use. ``particles`` loads it itself, so only ``"particles.particles"`` goes in ``conf.py``, but the ``atomcore`` folder must be in the project's ``_ext`` folder. ``sync_ext.py`` copies it automatically.
+
 Syntax
 -------------------
 

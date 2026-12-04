@@ -40,6 +40,10 @@ Chemical change directives (all four come from the chemchange extension):
 - :doc:`reactiontype <reactiontype>`
 - :doc:`massconservation <massconservation>`
 
+.. _atomcore-note:
+
+| ``particles`` and the four chemical change directives draw their atoms with the shared ``atomcore`` extension (in ``_ext\atomcore``). It has no directive of its own and is loaded automatically by ``particles`` and ``chemchange``, so it is not added to ``conf.py``. Its folder must be in the project's ``_ext`` folder; ``sync_ext.py`` copies it automatically.
+
 
 Group directives:
 
