@@ -1,4 +1,28 @@
-import html
+"""multichoice - a Sphinx directive for multiple-choice and true/false questions.
+
+The question, then one line per choice: [x] for a right choice, [ ] for a
+wrong one, and feedback after the delimiter. Students choose, then press
+Check.
+
+    .. multichoice::
+
+        Question text goes here...
+
+        [x] Correct option text | Feedback message for correct answer.
+        [ ] Incorrect option text | Feedback message for incorrect answer.
+
+Options:
+    :delimiter:   the character between a choice and its feedback (default |)
+    :no-letters:  hide the A, B, C letters
+    :no-shuffle:  keep the choices in the order written
+    :torf:        a true/false question (True first, not shuffled)
+    :theme:       white (default) or light
+
+Info page with examples: docs/info/multichoice.rst
+Browser files: _static/multichoice.js and _static/multichoice.css, added only to pages
+that use this directive.
+"""
+
 import hashlib
 from pathlib import Path
 from docutils import nodes
@@ -230,6 +254,22 @@ class multichoiceDirective(SphinxDirective):
 
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('multichoice-',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(multichoice_node, html=(visit_multichoice_html, depart_multichoice_html))
@@ -242,8 +282,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("multichoice.js")
-    app.add_css_file("multichoice.css")
+    _PAGE_ASSETS.append(("js", "multichoice.js", dict()))
+    _PAGE_ASSETS.append(("css", "multichoice.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "4.4",

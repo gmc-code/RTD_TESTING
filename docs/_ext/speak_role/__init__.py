@@ -1,3 +1,15 @@
+"""speak_role - the :speak: role, which reads text aloud.
+
+Text marked with the role gets a speaker button; pressing it reads the text
+aloud with the browser's speech.
+
+    :speak:`text to be spoken`
+    :speak:`display text <text to speak>`
+
+Browser files: _static/speak.js and _static/speak.css, added only to pages
+that use the role.
+"""
+
 from pathlib import Path
 from docutils import nodes
 
@@ -56,6 +68,22 @@ def speak_role_fn(
 
     return [node], []
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('speak-container',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     """Sphinx extension initialization."""
@@ -76,8 +104,9 @@ def setup(app):
         app.config.html_static_path.append(static_str)
 
     # Register the assets.
-    app.add_css_file('speak.css')
-    app.add_js_file('speak.js')
+    _PAGE_ASSETS.append(("css", 'speak.css', dict()))
+    _PAGE_ASSETS.append(("js", 'speak.js', dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         'version': '0.1.0',

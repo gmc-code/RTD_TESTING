@@ -1,3 +1,36 @@
+"""quizgroup - a Sphinx directive that groups questions of different types.
+
+Mixes multichoice, cloze and other question directives in one group, shown
+one at a time with navigation, one score and progress.
+
+    .. quizgroup::
+        :nav-position: both
+
+        .. multichoice::
+
+            Which component of a plant cell makes energy?
+
+            [ ] Chloroplast  | Incorrect.
+            [x] Mitochondria | Correct!
+
+        .. cloze:: python
+
+            for @@i@@ in range(10):
+                @@print@@(i)
+
+Options (each also works with underscores, e.g. :nav_position:):
+    :nav-position:             top, bottom (default) or both - where the
+                               navigation buttons go
+    :show-instant-feedback:    show the "Instant Feedback" checkbox
+    :enable-instant-feedback:  start with that checkbox ticked
+    :shuffle-questions:        put the questions in a random order
+    :num-questions:            show only this many questions, chosen at random
+
+Info page with examples: docs/info/quizgroup.rst
+Browser files: _static/quizgroup.js and _static/quizgroup.css, added only to pages
+that use this directive.
+"""
+
 from pathlib import Path
 from docutils import nodes
 from docutils.parsers.rst import directives
@@ -120,6 +153,22 @@ class QuizGroupDirective(SphinxDirective):
         self.state.nested_parse(self.content, self.content_offset, node)
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('quizgroup-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(quizgroup_node, html=(visit_quizgroup_html, depart_quizgroup_html))
@@ -129,8 +178,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("quizgroup.js")
-    app.add_css_file("quizgroup.css")
+    _PAGE_ASSETS.append(("js", "quizgroup.js", dict()))
+    _PAGE_ASSETS.append(("css", "quizgroup.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "1.1",

@@ -430,12 +430,12 @@
 
     if (move === "jump") {
       // up in an arc and back down, nose up on the way up and nose down on the way down
-      var lift = high * 1.1, jump = [];
+      var arc = high * 1.1, jump = [];
       for (i = 0; i <= 24; i++) {
         t = i / 24;
         jump.push({
           left: item.x + "%",
-          top: round1(item.y - lift * 4 * t * (1 - t)) + "%",
+          top: round1(item.y - arc * 4 * t * (1 - t)) + "%",
           transform: "translate(-50%, -50%) rotate(" + round1(-30 * Math.sin(2 * Math.PI * t)) + "deg)"
         });
       }

@@ -118,6 +118,7 @@ extensions = [
     "particles.particles",  # custom directive
     "chemchange.chemchange",  # custom directive
     "periodictable.periodictable",  # custom directive
+    "dichotomouskey.dichotomouskey",  # custom directive
  ]
 
 # "sphinx.ext.doctest",

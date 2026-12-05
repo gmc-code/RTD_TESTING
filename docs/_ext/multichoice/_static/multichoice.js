@@ -346,3 +346,110 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+;/* ---------- Print button and activitygroup completion ----------
+   Print: a "Print" button under each activity prints just that activity (it
+   is moved into a temporary host at the top of <body>, everything else is
+   hidden by CSS, and it is moved back after printing). Not added inside an
+   activitygroup, which prints the activity and its questions together.
+   activitygroup: when this activity is the first part of an activitygroup,
+   the group can keep its questions locked until the activity is finished.
+   After Check, full marks send "activitygroup:complete" with how = "check";
+   showing the answers sends how = "answer". */
+(function () {
+  "use strict";
+  const PREFIX = "multichoice";
+  const SELECTOR = ".multichoice-block";
+  const HAS = "";          // the block must contain this ("" = no test)
+  const HAS_NOT = "";   // and must not contain this
+
+  const CHECK = /btn-(score|check)\b/;
+  const ANSWER = /btn-(solution|answers?)\b/;
+
+  function blocks() {
+    return Array.from(document.querySelectorAll(SELECTOR)).filter(b =>
+      (!HAS || b.querySelector(HAS)) && (!HAS_NOT || !b.querySelector(HAS_NOT)));
+  }
+
+  // full marks? read the score message(s) the activity shows after Check
+  function fullMarks(block) {
+    const outs = Array.from(block.querySelectorAll(
+      "[class*='output'], [class*='badge'], [class*='score-display']"))
+      .filter(e => e.tagName !== "BUTTON" && e.offsetParent !== null && e.textContent.trim());
+    if (!outs.length) return false;
+    return outs.every(e => {
+      const t = e.textContent.replace(/\s+/g, " ").trim();
+      let m;
+      if ((m = t.match(/Score:\s*(\d+)\s*\/\s*(\d+)/))) return m[1] === m[2] && +m[2] > 0;
+      if ((m = t.match(/Found:\s*(\d+)\s*\/\s*(\d+)\s*\(Extra\/Wrong:\s*(\d+)\)/))) return m[1] === m[2] && m[3] === "0";
+      if (/Perfect!/.test(t) || /^All \d+ correct/.test(t) || /^✓?\s*Correct!$/.test(t)) return true;
+      return false;
+    });
+  }
+
+  function announce(block, how) {
+    block.dispatchEvent(new CustomEvent("activitygroup:complete",
+      { bubbles: true, detail: { how: how, activity: PREFIX } }));
+  }
+
+  function startPrint(block) {
+    if (document.body.classList.contains(PREFIX + "-printing")) return;
+    const marker = document.createComment(PREFIX);
+    block.parentNode.insertBefore(marker, block);
+    const host = document.createElement("div");
+    host.className = PREFIX + "-print-host";
+    document.body.appendChild(host);
+    host.appendChild(block);
+    document.body.classList.add(PREFIX + "-printing");
+    const done = () => {
+      window.removeEventListener("afterprint", done);
+      if (!marker.parentNode) return;
+      marker.parentNode.insertBefore(block, marker);
+      marker.remove();
+      host.remove();
+      document.body.classList.remove(PREFIX + "-printing");
+    };
+    window.addEventListener("afterprint", done);
+    block._quizEndPrint = done;   // used by tests
+  }
+
+  function initBlock(block) {
+    if (block.dataset.quizExtras) return;
+    block.dataset.quizExtras = "true";
+    block.setAttribute("data-activitygroup-events", "check answer");
+
+    block.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || !block.contains(button)) return;
+      const name = button.className || "";
+      if (CHECK.test(name)) {
+        setTimeout(() => { if (fullMarks(block)) announce(block, "check"); }, 60);
+      } else if (ANSWER.test(name)) {
+        setTimeout(() => announce(block, "answer"), 60);
+      }
+    });
+
+    if (block.closest(".activitygroup-block")) return;
+    const buttons = Array.from(block.querySelectorAll("button"))
+      .filter(b => !/-fs-/.test(b.className) && !b.closest("[class*='fs-toolbar']"));
+    const row = buttons.length ? buttons[buttons.length - 1].parentElement : block;
+    const print = document.createElement("button");
+    print.type = "button";
+    print.className = "quiz-btn-print " + PREFIX + "-btn-print";
+    print.textContent = "Print";
+    print.title = "Print this activity on its own";
+    const after = row.querySelector("[class*='output'], [class*='badge'], [class*='score-display']");
+    if (after && after.parentElement === row) row.insertBefore(print, after);
+    else row.appendChild(print);
+    print.addEventListener("click", () => {
+      startPrint(block);
+      window.print();
+    });
+  }
+
+  function init() {
+    blocks().forEach(initBlock);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

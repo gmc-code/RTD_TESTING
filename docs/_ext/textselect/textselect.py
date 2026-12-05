@@ -1,3 +1,29 @@
+"""textselect - a Sphinx directive for selecting words in a text.
+
+Students click words (or drag, or shift-click, for a run of words) to
+highlight them, then press Check. Words to find are marked {{like this}};
+{{role: words}} gives them a colour/role.
+
+    .. textselect::
+       :instructions: Select the Process (action verb).
+       :colour: green
+
+       {{Place}} the Bunsen burner on the heatproof mat.
+
+Options:
+    :instructions:     what to select
+    :colour:, :color:  highlight colour or role, e.g. red (participant),
+                       green (process), blue (circumstance); default blue
+    :mode:             single (default, one colour) or multi (several roles)
+    :style:            filled (default), plain or border
+    :theme:            white (default) or light
+    :shuffle:          shuffle the lines (again on Reset)
+
+Info page with examples: docs/info/textselect.rst
+Browser files: _static/textselect.js and _static/textselect.css, added only to pages
+that use this directive.
+"""
+
 import html
 import json
 import re
@@ -105,6 +131,7 @@ class TextSelectDirective(SphinxDirective):
         "theme": directives.unchanged,
         "instructions": directives.unchanged,
         "color": directives.unchanged,
+        "colour": directives.unchanged,   # Australian spelling of :color:
         "style": directives.unchanged,
         "shuffle": directives.flag,
     }
@@ -123,7 +150,7 @@ class TextSelectDirective(SphinxDirective):
             chosen_theme = "white"
         node["theme"] = chosen_theme
 
-        chosen_color = self.options.get("color", raw_mode if raw_mode in SUPPORTED_ROLES else "blue").strip().lower()
+        chosen_color = (self.options.get("colour") or self.options.get("color", raw_mode if raw_mode in SUPPORTED_ROLES else "blue")).strip().lower()
         node["color"] = chosen_color
 
         chosen_style = self.options.get("style", "filled").strip().lower()
@@ -134,7 +161,7 @@ class TextSelectDirective(SphinxDirective):
         default_instructions = (
             "Click or drag to highlight the target words."
             if raw_mode != "multi"
-            else "Select a color and highlight the corresponding text."
+            else "Select a colour and highlight the corresponding text."
         )
         node["instructions"] = html.escape(
             self.options.get("instructions", default_instructions)
@@ -295,6 +322,22 @@ class TextSelectDirective(SphinxDirective):
 
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('textselect-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(textselect_node,
@@ -305,8 +348,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("textselect.js")
-    app.add_css_file("textselect.css")
+    _PAGE_ASSETS.append(("js", "textselect.js", dict()))
+    _PAGE_ASSETS.append(("css", "textselect.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "1.8",

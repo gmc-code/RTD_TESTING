@@ -1,3 +1,31 @@
+"""mcqgroup - a Sphinx directive that groups multiple-choice questions.
+
+Shows several multichoice (and true/false) questions one at a time, with
+navigation, one score and progress for the whole group. Also available as
+multichoicegroup.
+
+    .. mcqgroup::
+
+        .. multichoice::
+
+            Which component of a plant cell makes energy?
+
+            [ ] Chloroplast  | Incorrect.
+            [x] Mitochondria | Correct!
+
+Options (each also works with underscores, e.g. :nav_position:):
+    :nav-position:             top, bottom (default) or both - where the
+                               navigation buttons go
+    :show-instant-feedback:    show the "Instant Feedback" checkbox
+    :enable-instant-feedback:  start with that checkbox ticked
+    :shuffle-questions:        put the questions in a random order
+    :num-questions:            show only this many questions, chosen at random
+
+Info page with examples: docs/info/mcqgroup.rst
+Browser files: _static/mcqgroup.js and _static/mcqgroup.css, added only to pages
+that use this directive.
+"""
+
 from pathlib import Path
 from docutils import nodes
 from docutils.parsers.rst import directives
@@ -117,6 +145,22 @@ class MCQGroupDirective(SphinxDirective):
         self.state.nested_parse(self.content, self.content_offset, node)
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('mcqgroup-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(mcqgroup_node, html=(visit_mcqgroup_html, depart_mcqgroup_html))
@@ -128,8 +172,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("mcqgroup.js")
-    app.add_css_file("mcqgroup.css")
+    _PAGE_ASSETS.append(("js", "mcqgroup.js", dict()))
+    _PAGE_ASSETS.append(("css", "mcqgroup.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "1.0",

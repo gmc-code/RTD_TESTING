@@ -550,3 +550,13 @@ html.graphing-fs-lock body {
   body.graphing-printing > *:not(.graphing-print-host) { display: none !important; }
   body.graphing-printing { background: #ffffff; margin: 0; }
 }
+
+/* ---------- narrow screens: the table and the graph paper scroll sideways
+   inside the activity (the paper keeps its true size for printing) ---------- */
+.graphing-block { max-width: 100%; box-sizing: border-box; }
+.graphing-table-panel, .graphing-graph-panel { max-width: 100%; }
+.graphing-table-panel { overflow-x: auto; }
+.graphing-graph-title { max-width: 100%; }
+@media print {
+  .graphing-table-panel, .graphing-svg-wrap { overflow: visible; }
+}

@@ -204,9 +204,25 @@ def skip_node(self, node):
 
 
 def _add_static_path(app):
-    static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+    static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_static")
     if static not in app.config.html_static_path:
         app.config.html_static_path.append(static)
+
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('data-gw', 'class="guessword')
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
 
 
 def setup(app):
@@ -224,6 +240,7 @@ def setup(app):
     # app.add_directive("hangman", GuessWordDirective)
 
     app.connect("builder-inited", _add_static_path)
-    app.add_css_file("guessword.css")
-    app.add_js_file("guessword.js", defer="defer")
+    _PAGE_ASSETS.append(("css", "guessword.css", dict()))
+    _PAGE_ASSETS.append(("js", "guessword.js", dict(defer="defer")))
+    app.connect("html-page-context", _add_page_assets)
     return {"version": "1.6", "parallel_read_safe": True, "parallel_write_safe": True}

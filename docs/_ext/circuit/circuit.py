@@ -439,6 +439,22 @@ class CircuitDirective(SphinxDirective):
         )
         return [nodes.raw('', html_output, format='html')]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('circuit-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_directive('circuit', CircuitDirective)
@@ -447,8 +463,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file('circuit.js')
-    app.add_css_file('circuit.css')
+    _PAGE_ASSETS.append(("js", 'circuit.js', dict()))
+    _PAGE_ASSETS.append(("css", 'circuit.css', dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         'version': '1.0',
         'parallel_read_safe': True,

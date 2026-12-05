@@ -491,3 +491,47 @@ html.rtd-fs-lock body {
 @media print {
   .ordering-fs-toolbar { display: none !important; }
 }
+
+/* ---------- tap, keyboard and touch moving ---------- */
+.ordering-tap-hint { font-size: 0.85rem; color: #64748b; margin: 0 0 0.4rem; }
+.ordering-line.ordering-picked {
+  outline: 3px solid #f59e0b;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.25);
+}
+.ordering-line:focus-visible { outline: 3px solid #4f46e5; outline-offset: 1px; }
+.ordering-container:not(.sentence-inline-container) .ordering-handle { touch-action: none; padding: 0.3rem 0.4rem; margin-left: -0.4rem; }
+@media print {
+  .ordering-tap-hint { display: none !important; }
+  .ordering-line.ordering-picked { outline: none; box-shadow: none; }
+}
+
+/* ---------- narrow screens: long lines scroll inside the line instead of widening the page ---------- */
+.ordering-container { max-width: 100%; box-sizing: border-box; }
+.ordering-line { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.ordering-line .ordering-code { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+
+/* ---------- Print button (added by the script) ---------- */
+.quiz-btn-print.quiz-btn-print {
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+@media print {
+  .quiz-btn-print { display: none !important; }
+  body.ordering-printing > *:not(.ordering-print-host) { display: none !important; }
+  body.ordering-printing { background: #ffffff; margin: 0; }
+  /* the printed sheet: no buttons, and keep colours and pictures */
+  body.ordering-printing .ordering-print-host button { display: none !important; }
+  body.ordering-printing .ordering-print-host, body.ordering-printing .ordering-print-host * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

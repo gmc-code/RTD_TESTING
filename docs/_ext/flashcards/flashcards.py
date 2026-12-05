@@ -346,6 +346,22 @@ def copy_static_assets(app, exception):
                 # Older Sphinx: no 'force' argument, and it always overwrites.
                 copy_asset(str(ext_static), str(out_static))
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('class="flashcards',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(
@@ -356,8 +372,9 @@ def setup(app):
     )
     app.add_directive("flashcards", FlashcardsDirective)
 
-    app.add_js_file("flashcards.js")
-    app.add_css_file("flashcards.css")
+    _PAGE_ASSETS.append(("js", "flashcards.js", dict()))
+    _PAGE_ASSETS.append(("css", "flashcards.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     app.connect("build-finished", copy_static_assets)
 

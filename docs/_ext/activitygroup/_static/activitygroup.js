@@ -76,8 +76,12 @@
     }
   }
 
+  // Wait one moment after the page is ready, so every activity's own script
+  // has set itself up (and marked that it can announce when it is finished).
   function initAll() {
-    document.querySelectorAll(".activitygroup-block").forEach(initGroup);
+    setTimeout(() => {
+      document.querySelectorAll(".activitygroup-block").forEach(initGroup);
+    }, 0);
   }
 
   if (document.readyState === "loading") {

@@ -50,9 +50,13 @@ The table
        | in periods 6 and 7. ``:f-block: show`` draws them in two rows under the
        | table, so ``:rows: 7`` with ``:f-block: show`` shows all 118 elements.
    * - Elements 104 to 118
-     - | Only a few atoms of these have ever been made, so they are coloured grey
-       | for "unknown properties". They are not used in ``regions``, and are only
-       | used in the other tasks if they are named in ``:elements:``.
+     - | Only a few atoms of these have ever been made. 104 to 117 are shown as
+       | metals. Oganesson (118) is grey for "unknown properties" (striped with
+       | ``:palette: grey``), and is not used in ``regions``.
+   * - Artificial elements
+     - | Technetium (43), promethium (61) and neptunium (93) onwards are made in
+       | a laboratory, so their symbols are purple (outlined with ``:palette: grey``).
+       | ``:artificial: hide`` turns this off.
    * - Groups
      - Numbered 1 to 18 across the top.
    * - Metalloids
@@ -64,9 +68,8 @@ The table
        | e.g. radium 226, as on most school tables.
    * - Staircase line
      - | Runs down the left side of boron, along under it, then down between the
-       | metals and the metalloids, stopping under polonium and astatine. With
-       | ``:task: regions`` it is hidden until Show answer, because it would give
-       | the answers away.
+       | metals and the metalloids. With ``:task: regions`` it is hidden until
+       | Show answer, because it would give the answers away.
    * - Names
      - | Australian spelling: aluminium, sulfur, caesium. Students' answers are
        | also marked right with aluminum, sulphur or cesium.
@@ -154,6 +157,11 @@ Options for the periodictable directive
      - by task
      - | ``answer`` shows the line only after Show answer
        | (the default for ``regions``; ``show`` for the others).
+   * - ``:artificial:``
+     - ``show`` or ``hide``
+     - ``show``
+     - | Purple symbols (outlined with ``:palette: grey``) for the artificial
+       | elements, with a line in the key.
    * - ``:palette:``
      - ``colour`` or ``grey``
      - ``colour``
@@ -349,7 +357,7 @@ Example 6: From the numbers to the element
 Example 7: Six periods, for a black and white printer
 --------------------------------------------------------
 
-| ``:rows: 6`` shows periods 1 to 6, ``:show: full`` adds the names and mass numbers, and ``:palette: grey`` uses grey shades and dots (and stripes for unknown properties).
+| ``:rows: 6`` shows periods 1 to 6, ``:show: full`` adds the names and mass numbers, and ``:palette: grey`` uses grey shades and dots.
 
 .. code-block:: rst
 
@@ -368,7 +376,7 @@ Example 7: Six periods, for a black and white printer
 Example 8: All 118 elements
 ------------------------------------------
 
-| ``:rows: 7`` with ``:f-block: show`` shows every element, with the lanthanides and actinides underneath.
+| ``:rows: 7`` with ``:f-block: show`` shows every element, with the lanthanides and actinides underneath. The purple symbols are the artificial elements.
 
 .. code-block:: rst
 

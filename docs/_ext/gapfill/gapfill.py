@@ -1,3 +1,22 @@
+"""gapfill - a Sphinx directive for choose-the-word fill-in-the-blanks.
+
+@@right | wrong 1 | wrong 2@@ becomes a drop-down list in the text (the first
+choice is the right one; the list is shuffled); students choose, then press
+Check.
+
+    .. gapfill::
+
+        Your text goes here with a @@correct_option | incorrect_1 | incorrect_2@@ placeholder.
+
+Options:
+    :instructions:  text above the activity
+    :theme:         white (default) or light
+
+Info page with examples: docs/info/gapfill.rst
+Browser files: _static/gapfill.js and _static/gapfill.css, added only to pages
+that use this directive.
+"""
+
 import html
 import random
 import re
@@ -84,7 +103,7 @@ class GapFillDirective(SphinxDirective):
                         options.add(alt)
                         break
 
-            dropdown_html = f'<span class="gapfill-wrapper">'
+            dropdown_html = '<span class="gapfill-wrapper">'
             dropdown_html += f'<select class="gapfill-dropdown gapfill-input" data-correct="{html.escape(correct_answer)}">'
             dropdown_html += '<option value="">-- Choose --</option>'
 
@@ -104,6 +123,22 @@ class GapFillDirective(SphinxDirective):
 
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('gapfill-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(gapfill_node, html=(visit_gapfill_html, depart_gapfill_html))
@@ -113,8 +148,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("gapfill.js")
-    app.add_css_file("gapfill.css")
+    _PAGE_ASSETS.append(("js", "gapfill.js", dict()))
+    _PAGE_ASSETS.append(("css", "gapfill.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         "version": "3.0",
         "parallel_read_safe": True,

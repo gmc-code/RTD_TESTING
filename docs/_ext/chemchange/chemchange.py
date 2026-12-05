@@ -992,6 +992,22 @@ class MassConservationDirective(SphinxDirective):
         }
         return raw_block('cc-mass', config)
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('cc-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     # the shared atom drawing (loaded once, before chemchange's own files)
@@ -1009,8 +1025,9 @@ def setup(app):
     # reactiontype.js must come before massconservation.js
     for js_file in ('chemchange-common.js', 'changetype.js', 'changeevidence.js',
                     'reactiontype.js', 'massconservation.js'):
-        app.add_js_file(js_file)
-    app.add_css_file('chemchange.css')
+        _PAGE_ASSETS.append(("js", js_file, dict()))
+    _PAGE_ASSETS.append(("css", 'chemchange.css', dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         'version': '1.0',
         'parallel_read_safe': True,

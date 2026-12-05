@@ -1,3 +1,21 @@
+"""fillin - a Sphinx directive for type-the-word fill-in-the-blanks.
+
+Words marked @@like this@@ become text boxes that students type into, then
+press Check.
+
+    .. fillin::
+
+        Your text goes here with a @@correct_answer@@ placeholder.
+
+Options:
+    :theme:           white (default) or light
+    :case_sensitive:  the letter case must match exactly
+
+Info page with examples: docs/info/fillin.rst
+Browser files: _static/fillin.js and _static/fillin.css, added only to pages
+that use this directive.
+"""
+
 import html
 import re
 from pathlib import Path
@@ -64,8 +82,8 @@ class FillInDirective(SphinxDirective):
             # Calculate input field size based on answer length
             input_size = max(len(correct_answer) + 3, 8)
 
-            input_html = f'<span class="fillin-wrapper">'
-            input_html += f'<input type="text" class="fillin-text-input fillin-input" '
+            input_html = '<span class="fillin-wrapper">'
+            input_html += '<input type="text" class="fillin-text-input fillin-input" '
             input_html += f'data-correct="{html.escape(correct_answer)}" '
             input_html += f'data-case-sensitive="{ "true" if case_sensitive else "false" }" '
             input_html += f'size="{input_size}" placeholder="..." />'
@@ -81,6 +99,22 @@ class FillInDirective(SphinxDirective):
 
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('fillin-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(fillin_node, html=(visit_fillin_html, depart_fillin_html))
@@ -90,8 +124,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("fillin.js")
-    app.add_css_file("fillin.css")
+    _PAGE_ASSETS.append(("js", "fillin.js", dict()))
+    _PAGE_ASSETS.append(("css", "fillin.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         "version": "1.0",
         "parallel_read_safe": True,

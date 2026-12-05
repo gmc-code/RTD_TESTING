@@ -1,3 +1,31 @@
+"""wordjumble - a Sphinx directive for unscrambling words.
+
+Each word is shown jumbled with a box to type it into, or with :tiles: as
+letter tiles to swap or drag into order; then Check.
+
+    .. wordjumble::
+
+        evaporation condensation precipitation
+
+Options:
+    :letters:          how many letters of each word to jumble (all by default)
+    :shuffle:          random (default) or alpha (jumbled letters A-Z)
+    :keep-first:, :keep-first-two:, :keep-last:  letters that stay in place
+    :tiles:            letter tiles instead of a text box
+    :fit:              with :tiles:, keep each word on one line
+    :uppercase:        show the words in capitals
+    :size:             small, medium (default), large, x-large, xx-large or a %
+    :auto-feedback:    start with Auto feedback switched on
+    :instructions:     text above the activity
+    :color:            accent colour, e.g. blue (default), green, red
+    :style:            filled (default) or plain
+    :theme:            white (default) or light
+
+Info page with examples: docs/info/wordjumble.rst
+Browser files: _static/wordjumble.js and _static/wordjumble.css, added only to pages
+that use this directive.
+"""
+
 import html
 import random
 import re
@@ -331,6 +359,22 @@ class WordJumbleDirective(SphinxDirective):
         node["html_content"] = "".join(html_tokens)
         return [node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('wordjumble-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(wordjumble_node, html=(visit_wordjumble_html, depart_wordjumble_html))
@@ -340,8 +384,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("wordjumble.js")
-    app.add_css_file("wordjumble.css")
+    _PAGE_ASSETS.append(("js", "wordjumble.js", dict()))
+    _PAGE_ASSETS.append(("css", "wordjumble.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "1.5",

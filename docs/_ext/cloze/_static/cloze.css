@@ -478,3 +478,28 @@ html.rtd-fs-lock body {
 @media print {
   .cloze-fs-toolbar { display: none !important; }
 }
+
+/* ---------- Print button (added by the script) ---------- */
+.quiz-btn-print.quiz-btn-print {
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+@media print {
+  .quiz-btn-print { display: none !important; }
+  body.cloze-printing > *:not(.cloze-print-host) { display: none !important; }
+  body.cloze-printing { background: #ffffff; margin: 0; }
+  /* the printed sheet: no buttons, and keep colours and pictures */
+  body.cloze-printing .cloze-print-host button { display: none !important; }
+  body.cloze-printing .cloze-print-host, body.cloze-printing .cloze-print-host * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

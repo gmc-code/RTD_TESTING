@@ -5,8 +5,9 @@
 draws a reference table (periods 1 to 4) with the metals, non-metals and
 metalloids coloured and the staircase line marked; clicking an element shows
 its tile.  ``:rows: 7`` and ``:f-block: show`` give all 118 elements, with
-the lanthanides and actinides in rows under the table and elements 104 to
-118 in an "unknown properties" colour.  :task: makes it a question:
+the lanthanides and actinides in rows under the table; oganesson (118) is
+grey for "unknown properties".  The symbols of the
+artificial elements (Tc, Pm and 93 onwards) are purple, or outlined in grey.  :task: makes it a question:
 
     regions   colour the marked cells as metal, non-metal or metalloid
     locate    click the element in Period 3, Group 2 / click sodium /
@@ -55,8 +56,6 @@ F_BLOCK = {
 PERIOD_OF = {s: p for p, row in enumerate(PERIODS, 1) for s in row.split()}
 IN_F_BLOCK = {s for row in F_BLOCK.values() for s in row.split()}
 PERIOD_OF.update({s: p for p, row in F_BLOCK.items() for s in row.split()})
-# elements 104 to 118: only a few atoms have ever been made
-UNKNOWN = set("Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split())
 
 TASKS = ('none', 'regions', 'locate', 'fill', 'tile')
 QUESTION_TYPES = ('find', 'name', 'period', 'group')
@@ -107,6 +106,7 @@ class PeriodicTableDirective(SphinxDirective):
         'blank': choice(('symbol', 'name', 'number')),
         'tile': choice(('label', 'numbers', 'missing')),
         'f-block': choice(('show', 'hide')),
+        'artificial': choice(('show', 'hide')),
         'colours': choice(('show', 'hide')),
         'colors': choice(('show', 'hide')),
         'staircase': choice(('show', 'hide', 'answer')),
@@ -141,13 +141,13 @@ class PeriodicTableDirective(SphinxDirective):
                            'ignored (use :rows: %d).', symbol, PERIOD_OF[symbol], rows,
                            PERIOD_OF[symbol])
                 continue
+            if task == 'regions' and symbol == 'Og':
+                self._warn('Og has unknown properties, so it cannot be coloured as a '
+                           'metal, non-metal or metalloid - ignored.')
+                continue
             if task != 'tile' and symbol in IN_F_BLOCK and not fblock:
                 self._warn('%s is a lanthanide or actinide, which are only shown with '
                            ':f-block: show - ignored.', symbol)
-                continue
-            if task == 'regions' and symbol in UNKNOWN:
-                self._warn('%s (104 to 118) is not a metal, non-metal or metalloid that '
-                           'can be coloured - ignored.', symbol)
                 continue
             if symbol not in good:
                 good.append(symbol)
@@ -211,6 +211,7 @@ class PeriodicTableDirective(SphinxDirective):
             'blank': self.options.get('blank', 'symbol'),
             'tile': self.options.get('tile', 'label'),
             'fblock': fblock,
+            'artificial': self.options.get('artificial', 'show') == 'show',
             'colours': colours == 'show',
             'staircase': staircase,
             'palette': 'grey' if palette in ('grey', 'gray') else 'colour',
@@ -229,6 +230,22 @@ class PeriodicTableDirective(SphinxDirective):
         )
         return [nodes.raw('', html_output, format='html')]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('ptable-block',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_directive('periodictable', PeriodicTableDirective)
@@ -237,8 +254,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file('periodictable.js')
-    app.add_css_file('periodictable.css')
+    _PAGE_ASSETS.append(("js", 'periodictable.js', dict()))
+    _PAGE_ASSETS.append(("css", 'periodictable.css', dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         'version': '1.0',
         'parallel_read_safe': True,

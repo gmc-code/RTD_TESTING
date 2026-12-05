@@ -1,3 +1,27 @@
+"""wordordering - a Sphinx directive for putting words in order to make a sentence.
+
+Students drag the words or fragments into order (or tap a word, then tap where
+it goes, or use the arrow keys), then press Check.
+
+    .. wordordering::
+       :delimiter: ,
+
+       First fragment, second fragment, third fragment.
+
+Options:
+    :delimiter:     split the sentence at this character instead of at words
+    :instructions:  text above the activity
+    :no-solution:   hide the Show Solution button
+    :no-reorder:    keep the order as written
+    :no-padding:    less space around each word
+    :keeprst:       render reStructuredText markup and roles in the chips
+    :theme:         white (default) or light
+
+Info page with examples: docs/info/wordordering.rst
+Browser files: _static/wordordering.js and _static/wordordering.css, added only to pages
+that use this directive.
+"""
+
 import html
 import random
 import re
@@ -167,6 +191,22 @@ class WordOrderingDirective(SphinxDirective):
 
         return [main_block_node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('sentence-inline-container',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(wordordering_node,
@@ -177,8 +217,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("wordordering.js")
-    app.add_css_file("wordordering.css")
+    _PAGE_ASSETS.append(("js", "wordordering.js", dict()))
+    _PAGE_ASSETS.append(("css", "wordordering.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         "version": "1.1",
         "parallel_read_safe": True,

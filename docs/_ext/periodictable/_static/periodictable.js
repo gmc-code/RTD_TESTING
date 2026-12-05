@@ -72,9 +72,17 @@
     [113, "Nh", "nihonium", 286], [114, "Fl", "flerovium", 289], [115, "Mc", "moscovium", 290],
     [116, "Lv", "livermorium", 293], [117, "Ts", "tennessine", 294], [118, "Og", "oganesson", 294],
   ];
+  // everything else is a metal, including 104 to 117.  Only a few atoms of
+  // 104 to 118 have ever been made; oganesson (118) is shown as "unknown
+  // properties".
   const NON_METALS = new Set(["H", "He", "C", "N", "O", "F", "Ne", "P", "S", "Cl", "Ar",
     "Se", "Br", "Kr", "I", "Xe", "At", "Rn"]);
+  const UNKNOWN = new Set(["Og"]);
   const METALLOIDS = new Set(["B", "Si", "Ge", "As", "Sb", "Te"]);
+  // artificial elements (made in a laboratory): technetium, promethium and
+  // neptunium onwards, as on most school tables
+  const isArtificial = z => z === 43 || z === 61 || z >= 93;
+  const ARTIFICIAL_COLOUR = "#7c3aed";   // purple
   // other accepted spellings of names
   const SPELLINGS = { aluminum: "aluminium", sulphur: "sulfur", cesium: "caesium" };
   // elements chosen for tiles when the page does not name them
@@ -103,10 +111,10 @@
 
   const ELEMENTS = RAW.map(([z, symbol, name, mass]) => {
     const [period, group, f] = placeOf(z);
-    const kind = z >= 104 ? "unknown" : METALLOIDS.has(symbol) ? "metalloid"
+    const kind = UNKNOWN.has(symbol) ? "unknown" : METALLOIDS.has(symbol) ? "metalloid"
       : NON_METALS.has(symbol) ? "nonmetal" : "metal";
     return { z: z, symbol: symbol, name: name, mass: mass, period: period, group: group,
-      f: f, kind: kind };
+      f: f, kind: kind, artificial: isArtificial(z) };
   });
   const BY_SYMBOL = {};
   ELEMENTS.forEach(e => { BY_SYMBOL[e.symbol] = e; });
@@ -210,12 +218,24 @@
     const fShown = config.fblock && rows >= 6;
     const fRows = fShown ? (rows >= 7 ? 2 : 1) : 0;
     const inTable = ELEMENTS.filter(e => e.period <= rows && (e.f === null || fShown));
-    // elements chosen at random (not the unknown ones, 104 to 118)
-    const randomPool = inTable.filter(e => e.kind !== "unknown");
+    // the cells that can be coloured in regions (not oganesson)
+    const colourable = inTable.filter(e => e.kind !== "unknown");
     const groupsUsed = Array.from(new Set(inTable.filter(e => e.group).map(e => e.group)))
       .sort((a, b) => a - b);
     const answering = task !== "none";
     const coloured = config.colours;     // show the regions in the cells
+    const markArtificial = config.artificial;   // purple (or outlined) symbols
+
+    // how an artificial element's symbol is drawn: purple, or outlined
+    // letters for the grey palette (purple would print as dark grey)
+    function symbolStyle(e, attrs) {
+      if (!markArtificial || !e.artificial) return attrs;
+      if (config.palette === "grey") {
+        return Object.assign({}, attrs, { fill: "#ffffff", stroke: "#111827", "stroke-width": 0.9,
+          "paint-order": "stroke" });
+      }
+      return Object.assign({}, attrs, { fill: ARTIFICIAL_COLOUR });
+    }
     const staircaseMode = config.staircase;   // "show", "hide" or "answer"
 
     const state = {
@@ -314,18 +334,18 @@
       if (task === "regions") {
         const named = config.elements && config.elements.length;
         if (named) {
-          state.marked = chosenElements(randomPool).map(e => e.z);
+          state.marked = chosenElements(colourable).map(e => e.z);
         } else if (config.count === "all") {
-          state.marked = randomPool.map(e => e.z);
+          state.marked = colourable.map(e => e.z);
         } else {
           // at least two of each kind (where there are that many), the rest at random
-          const want = Math.min(config.count || 12, randomPool.length);
+          const want = Math.min(config.count || 12, colourable.length);
           const picked = new Set();
           KINDS.forEach(kind => {
-            rnd.shuffle(randomPool.filter(e => e.kind === kind)).slice(0, 2)
+            rnd.shuffle(inTable.filter(e => e.kind === kind)).slice(0, 2)
               .forEach(e => picked.add(e.z));
           });
-          rnd.shuffle(randomPool).forEach(e => { if (picked.size < want) picked.add(e.z); });
+          rnd.shuffle(colourable).forEach(e => { if (picked.size < want) picked.add(e.z); });
           state.marked = Array.from(picked).slice(0, Math.max(want, 1));
         }
       }
@@ -333,7 +353,7 @@
       if (task === "locate") {
         const types = config.questions;
         const count = config.count || 5;
-        const pool = chosenElements(randomPool);
+        const pool = chosenElements(inTable);
         let order = [];
         while (order.length < count) order = order.concat(rnd.shuffle(types));
         let elements = [];
@@ -353,8 +373,8 @@
 
       if (task === "fill") {
         const named = config.elements && config.elements.length;
-        const count = config.count === "all" ? randomPool.length : (config.count || 8);
-        const pool = named ? chosenElements(randomPool) : rnd.shuffle(randomPool).slice(0, count);
+        const count = config.count === "all" ? inTable.length : (config.count || 8);
+        const pool = named ? chosenElements(inTable) : rnd.shuffle(inTable).slice(0, count);
         state.blanks = pool.slice().sort((a, b) => a.z - b.z).map(e => e.z);
       }
 
@@ -386,6 +406,8 @@
         patternUnits: "userSpaceOnUse" }, defs);
       svgEl("rect", { width: 4, height: 4, fill: "#ffffff" }, dots);
       svgEl("circle", { cx: 2, cy: 2, r: 0.75, fill: "#6b7280" }, dots);
+      if (!inTable.some(e => e.kind === "unknown") && task !== "tile") return;
+      // stripes for unknown properties
       const lines = svgEl("pattern", { id: blockId + "-lines", width: 5, height: 5,
         patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
       svgEl("rect", { width: 5, height: 5, fill: "#ffffff" }, lines);
@@ -418,10 +440,11 @@
       if (rows >= 7) at["7,3"] = "metal";          // actinides
       const parts = [];
       inTable.forEach(e => {
-        // not period 1, the lanthanides and actinides, or 104 to 118
+        // not period 1, or the lanthanides and actinides
+        // (and no line round oganesson, whose properties are unknown)
         if (e.period < 2 || !e.group || e.kind === "unknown") return;
         const [x, y] = cellXY(e);
-        const known = k => (k && k !== "unknown" ? k : null);
+        const known = k => (k === "unknown" ? undefined : k);
         const right = known(at[e.period + "," + (e.group + 1)]);
         const down = known(at[(e.period + 1) + "," + e.group]);
         const metal = e.kind === "metal";
@@ -527,8 +550,8 @@
         if (hide === "symbol") {
           letterBox(x + CELL / 2, symY, 13);
         } else {
-          text(g, x + CELL / 2, symY, e.symbol, { "font-size": config.show === "full" ? 13 : 15,
-            "font-weight": 700 });
+          text(g, x + CELL / 2, symY, e.symbol, symbolStyle(e, { "font-size": config.show === "full" ? 13 : 15,
+            "font-weight": 700 }));
         }
         if (config.show === "full") {
           if (hide === "name") {
@@ -617,7 +640,8 @@
             rx: 3, fill: "#ffffff", stroke: "#94a3b8", "stroke-dasharray": "3 2" }, svg);
           text(svg, x, y, "?", { "font-size": Math.min(size, H * bh * 0.8), fill: "#94a3b8", "font-weight": 700 });
         } else {
-          text(svg, x, y, value[part], { "font-size": size, "font-weight": weight });
+          const attrs = { "font-size": size, "font-weight": weight };
+          text(svg, x, y, value[part], part === "symbol" ? symbolStyle(e, attrs) : attrs);
         }
         if (letters) {
           const lx = W + 28;
@@ -662,13 +686,25 @@
 
     function renderLegend() {
       legend.textContent = "";
+      if (config.noLegend) return;
       const showColours = task === "regions" ? state.answerShown : (task !== "tile" && coloured);
-      if (!showColours || config.noLegend) return;
-      KINDS.forEach(kind => legend.appendChild(swatch(fillOf(kind), KIND_LABEL[kind])));
-      if (inTable.some(e => e.kind === "unknown")) {
-        legend.appendChild(swatch(fillOf("unknown"), KIND_LABEL.unknown));
+      if (showColours) {
+        KINDS.forEach(kind => legend.appendChild(swatch(fillOf(kind), KIND_LABEL[kind])));
+        if (inTable.some(e => e.kind === "unknown")) {
+          legend.appendChild(swatch(fillOf("unknown"), KIND_LABEL.unknown));
+        }
       }
-      if (showStaircase()) {
+      // the artificial elements' symbols, if any are on show
+      const shown = task === "tile" ? state.tiles.map(t => t.el) : inTable;
+      if (markArtificial && shown.some(e => e.artificial)) {
+        const item = htmlEl("span", "ptable-legend-item");
+        const svg = svgEl("svg", { viewBox: "0 0 24 18", "class": "ptable-swatch-wide", "aria-hidden": "true" }, item);
+        text(svg, 12, 9.5, "Xx", symbolStyle({ artificial: true }, { "font-size": 12, "font-weight": 700 }));
+        item.appendChild(htmlEl("span", "", (config.palette === "grey" ? "Outlined" : "Purple") +
+          " symbol: artificial (made in a laboratory)"));
+        legend.appendChild(item);
+      }
+      if (showColours && showStaircase()) {
         const item = htmlEl("span", "ptable-legend-item");
         const svg = svgEl("svg", { viewBox: "0 0 24 18", "class": "ptable-swatch-wide", "aria-hidden": "true" }, item);
         svgEl("path", { d: "M2 4H10V14H22", fill: "none", stroke: "#111827", "stroke-width": 2.6 }, svg);
@@ -760,7 +796,8 @@
       [["Name", capitalise(e.name)], ["Symbol", e.symbol], ["Atomic number", e.z],
         ["Mass number", e.mass], ["Period", e.period],
         ["Group", e.group || (e.period === 6 ? "none (a lanthanide)" : "none (an actinide)")],
-        ["Type", KIND_LABEL[e.kind]]]
+        ["Type", KIND_LABEL[e.kind]],
+        ["Found", e.artificial ? "artificial (made in a laboratory)" : "in nature"]]
         .forEach(([k, v]) => {
           const line = htmlEl("div", "ptable-fact");
           line.appendChild(htmlEl("span", "ptable-fact-key", k + ": "));

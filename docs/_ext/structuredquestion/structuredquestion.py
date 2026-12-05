@@ -1,3 +1,37 @@
+"""structuredquestion - Sphinx directives for exam-style structured questions.
+
+A question with optional stimulus material and marked sub-questions. Students
+type answers, reveal the model answers and marking guidance, and mark
+themselves; the total score is kept.
+
+    .. structuredquestion:: Question Title
+        :total-marks: 8
+        :category: Subject Area
+
+        .. stimulus::
+            Optional context, scenario, or stimulus material for the question.
+
+        .. subquestion:: Sub-question Title
+            :marks: 2
+
+            Sub-question prompt goes here.
+
+            .. model-answer::
+                Model answer content goes here.
+
+            .. marking-guidance::
+                Marking guidance goes here.
+
+Directives and options:
+    structuredquestion  :total-marks: (number), :category: (badge text)
+    stimulus            the context or scenario
+    subquestion         :marks: (number)
+
+Info page with examples: docs/info/structuredquestion.rst
+Browser files: _static/structuredquestion.js and _static/structuredquestion.css, added only to pages
+that use this directive.
+"""
+
 import html
 from pathlib import Path
 
@@ -254,6 +288,22 @@ def depart_marking_guidance_node(self, node):
 # Extension Setup
 # ============================================================
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('sq-container',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(StructuredQuestionNode, html=(visit_sq_node, depart_sq_node))
@@ -272,8 +322,9 @@ def setup(app):
     app.add_directive("model-answer", ModelAnswerDirective)
     app.add_directive("marking-guidance", MarkingGuidanceDirective)
 
-    app.add_css_file("structuredquestion.css")
-    app.add_js_file("structuredquestion.js")
+    _PAGE_ASSETS.append(("css", "structuredquestion.css", dict()))
+    _PAGE_ASSETS.append(("js", "structuredquestion.js", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "1.2",

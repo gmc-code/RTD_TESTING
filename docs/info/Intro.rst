@@ -33,6 +33,7 @@ The directives covered in this documentation include:
 - :doc:`gifscene <gifscene>`
 - :doc:`particles <particles>`
 - :doc:`periodictable <periodictable>`
+- :doc:`dichotomouskey <dichotomouskey>`
 
 Chemical change directives (all four come from the chemchange extension):
 

@@ -1,6 +1,30 @@
+"""labels - the label-diagram Sphinx directive for labelling a picture.
+
+Students drag labels from a word bank onto boxes on the picture, or tap a
+label and then tap a box, then press Check. The diagram shrinks to fit narrow
+screens.
+
+    .. label-diagram::
+       :image: path/to/image.jpg
+       :width: 560
+       :height: 500
+
+       * - label: target_label_text
+         - pos: x1,y1,x2,y2
+         - align: left
+
+Options:
+    :image:      the picture (required), relative to the page
+    :width:      width of the diagram in pixels (default 560)
+    :height:     height of the diagram in pixels (default 500)
+    :font-size:  size of the labels, e.g. 14px or 1.2rem (default 0.95rem)
+
+Info page with examples: docs/info/labels.rst
+Browser files: _static/labels.js and _static/labels.css, added only to pages
+that use this directive.
+"""
+
 import html
-import random
-import os
 import shutil
 import logging
 from pathlib import Path
@@ -165,10 +189,10 @@ class LabelDirective(SphinxDirective):
         # Controls
         html_out += '''
         <div class="label-controls">
-            <button class="label-btn label-btn-check" type="button" onclick="scoreLabels(this)">Check</button>
-            <button class="label-btn label-btn-reference" type="button" onclick="toggleReferenceMode(this)">A,B,C Mode</button>
-            <button class="label-btn label-btn-answers" type="button" onclick="showAnswers(this)">Show Answers</button>
-            <button class="label-btn label-btn-reset" type="button" onclick="resetLabels(this)">Reset</button>
+            <button class="label-btn label-btn-check" type="button">Check</button>
+            <button class="label-btn label-btn-reference" type="button">A,B,C Mode</button>
+            <button class="label-btn label-btn-answers" type="button">Show Answers</button>
+            <button class="label-btn label-btn-reset" type="button">Reset</button>
             <span class="label-score-display"></span>
         </div>
         </div>
@@ -198,6 +222,23 @@ def copy_label_images(app, exception):
         dst = images_dir / name
         shutil.copy2(src, dst)
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('label-activity-container',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
+
 def setup(app):
     app.add_node(label_node, html=(visit_label_html, depart_label_html))
     app.add_directive("label-diagram", LabelDirective)
@@ -208,8 +249,9 @@ def setup(app):
         if str(static_path) not in app.config.html_static_path:
             app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("labels.js")
-    app.add_css_file("labels.css")
+    _PAGE_ASSETS.append(("js", "labels.js", dict()))
+    _PAGE_ASSETS.append(("css", "labels.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
 
     return {
         "version": "8.1",

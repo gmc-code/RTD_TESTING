@@ -401,6 +401,23 @@ class CrosswordDirective(SphinxDirective):
 # Setup
 # --------------------------------------------------------------------------
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('data-xw', 'class="crossword')
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
+
 def setup(app):
     app.add_node(
         crossword_node,
@@ -416,6 +433,7 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("crossword.js", defer="defer")
-    app.add_css_file("crossword.css")
+    _PAGE_ASSETS.append(("js", "crossword.js", dict(defer="defer")))
+    _PAGE_ASSETS.append(("css", "crossword.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {"version": __version__, "parallel_read_safe": True, "parallel_write_safe": True}

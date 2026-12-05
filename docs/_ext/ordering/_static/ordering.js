@@ -426,3 +426,280 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+;/* ---------- Tap, keyboard and touch moving ----------
+   The lines can be dragged with a mouse (above). This adds three more ways,
+   so the activity also works on tablets, phones and from the keyboard:
+     tap        tap a line, then tap the line whose place it should take
+     keyboard   Tab to a line; the arrow keys move it, Enter or Space picks it
+     touch drag drag with a finger or pen (from the ☰ handle on code lines)
+   Each move is made by sending the activity's own drag events, so the
+   checking, fixed lines and feedback all behave exactly as for a mouse drag. */
+(function () {
+  "use strict";
+  const SELECTOR = ".ordering-container:not(.sentence-inline-container)";
+  const FLOW = false;               // true: words in rows; false: lines in a column
+  const HANDLE = ".ordering-handle";         // where a finger drag may start ("" = anywhere on the line)
+  const HINT = "Drag the lines into order, or tap a line and then tap the line whose place it should take.";
+
+  function movable(line) {
+    return line && line.getAttribute("draggable") === "true" && !line.classList.contains("disabled");
+  }
+
+  function drag(container, line, x, y) {
+    let data = null;
+    try { data = new DataTransfer(); } catch (error) { data = null; }
+    line.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: data }));
+    line.classList.add("dragging");
+    container.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: data }));
+    line.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: data }));
+    line.classList.remove("dragging");
+  }
+
+  // put `line` where `target` is now
+  function moveOnto(container, line, target) {
+    if (!target || target === line) return;
+    const lines = Array.from(container.querySelectorAll(".ordering-line"));
+    const forward = lines.indexOf(line) < lines.indexOf(target);
+    const box = target.getBoundingClientRect();
+    let x, y;
+    if (FLOW) {
+      y = box.top + box.height / 2;
+      x = forward ? box.right - 1 : box.left + 1;
+    } else {
+      x = box.left + box.width / 2;
+      y = forward ? box.bottom - 1 : box.top + 1;
+    }
+    drag(container, line, x, y);
+  }
+
+  function initContainer(container) {
+    if (container.dataset.tapReady) return;
+    container.dataset.tapReady = "true";
+    let picked = null, dragged = false;
+
+    if (HINT && container.parentElement && container.dataset.noReorder !== "true") {
+      const hint = document.createElement("div");
+      hint.className = "ordering-tap-hint";
+      hint.textContent = HINT;
+      container.parentElement.insertBefore(hint, container);
+    }
+
+    function prepare() {
+      container.querySelectorAll(".ordering-line").forEach(line => {
+        if (movable(line)) {
+          line.tabIndex = 0;
+          line.setAttribute("aria-roledescription", "movable line");
+        } else {
+          line.removeAttribute("tabindex");
+        }
+      });
+      if (picked && !container.contains(picked)) picked = null;
+    }
+    prepare();
+    new MutationObserver(prepare).observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "draggable"] });
+
+    function pick(line) {
+      if (picked) picked.classList.remove("ordering-picked");
+      picked = line;
+      if (line) line.classList.add("ordering-picked");
+    }
+
+    container.addEventListener("click", event => {
+      if (dragged) { dragged = false; return; }
+      if (event.target.closest("button, a, input, select, textarea")) return;
+      const line = event.target.closest(".ordering-line");
+      if (!line || !container.contains(line)) return;
+      if (!picked) {
+        if (movable(line)) pick(line);
+      } else if (line === picked) {
+        pick(null);
+      } else if (movable(picked)) {
+        const moving = picked;
+        pick(null);
+        moveOnto(container, moving, line);
+        moving.focus({ preventScroll: true });
+      } else {
+        pick(null);
+      }
+      event.stopPropagation();
+    });
+
+    container.addEventListener("keydown", event => {
+      const line = event.target.closest && event.target.closest(".ordering-line");
+      if (!line || !movable(line)) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        line.click();
+        return;
+      }
+      const back = FLOW ? ["ArrowLeft", "ArrowUp"] : ["ArrowUp"];
+      const ahead = FLOW ? ["ArrowRight", "ArrowDown"] : ["ArrowDown"];
+      if (!back.includes(event.key) && !ahead.includes(event.key)) return;
+      event.preventDefault();
+      const others = Array.from(container.querySelectorAll(".ordering-line")).filter(l => l === line || movable(l));
+      const i = others.indexOf(line);
+      const target = back.includes(event.key) ? others[i - 1] : others[i + 1];
+      if (target) {
+        pick(null);
+        moveOnto(container, line, target);
+        line.focus({ preventScroll: true });
+      }
+    });
+
+    // finger and pen dragging (a mouse uses the browser's own dragging)
+    let touch = null;
+    container.addEventListener("pointerdown", event => {
+      if (event.pointerType === "mouse" || event.button > 0) return;
+      const line = event.target.closest(".ordering-line");
+      if (!movable(line)) return;
+      if (HANDLE && !event.target.closest(HANDLE)) return;
+      touch = { line: line, id: event.pointerId, x: event.clientX, y: event.clientY, on: false, data: null };
+    });
+    container.addEventListener("pointermove", event => {
+      if (!touch || event.pointerId !== touch.id) return;
+      if (!touch.on) {
+        if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 8) return;
+        touch.on = true;
+        pick(null);
+        try { touch.data = new DataTransfer(); } catch (error) { touch.data = null; }
+        touch.line.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: touch.data }));
+        touch.line.classList.add("dragging");
+        try { container.setPointerCapture(event.pointerId); } catch (error) { /* not needed */ }
+      }
+      event.preventDefault();
+      container.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true,
+        clientX: event.clientX, clientY: event.clientY, dataTransfer: touch.data }));
+    });
+    function endTouch(event) {
+      if (!touch || event.pointerId !== touch.id) return;
+      if (touch.on) {
+        touch.line.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: touch.data }));
+        touch.line.classList.remove("dragging");
+        dragged = true;
+        setTimeout(() => { dragged = false; }, 400);
+      }
+      touch = null;
+    }
+    container.addEventListener("pointerup", endTouch);
+    container.addEventListener("pointercancel", endTouch);
+
+    // tapping outside the lines drops the picked line
+    document.addEventListener("click", event => {
+      if (picked && !container.contains(event.target)) pick(null);
+    });
+  }
+
+  function init() {
+    document.querySelectorAll(SELECTOR).forEach(initContainer);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+;/* ---------- Print button and activitygroup completion ----------
+   Print: a "Print" button under each activity prints just that activity (it
+   is moved into a temporary host at the top of <body>, everything else is
+   hidden by CSS, and it is moved back after printing). Not added inside an
+   activitygroup, which prints the activity and its questions together.
+   activitygroup: when this activity is the first part of an activitygroup,
+   the group can keep its questions locked until the activity is finished.
+   After Check, full marks send "activitygroup:complete" with how = "check";
+   showing the answers sends how = "answer". */
+(function () {
+  "use strict";
+  const PREFIX = "ordering";
+  const SELECTOR = ".ordering-block";
+  const HAS = ".ordering-container:not(.sentence-inline-container)";          // the block must contain this ("" = no test)
+  const HAS_NOT = "";   // and must not contain this
+
+  const CHECK = /btn-(score|check)\b/;
+  const ANSWER = /btn-(solution|answers?)\b/;
+
+  function blocks() {
+    return Array.from(document.querySelectorAll(SELECTOR)).filter(b =>
+      (!HAS || b.querySelector(HAS)) && (!HAS_NOT || !b.querySelector(HAS_NOT)));
+  }
+
+  // full marks? read the score message(s) the activity shows after Check
+  function fullMarks(block) {
+    const outs = Array.from(block.querySelectorAll(
+      "[class*='output'], [class*='badge'], [class*='score-display']"))
+      .filter(e => e.tagName !== "BUTTON" && e.offsetParent !== null && e.textContent.trim());
+    if (!outs.length) return false;
+    return outs.every(e => {
+      const t = e.textContent.replace(/\s+/g, " ").trim();
+      let m;
+      if ((m = t.match(/Score:\s*(\d+)\s*\/\s*(\d+)/))) return m[1] === m[2] && +m[2] > 0;
+      if ((m = t.match(/Found:\s*(\d+)\s*\/\s*(\d+)\s*\(Extra\/Wrong:\s*(\d+)\)/))) return m[1] === m[2] && m[3] === "0";
+      if (/Perfect!/.test(t) || /^All \d+ correct/.test(t) || /^✓?\s*Correct!$/.test(t)) return true;
+      return false;
+    });
+  }
+
+  function announce(block, how) {
+    block.dispatchEvent(new CustomEvent("activitygroup:complete",
+      { bubbles: true, detail: { how: how, activity: PREFIX } }));
+  }
+
+  function startPrint(block) {
+    if (document.body.classList.contains(PREFIX + "-printing")) return;
+    const marker = document.createComment(PREFIX);
+    block.parentNode.insertBefore(marker, block);
+    const host = document.createElement("div");
+    host.className = PREFIX + "-print-host";
+    document.body.appendChild(host);
+    host.appendChild(block);
+    document.body.classList.add(PREFIX + "-printing");
+    const done = () => {
+      window.removeEventListener("afterprint", done);
+      if (!marker.parentNode) return;
+      marker.parentNode.insertBefore(block, marker);
+      marker.remove();
+      host.remove();
+      document.body.classList.remove(PREFIX + "-printing");
+    };
+    window.addEventListener("afterprint", done);
+    block._quizEndPrint = done;   // used by tests
+  }
+
+  function initBlock(block) {
+    if (block.dataset.quizExtras) return;
+    block.dataset.quizExtras = "true";
+    block.setAttribute("data-activitygroup-events", "check answer");
+
+    block.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || !block.contains(button)) return;
+      const name = button.className || "";
+      if (CHECK.test(name)) {
+        setTimeout(() => { if (fullMarks(block)) announce(block, "check"); }, 60);
+      } else if (ANSWER.test(name)) {
+        setTimeout(() => announce(block, "answer"), 60);
+      }
+    });
+
+    if (block.closest(".activitygroup-block")) return;
+    const buttons = Array.from(block.querySelectorAll("button"))
+      .filter(b => !/-fs-/.test(b.className) && !b.closest("[class*='fs-toolbar']"));
+    const row = buttons.length ? buttons[buttons.length - 1].parentElement : block;
+    const print = document.createElement("button");
+    print.type = "button";
+    print.className = "quiz-btn-print " + PREFIX + "-btn-print";
+    print.textContent = "Print";
+    print.title = "Print this activity on its own";
+    const after = row.querySelector("[class*='output'], [class*='badge'], [class*='score-display']");
+    if (after && after.parentElement === row) row.insertBefore(print, after);
+    else row.appendChild(print);
+    print.addEventListener("click", () => {
+      startPrint(block);
+      window.print();
+    });
+  }
+
+  function init() {
+    blocks().forEach(initBlock);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

@@ -53,6 +53,7 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/reactiontype.rst
     info/massconservation.rst
     info/periodictable.rst
+    info/dichotomouskey.rst
 
 
 

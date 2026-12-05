@@ -1,3 +1,31 @@
+"""ordering - a Sphinx directive for putting lines (of code or text) in order.
+
+Students drag the lines into order (or tap a line, then tap where it goes, or
+use the arrow keys) and set each line's indentation, then press Check. The
+optional argument is a code language for highlighting.
+
+    .. ordering:: python
+
+        for i in range(3):
+            print(i)
+
+Options:
+    :no-solution:      hide the Show Solution button
+    :no-reorder:       keep the line order; only the indentation is set
+    :no-padding:       less space around each line
+    :no-indent:        no indentation buttons (for plain text)
+    :paragraph:        split paragraphs into sentences to put in order
+    :paragraphblocks:  put whole paragraphs in order
+    :show-code:        show the finished code after a 100% score
+    :keeprst:          render reStructuredText markup in the lines
+    :fixed:            line numbers locked in place, e.g. 1, 4-6
+    :theme:            white (default) or light
+
+Info page with examples: docs/info/ordering.rst
+Browser files: _static/ordering.js and _static/ordering.css, added only to pages
+that use this directive.
+"""
+
 import html
 import random
 import re
@@ -341,6 +369,22 @@ class OrderingDirective(SphinxDirective):
 
         return [main_block_node]
 
+# ---------------------------------------------------------------- page assets
+# This extension's JavaScript and CSS are added only to pages that use it
+# (pages whose HTML contains one of these markers), so other pages stay light.
+_PAGE_MARKERS = ('ordering-container',)
+_PAGE_ASSETS = []
+
+
+def _add_page_assets(app, pagename, templatename, context, doctree):
+    body = context.get("body") or ""
+    if any(marker in body for marker in _PAGE_MARKERS):
+        for kind, filename, kwargs in _PAGE_ASSETS:
+            if kind == "js":
+                app.add_js_file(filename, **kwargs)
+            else:
+                app.add_css_file(filename, **kwargs)
+
 
 def setup(app):
     app.add_node(ordering_node,
@@ -351,8 +395,9 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    app.add_js_file("ordering.js")
-    app.add_css_file("ordering.css")
+    _PAGE_ASSETS.append(("js", "ordering.js", dict()))
+    _PAGE_ASSETS.append(("css", "ordering.css", dict()))
+    app.connect("html-page-context", _add_page_assets)
     return {
         "version": "2.8",
         "parallel_read_safe": True,

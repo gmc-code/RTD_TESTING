@@ -1,6 +1,10 @@
-document.addEventListener('DOMContentLoaded', function () {
-    initLabelDiagrams();
-});
+/* labels - drag the labels onto a diagram (or tap a label, then tap a box).
+   Everything is kept inside this function so nothing clashes with other
+   scripts on the page; the four button actions are also put on window for
+   pages built before the buttons were wired up here. */
+(function () {
+"use strict";
+
 
 function initLabelDiagrams() {
     const containers = document.querySelectorAll('.label-activity-container');
@@ -266,6 +270,71 @@ function resetLabels(btn) {
     }
 }
 
+// the buttons under each diagram
+const BUTTON_ACTIONS = {
+    "label-btn-check": scoreLabels,
+    "label-btn-reference": toggleReferenceMode,
+    "label-btn-answers": showAnswers,
+    "label-btn-reset": resetLabels,
+};
+
+function wireButtons() {
+    document.querySelectorAll('.label-activity-container .label-controls button').forEach(btn => {
+        if (btn.dataset.labelsWired) return;
+        btn.dataset.labelsWired = "true";
+        const name = Object.keys(BUTTON_ACTIONS).find(c => btn.classList.contains(c));
+        if (!name) return;
+        btn.removeAttribute('onclick');   // older pages call the functions from onclick
+        btn.addEventListener('click', () => BUTTON_ACTIONS[name](btn));
+    });
+}
+
+// Fit the diagram to narrow screens: the diagram keeps its own size in pixels
+// (the boxes are placed in pixels), so on a screen narrower than the diagram it
+// is scaled down as a whole, boxes and labels included.
+function fitDiagrams() {
+    document.querySelectorAll('.label-diagram-canvas').forEach(canvas => {
+        let fit = canvas.parentElement;
+        if (!fit.classList.contains('label-fit')) {
+            fit = document.createElement('div');
+            fit.className = 'label-fit';
+            canvas.parentElement.insertBefore(fit, canvas);
+            fit.appendChild(canvas);
+        }
+        const width = canvas.offsetWidth, height = canvas.offsetHeight;
+        const room = fit.parentElement.clientWidth;
+        const scale = width && room && room < width ? room / width : 1;
+        canvas.style.transform = scale < 1 ? 'scale(' + scale + ')' : '';
+        canvas.style.transformOrigin = 'top left';
+        fit.style.height = scale < 1 ? Math.ceil(height * scale) + 'px' : '';
+        fit.style.width = scale < 1 ? Math.floor(width * scale) + 'px' : '';
+        fit.dataset.scale = scale;
+    });
+}
+
+function start() {
+    initLabelDiagrams();
+    wireButtons();
+    fitDiagrams();
+    let timer = null;
+    const refit = () => { clearTimeout(timer); timer = setTimeout(fitDiagrams, 80); };
+    window.addEventListener('resize', refit);
+    document.addEventListener('fullscreenchange', refit);
+    if (window.ResizeObserver) {
+        const watch = new ResizeObserver(refit);
+        document.querySelectorAll('.label-activity-container').forEach(c => watch.observe(c));
+    }
+}
+
+window.scoreLabels = scoreLabels;
+window.toggleReferenceMode = toggleReferenceMode;
+window.showAnswers = showAnswers;
+window.resetLabels = resetLabels;
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+})();
+
 ;/* ---------- Full screen button ----------
    Adds a "Full screen" button to each labels activity (not to blocks inside a
    group, which gets its own button). In full screen the activity fills the
@@ -391,6 +460,113 @@ function resetLabels(btn) {
 
   function init() {
     document.querySelectorAll(SELECTOR).forEach(addFullscreen);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+;/* ---------- Print button and activitygroup completion ----------
+   Print: a "Print" button under each activity prints just that activity (it
+   is moved into a temporary host at the top of <body>, everything else is
+   hidden by CSS, and it is moved back after printing). Not added inside an
+   activitygroup, which prints the activity and its questions together.
+   activitygroup: when this activity is the first part of an activitygroup,
+   the group can keep its questions locked until the activity is finished.
+   After Check, full marks send "activitygroup:complete" with how = "check";
+   showing the answers sends how = "answer". */
+(function () {
+  "use strict";
+  const PREFIX = "labels";
+  const SELECTOR = ".label-activity-container";
+  const HAS = "";          // the block must contain this ("" = no test)
+  const HAS_NOT = "";   // and must not contain this
+
+  const CHECK = /btn-(score|check)\b/;
+  const ANSWER = /btn-(solution|answers?)\b/;
+
+  function blocks() {
+    return Array.from(document.querySelectorAll(SELECTOR)).filter(b =>
+      (!HAS || b.querySelector(HAS)) && (!HAS_NOT || !b.querySelector(HAS_NOT)));
+  }
+
+  // full marks? read the score message(s) the activity shows after Check
+  function fullMarks(block) {
+    const outs = Array.from(block.querySelectorAll(
+      "[class*='output'], [class*='badge'], [class*='score-display']"))
+      .filter(e => e.tagName !== "BUTTON" && e.offsetParent !== null && e.textContent.trim());
+    if (!outs.length) return false;
+    return outs.every(e => {
+      const t = e.textContent.replace(/\s+/g, " ").trim();
+      let m;
+      if ((m = t.match(/Score:\s*(\d+)\s*\/\s*(\d+)/))) return m[1] === m[2] && +m[2] > 0;
+      if ((m = t.match(/Found:\s*(\d+)\s*\/\s*(\d+)\s*\(Extra\/Wrong:\s*(\d+)\)/))) return m[1] === m[2] && m[3] === "0";
+      if (/Perfect!/.test(t) || /^All \d+ correct/.test(t) || /^✓?\s*Correct!$/.test(t)) return true;
+      return false;
+    });
+  }
+
+  function announce(block, how) {
+    block.dispatchEvent(new CustomEvent("activitygroup:complete",
+      { bubbles: true, detail: { how: how, activity: PREFIX } }));
+  }
+
+  function startPrint(block) {
+    if (document.body.classList.contains(PREFIX + "-printing")) return;
+    const marker = document.createComment(PREFIX);
+    block.parentNode.insertBefore(marker, block);
+    const host = document.createElement("div");
+    host.className = PREFIX + "-print-host";
+    document.body.appendChild(host);
+    host.appendChild(block);
+    document.body.classList.add(PREFIX + "-printing");
+    const done = () => {
+      window.removeEventListener("afterprint", done);
+      if (!marker.parentNode) return;
+      marker.parentNode.insertBefore(block, marker);
+      marker.remove();
+      host.remove();
+      document.body.classList.remove(PREFIX + "-printing");
+    };
+    window.addEventListener("afterprint", done);
+    block._quizEndPrint = done;   // used by tests
+  }
+
+  function initBlock(block) {
+    if (block.dataset.quizExtras) return;
+    block.dataset.quizExtras = "true";
+    block.setAttribute("data-activitygroup-events", "check answer");
+
+    block.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || !block.contains(button)) return;
+      const name = button.className || "";
+      if (CHECK.test(name)) {
+        setTimeout(() => { if (fullMarks(block)) announce(block, "check"); }, 60);
+      } else if (ANSWER.test(name)) {
+        setTimeout(() => announce(block, "answer"), 60);
+      }
+    });
+
+    if (block.closest(".activitygroup-block")) return;
+    const buttons = Array.from(block.querySelectorAll("button"))
+      .filter(b => !/-fs-/.test(b.className) && !b.closest("[class*='fs-toolbar']"));
+    const row = buttons.length ? buttons[buttons.length - 1].parentElement : block;
+    const print = document.createElement("button");
+    print.type = "button";
+    print.className = "quiz-btn-print " + PREFIX + "-btn-print";
+    print.textContent = "Print";
+    print.title = "Print this activity on its own";
+    const after = row.querySelector("[class*='output'], [class*='badge'], [class*='score-display']");
+    if (after && after.parentElement === row) row.insertBefore(print, after);
+    else row.appendChild(print);
+    print.addEventListener("click", () => {
+      startPrint(block);
+      window.print();
+    });
+  }
+
+  function init() {
+    blocks().forEach(initBlock);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

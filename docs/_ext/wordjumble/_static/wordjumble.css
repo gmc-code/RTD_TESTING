@@ -452,3 +452,33 @@ html.rtd-fs-lock body {
 @media print {
   .wordjumble-fs-toolbar { display: none !important; }
 }
+
+/* ---------- narrow screens: the answer box goes under the word instead of off the edge ---------- */
+.wj-item { flex-wrap: wrap; max-width: 100%; }
+.wj-word { min-width: min(18ch, 100%); overflow-wrap: anywhere; }
+.wj-input { width: min(25ch, 100%) !important; }
+
+/* ---------- Print button (added by the script) ---------- */
+.quiz-btn-print.quiz-btn-print {
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+@media print {
+  .quiz-btn-print { display: none !important; }
+  body.wordjumble-printing > *:not(.wordjumble-print-host) { display: none !important; }
+  body.wordjumble-printing { background: #ffffff; margin: 0; }
+  /* the printed sheet: no buttons, and keep colours and pictures */
+  body.wordjumble-printing .wordjumble-print-host button { display: none !important; }
+  body.wordjumble-printing .wordjumble-print-host, body.wordjumble-printing .wordjumble-print-host * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
