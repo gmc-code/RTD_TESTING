@@ -32,6 +32,7 @@ The directives covered in this documentation include:
 - :doc:`foodweb <foodweb>`
 - :doc:`gifscene <gifscene>`
 - :doc:`particles <particles>`
+- :doc:`periodictable <periodictable>`
 
 Chemical change directives (all four come from the chemchange extension):
 

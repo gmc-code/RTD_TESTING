@@ -52,6 +52,7 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/chemchange.rst
     info/reactiontype.rst
     info/massconservation.rst
+    info/periodictable.rst
 
 
 

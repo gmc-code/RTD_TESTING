@@ -117,6 +117,7 @@ extensions = [
     "gifscene.gifscene",  # custom directive
     "particles.particles",  # custom directive
     "chemchange.chemchange",  # custom directive
+    "periodictable.periodictable",  # custom directive
  ]
 
 # "sphinx.ext.doctest",
