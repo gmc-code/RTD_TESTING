@@ -231,6 +231,12 @@
       const img = el("img", cls);
       img.src = pictures[index];
       img.alt = alt || "";
+      if (cls !== "dkey-print-img") {
+        img.classList.add("dkey-zoomable");
+        img.tabIndex = 0;
+        img.setAttribute("role", "button");
+        img.title = "Click to see a larger picture";
+      }
       return img;
     }
 
@@ -584,7 +590,8 @@
           const r = n.kind === "result" ? results[n.rid] : null;
           if (r && !blank && pictures[r.img]) {
             g.appendChild(svgEl("image", { href: pictures[r.img], x: n.x + s.w / 2 - 50, y: n.y + 6,
-              width: 100, height: 68, preserveAspectRatio: "xMidYMid meet" }));
+              width: 100, height: 68, preserveAspectRatio: "xMidYMid meet", class: "dkey-zoomable",
+              "data-caption": r.name }));
             y += 72;
           }
           if (blank && !placedChip) {
@@ -1059,6 +1066,82 @@
   } else {
     initAll();
   }
+})();
+
+;/* ---------- Large picture view ----------
+   Clicking (or pressing Enter on) any picture in a key opens it large in an
+   overlay. Click anywhere, press Escape or press Close to shut it. Runs in
+   the capture phase so a click on a picture in the tree does not also move
+   along the key. */
+(function () {
+  "use strict";
+  const PICTURES = ".dkey-block img.dkey-zoomable, .dkey-block image.dkey-zoomable";
+  let overlay = null, lastFocus = null;
+
+  function close() {
+    if (!overlay) return;
+    overlay.remove();
+    overlay = null;
+    document.removeEventListener("keydown", onKey, true);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function onKey(event) {
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); }
+  }
+
+  function open(picture) {
+    close();
+    const isSvg = picture.tagName.toLowerCase() === "image";
+    const src = isSvg ? (picture.getAttribute("href") || picture.getAttribute("xlink:href")) : picture.currentSrc || picture.src;
+    if (!src) return;
+    const caption = isSvg ? picture.getAttribute("data-caption") || "" : picture.alt || "";
+    lastFocus = document.activeElement;
+
+    overlay = document.createElement("div");
+    overlay.className = "dkey-lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", caption ? "Large picture: " + caption : "Large picture");
+    const figure = document.createElement("figure");
+    figure.className = "dkey-lightbox-figure";
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = caption;
+    figure.appendChild(img);
+    if (caption) {
+      const cap = document.createElement("figcaption");
+      cap.textContent = caption;
+      figure.appendChild(cap);
+    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dkey-lightbox-close";
+    btn.textContent = "Close ✕";
+    overlay.append(btn, figure);
+    overlay.addEventListener("click", close);
+
+    // in native full screen only the full-screen element is visible
+    const host = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+    host.appendChild(overlay);
+    document.addEventListener("keydown", onKey, true);
+    btn.focus();
+  }
+
+  document.addEventListener("click", event => {
+    const picture = event.target.closest && event.target.closest(PICTURES);
+    if (!picture || picture.closest(".dkey-printsheet")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    open(picture);
+  }, true);
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const picture = event.target.closest && event.target.closest(PICTURES);
+    if (!picture) return;
+    event.preventDefault();
+    event.stopPropagation();
+    open(picture);
+  }, true);
 })();
 
 ;/* ---------- Full screen button ----------

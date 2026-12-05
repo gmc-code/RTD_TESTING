@@ -67,7 +67,7 @@
   border-radius: 6px;
   border: 1px solid #e2e8f0;
 }
-.dkey-specimen-compact .dkey-specimen-img { width: 170px; height: 120px; flex: 0 0 auto; }
+.dkey-specimen-compact .dkey-specimen-img { width: 200px; height: auto; max-height: 140px; flex: 0 0 auto; }
 .dkey-specimen-name { font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
 
 .dkey-block table.dkey-obs { border-collapse: collapse; font-size: 0.9rem; margin: 0; }
@@ -347,3 +347,25 @@ html.rtd-fs-lock body { overflow: hidden; }
 @media print {
   .dkey-fs-toolbar { display: none !important; }
 }
+
+/* ----- large picture view ----- */
+.dkey-block img.dkey-zoomable, .dkey-block image.dkey-zoomable { cursor: zoom-in; }
+.dkey-block img.dkey-zoomable:focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }
+.dkey-lightbox {
+  position: fixed; inset: 0; z-index: 100000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, 0.85); cursor: zoom-out; padding: 2rem;
+}
+.dkey-lightbox-figure { margin: 0; text-align: center; max-width: 100%; max-height: 100%; }
+.dkey-lightbox-figure img {
+  display: block; margin: 0 auto; max-width: 92vw; max-height: 82vh;
+  width: auto; height: auto; object-fit: contain;
+  background: #ffffff; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+.dkey-lightbox-figure figcaption { color: #ffffff; font-size: 1.25rem; font-weight: bold; margin-top: 0.75rem; }
+.dkey-lightbox-close {
+  position: absolute; top: 1rem; right: 1rem;
+  font: inherit; font-size: 1rem; padding: 0.4rem 0.9rem; cursor: pointer;
+  background: #ffffff; color: #111827; border: none; border-radius: 6px;
+}
+@media print { .dkey-lightbox { display: none !important; } }

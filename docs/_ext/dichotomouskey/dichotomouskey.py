@@ -23,7 +23,19 @@ brackets).  Labels other than Yes and No make a couplet key, e.g.
 "Has six legs: Insect"; the question line can then be left empty.
 
 ``specimen:`` blocks (optional, any number) give things to identify, with
-observations and the right answer, so the key can be checked.
+observations, a picture and the right answer, so the key can be checked.
+
+Specimen pictures:
+    :specimen-images: rocks/specimens/{name}.jpg
+        a picture for each specimen from its answer ({name}), for specimens
+        without their own ``image:`` line. A name with no picture is shown
+        without one. A * in the file name matches anything, so
+        images/vertebrates/{name} - *.webp finds "Mammal - Red Kangaroo.webp".
+    :specimens: Basalt, Granite, Pumice
+        quick specimens: Specimen A, B, ... (in a mixed-up order), each with
+        just its picture from :specimen-images:.
+    Specimen pictures are copied into the build under neutral names
+    (dkey-<code>.webp), so a picture's address does not give the answer away.
 
 Modes:
     step      one question at a time, with the path so far (the default)
@@ -37,8 +49,12 @@ checks the key and passes it to the page as JSON.  Pictures (``image:`` and
 the build, and the script uses their addresses.
 """
 
+import glob
+import hashlib
 import html
 import json
+import posixpath
+import shutil
 import re
 import zlib
 from pathlib import Path
@@ -71,6 +87,11 @@ def visit_dkey_html(self, node):
 
 
 def depart_dkey_html(self, node):
+    # specimen pictures, copied under neutral names (see copy_specimen_pictures)
+    imgpath = getattr(self.builder, 'imgpath', '_images')
+    for name in node.get('hidden_images', []):
+        src = html.escape(posixpath.join(imgpath, name), quote=True)
+        self.body.append(f'<img class="dkey-img" src="{src}" alt="">')
     self.body.append('</div></div>\n')
 
 
@@ -121,6 +142,8 @@ class DichotomousKeyDirective(SphinxDirective):
         'mode': choice(MODES),
         'layout': choice(('down', 'across')),
         'images': directives.unchanged,
+        'specimen-images': directives.unchanged,
+        'specimens': directives.unchanged,
         'blank': choice(('questions', 'results', 'both')),
         'distractors': directives.unchanged,
         'start': directives.positive_int,
@@ -197,13 +220,39 @@ class DichotomousKeyDirective(SphinxDirective):
         return steps, order, specimens
 
     # ----------------------------------------------------------- pictures
-    def _image(self, uri, alt, images, line=None):
-        """Index of a picture in the hidden image list, or None if missing."""
+    def _fill(self, pattern, name):
+        """The picture path for a name from a {name} pattern.
+
+        Spaces in the name become underscores unless the pattern has a *.
+        A * in the file name matches anything, so {name} - *.webp finds
+        "Mammal - Red Kangaroo.webp"; the first match (A to Z) is used, and
+        the pattern itself is returned when nothing matches.
+        """
+        if '*' not in pattern:
+            return pattern.replace('{name}', name.replace(' ', '_'))
+        uri = pattern.replace('{name}', name)
+        _rel, abspath = self.env.relfn2path(pattern.replace('{name}', glob.escape(name)),
+                                            self.env.docname)
+        matches = sorted(m for m in glob.glob(abspath) if Path(m).is_file())
+        if not matches:
+            return uri
+        return posixpath.join(posixpath.dirname(uri), Path(matches[0]).name)
+
+    def _image(self, uri, alt, images, line=None, quiet=False):
+        """Index of a picture in the hidden image list, or None if missing.
+
+        quiet: the picture came from a {name} pattern, so a name without a
+        picture is allowed (it is shown without one) and only noted in the log.
+        """
         if not uri:
             return None
         _rel, abspath = self.env.relfn2path(uri, self.env.docname)
         if not Path(abspath).exists():
-            self._warn('picture "%s" was not found - not shown.', uri, line=line)
+            if quiet:
+                logger.info('dichotomouskey: no picture %s - shown without one.', uri,
+                            location=self.get_location())
+            else:
+                self._warn('picture "%s" was not found - not shown.', uri, line=line)
             return None
         image = nodes.image(uri=uri, alt=alt, classes=['dkey-img'])
         image.source, image.line = self.get_source_info()
@@ -297,23 +346,76 @@ class DichotomousKeyDirective(SphinxDirective):
                 self._warn(':images: needs {name} in it, e.g. :images: rocks/{name}.jpg')
             else:
                 for rid, r in results.items():
-                    uri = pattern.replace('{name}', r['name'].replace(' ', '_'))
-                    r['img'] = self._image(uri, r['name'], images)
+                    uri = self._fill(pattern, r['name'])
+                    r['img'] = self._image(uri, r['name'], images, quiet=True)
 
+        # :specimens: Basalt, Granite, ... adds quick specimens (a picture, no
+        # observations), named Specimen A, B, ... in an order mixed up the same
+        # way every build, so the letters do not follow the order of the key.
+        quick = [n.strip() for n in self.options.get('specimens', '').split(',') if n.strip()]
+        if quick:
+            shuffle = sorted(quick, key=lambda n: zlib.crc32(
+                (self.env.docname + str(self.lineno) + n).encode('utf-8')))
+            letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+            used = len(specimens)
+            for i, name in enumerate(shuffle):
+                label = letters[used + i] if used + i < len(letters) else str(used + i + 1)
+                specimens.append({'kind': 'specimen', 'name': 'Specimen ' + label,
+                                  'answer': name, 'image': '', 'obs': [],
+                                  'line': self.lineno})
+
+        spec_pattern = self.options.get('specimen-images', '').strip()
+        if quick and not spec_pattern:
+            self._warn(':specimens: gives specimens with no observations; add '
+                       ':specimen-images: so each one has a picture.')
+        if spec_pattern and '{name}' not in spec_pattern:
+            self._warn(':specimen-images: needs {name} in it, e.g. '
+                       ':specimen-images: rocks/specimens/{name}.jpg')
+            spec_pattern = ''
+
+        hidden = []          # (neutral file name, absolute path) of specimen pictures
         out_specimens = []
         for sp in specimens:
             answer = None
+            answer_name = split_result(sp['answer'])[0] if sp['answer'] else ''
             if sp['answer']:
-                key = split_result(sp['answer'])[0].lower()
+                key = answer_name.lower()
                 if key in result_ids:
                     answer = result_ids[key]
+                    answer_name = results[answer]['name']
                 else:
                     self._warn('%s: the answer "%s" is not a result of the key.',
                                sp['name'], sp['answer'], line=sp['line'])
-            out_specimens.append({
-                'name': sp['name'], 'answer': answer, 'obs': sp['obs'],
-                'img': self._image(sp['image'], sp['name'], images, line=sp['line']),
-            })
+            uri, quiet = sp['image'], False
+            if not uri and spec_pattern and answer_name:
+                uri, quiet = self._fill(spec_pattern, answer_name), True
+            img = None
+            if uri:
+                _rel, abspath = self.env.relfn2path(uri, self.env.docname)
+                if Path(abspath).exists():
+                    # a neutral file name, so the picture's address does not give
+                    # the answer away (e.g. specimens/Basalt.webp -> dkey-3f2a....webp)
+                    digest = hashlib.sha1(abspath.encode('utf-8')).hexdigest()[:12]
+                    neutral = 'dkey-%s%s' % (digest, Path(abspath).suffix.lower())
+                    self.env.note_dependency(abspath)
+                    hidden.append((neutral, abspath))
+                    img = ('hidden', len(hidden) - 1)
+                elif quiet:
+                    logger.info('dichotomouskey: no picture %s - shown without one.', uri,
+                                location=self.get_location())
+                else:
+                    self._warn('picture "%s" was not found - not shown.', uri, line=sp['line'])
+            out_specimens.append({'name': sp['name'], 'answer': answer, 'obs': sp['obs'],
+                                  'img': img})
+        # the hidden pictures come after the ordinary ones in the page
+        for sp in out_specimens:
+            if sp['img']:
+                sp['img'] = len(images) + sp['img'][1]
+        if hidden:
+            store = getattr(self.env, 'dkey_specimen_pictures', None)
+            if store is None:
+                store = self.env.dkey_specimen_pictures = {}
+            store.setdefault(self.env.docname, {}).update(dict(hidden))
 
         mode = self.options.get('mode', 'step')
         distractors = [d.strip() for d in self.options.get('distractors', '').split(';')
@@ -341,6 +443,7 @@ class DichotomousKeyDirective(SphinxDirective):
         }
         node = dkey_node()
         node['config'] = config
+        node['hidden_images'] = [name for name, _path in hidden]
         for image in images:
             node += image
         return [node]
@@ -362,10 +465,47 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
                 app.add_css_file(filename, **kwargs)
 
 
+def purge_specimen_pictures(app, env, docname):
+    store = getattr(env, 'dkey_specimen_pictures', None)
+    if store:
+        store.pop(docname, None)
+
+
+def merge_specimen_pictures(app, env, docnames, other):
+    theirs = getattr(other, 'dkey_specimen_pictures', {})
+    if theirs:
+        mine = getattr(env, 'dkey_specimen_pictures', None)
+        if mine is None:
+            mine = env.dkey_specimen_pictures = {}
+        for docname in docnames:
+            if docname in theirs:
+                mine[docname] = theirs[docname]
+
+
+def copy_specimen_pictures(app, exception):
+    """Copy the specimen pictures into _images under their neutral names."""
+    if exception is not None or app.builder.format != 'html':
+        return
+    store = getattr(app.env, 'dkey_specimen_pictures', {}) or {}
+    target = Path(app.outdir) / getattr(app.builder, 'imagedir', '_images')
+    for pictures in store.values():
+        for neutral, abspath in pictures.items():
+            dest = target / neutral
+            try:
+                if not dest.exists() or dest.stat().st_mtime < Path(abspath).stat().st_mtime:
+                    target.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(abspath, dest)
+            except OSError as error:
+                logger.warning('dichotomouskey: could not copy %s: %s', abspath, error)
+
+
 def setup(app):
     app.add_node(dkey_node, html=(visit_dkey_html, depart_dkey_html),
                  latex=(skip_node, None), text=(skip_node, None))
     app.add_directive('dichotomouskey', DichotomousKeyDirective)
+    app.connect('env-purge-doc', purge_specimen_pictures)
+    app.connect('env-merge-info', merge_specimen_pictures)
+    app.connect('build-finished', copy_specimen_pictures)
 
     static_path = Path(__file__).parent / '_static'
     if str(static_path) not in app.config.html_static_path:
