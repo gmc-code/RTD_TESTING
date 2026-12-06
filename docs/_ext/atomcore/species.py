@@ -14,7 +14,7 @@ BASE_SPECIES = frozenset({
     # elements made of single atoms
     'He', 'Ne', 'Ar', 'Kr', 'Hg', 'Cu', 'Fe', 'Mg', 'Al', 'Na', 'C',
     # elements made of molecules
-    'H2', 'O2', 'N2', 'Cl2', 'F2', 'Br2', 'I2', 'O3',
+    'H2', 'O2', 'N2', 'Cl2', 'F2', 'Br2', 'I2', 'O3', 'S8', 'P4',
     # compounds
     'H2O', 'CO2', 'CO', 'NH3', 'CH4', 'HCl', 'NO', 'NO2', 'SO2', 'H2S',
     'CCl4', 'HF',

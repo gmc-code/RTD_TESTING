@@ -63,7 +63,7 @@ Particles that can be drawn
    * - Elements made of single atoms
      - ``He`` ``Ne`` ``Ar`` ``Kr`` ``Hg`` ``Cu`` ``Fe`` ``Mg`` ``Al`` ``Na`` ``C``
    * - Elements made of molecules
-     - ``H2`` ``O2`` ``N2`` ``Cl2`` ``F2`` ``Br2`` ``I2`` ``O3``
+     - ``H2`` ``O2`` ``N2`` ``Cl2`` ``F2`` ``Br2`` ``I2`` ``O3`` ``S8`` (sulfur ring) ``P4`` (white phosphorus)
    * - Compounds
      - ``H2O`` ``CO2`` ``CO`` ``NH3`` ``CH4`` ``HCl`` ``HF`` ``NO`` ``NO2`` ``SO2`` ``H2S`` ``CCl4``
    * - Compound drawn as a lattice
@@ -757,3 +757,53 @@ Example 17: Everyday mixtures
     Salt water: solution
     Muddy water: suspension
     Milk: colloid
+
+----
+
+Example 18: Sulfur and phosphorus
+------------------------------------------
+
+| ``S8`` is a ring of eight sulfur atoms (the crown-shaped molecule seen from above) and ``P4`` is white phosphorus, four atoms in a tetrahedron (three in a triangle with the fourth on top). Both are elements made of bigger molecules.
+| An S₈ ring is large, so ``:size: small`` lets more rings fit in a solid box.
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Sulfur and white phosphorus as solids
+        :columns: 2
+        :size: small
+        :symbols:
+
+        Sulfur (solid): 9 S8
+        White phosphorus (solid): 16 P4
+
+.. particles::
+    :title: Sulfur and white phosphorus as solids
+    :columns: 2
+    :size: small
+    :symbols:
+
+    Sulfur (solid): 9 S8
+    White phosphorus (solid): 16 P4
+
+.. code-block:: rst
+
+    .. particles::
+        :title: Write the formula
+        :task: formula
+        :symbols:
+
+        S8
+        P4
+        O3
+        I2
+
+.. particles::
+    :title: Write the formula
+    :task: formula
+    :symbols:
+
+    S8
+    P4
+    O3
+    I2

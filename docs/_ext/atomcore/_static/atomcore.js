@@ -75,6 +75,7 @@
     Na: { name: "sodium",   r: 1.15, fill: "#a78bfa" },
     Mg: { name: "magnesium", r: 1.10, fill: "#d4d4d8" },
     Al: { name: "aluminium", r: 1.05, fill: "#94a3b8" },
+    P:  { name: "phosphorus", r: 1.08, fill: "#f97316" },
     S:  { name: "sulfur",   r: 1.12, fill: "#facc15" },
     Cl: { name: "chlorine", r: 1.10, fill: "#22c55e" },
     Ar: { name: "argon",    r: 0.90, fill: "#f0abfc" },
@@ -120,6 +121,13 @@
     Br2: molecule("Br", [["Br", 0]], ["liquid"]),
     I2: molecule("I", [["I", 0]], ["solid"]),
     O3: molecule("O", bent(117).map(a => ["O", a]), ["gas"]),
+    // sulfur: a ring of 8 atoms (the crown seen from above, an octagon);
+    // each atom turns 45 degrees from the one before, so the ring closes
+    S8: Object.assign(tree([["S"]].concat([0, 45, 90, 135, 180, 225, 270]
+      .map((a, k) => ["S", k, a])), 0.75), { states: ["solid"] }),
+    // white phosphorus: a tetrahedron of 4 atoms seen from above (three in
+    // a triangle and the fourth on top in the middle)
+    P4: molecule("P", [90, 210, 330].map(a => ["P", a]), ["solid"], 0.55),
 
     H2O: molecule("O", bent(104.5).map(a => ["H", a]), ["gas", "liquid", "solid"]),
     H2S: molecule("S", bent(92).map(a => ["H", a]), ["gas"]),
