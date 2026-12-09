@@ -10,7 +10,8 @@ Check.
 
 Options:
     :instructions:  text above the activity
-    :theme:         white (default) or light
+    :theme:         white (default), light, dark, auto, ocean, forest,
+                    sunset or contrast
 
 Info page with examples: docs/info/gapfill.rst
 Browser files: _static/gapfill.js and _static/gapfill.css, added only to pages
@@ -25,12 +26,24 @@ from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
 
+# white and light are this extension's own; the rest are the theme set shared
+# with cloze, flashcards, flashquiz, guessword and the other newer extensions.
+THEMES = ("white", "light", "dark", "auto", "ocean", "forest", "sunset", "contrast")
+
+
 class gapfill_node(nodes.General, nodes.Element):
     pass
 
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
+
 def visit_gapfill_html(self, node):
     chosen_theme = node.get('theme', 'white')
-    theme_class = "gapfill-block theme-light" if chosen_theme == "light" else "gapfill-block theme-white"
+    if chosen_theme not in THEMES:
+        chosen_theme = "white"
+    theme_class = f"gapfill-block theme-{chosen_theme}"
 
     self.body.append(f'<div class="{theme_class}">')
     # Render instruction header from node attribute
@@ -56,7 +69,7 @@ class GapFillDirective(SphinxDirective):
         node = gapfill_node()
 
         chosen_theme = self.options.get('theme', 'white').strip().lower()
-        if chosen_theme not in ['white', 'light']:
+        if chosen_theme not in THEMES:
             chosen_theme = 'white'
         node['theme'] = chosen_theme
 
@@ -127,7 +140,10 @@ class GapFillDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('gapfill-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "gapfill.js", dict()),
+    ("css", "gapfill.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -141,15 +157,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(gapfill_node, html=(visit_gapfill_html, depart_gapfill_html))
+    app.add_node(gapfill_node, html=(visit_gapfill_html, depart_gapfill_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("gapfill", GapFillDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "gapfill.js", dict()))
-    _PAGE_ASSETS.append(("css", "gapfill.css", dict()))
     app.connect("html-page-context", _add_page_assets)
     return {
         "version": "3.0",

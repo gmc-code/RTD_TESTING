@@ -185,6 +185,14 @@
       const placed = new Set(g.placed.map((p) => p.idx));
       chosen = chosen.map((e, i) => (placed.has(i) || !spare.length ? e : spare.shift()));
     }
+    // A word still won't link and there are no spare words to swap in: try a
+    // few more layouts before giving up, so a word that can link is very
+    // rarely left out. They come from the same seeded generator, so everyone
+    // still gets the same puzzle (and a layout that already fits is unchanged).
+    for (let extra = 0; extra < 8 && best.g.placed.length < best.chosen.length; extra++) {
+      const g = generate(best.chosen.map((i) => entries[i].answer), rand, attempts);
+      if (g.placed.length > best.g.placed.length) best = { g, chosen: best.chosen };
+    }
 
     const { g } = best;
     const starts = [...new Set(g.placed.map((p) => key(p.r - g.r0, p.c - g.c0)))]

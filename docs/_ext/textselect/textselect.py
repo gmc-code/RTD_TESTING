@@ -72,6 +72,11 @@ class textselect_node(nodes.General, nodes.Element):
     pass
 
 
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
+
 def visit_textselect_html(self, node):
     chosen_theme = node.get("theme", "")
     chosen_color = node.get("color", "blue")
@@ -326,7 +331,10 @@ class TextSelectDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('textselect-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "textselect.js", dict()),
+    ("css", "textselect.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -341,15 +349,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 def setup(app):
     app.add_node(textselect_node,
-                 html=(visit_textselect_html, depart_textselect_html))
+                 html=(visit_textselect_html, depart_textselect_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("textselect", TextSelectDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "textselect.js", dict()))
-    _PAGE_ASSETS.append(("css", "textselect.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

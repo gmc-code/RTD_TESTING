@@ -149,6 +149,11 @@ class MarkingGuidanceDirective(SphinxDirective):
 # ============================================================
 
 
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
+
 def visit_sq_node(self, node):
     title = html.escape(node["title"])
     category = html.escape(node["category"])
@@ -292,7 +297,10 @@ def depart_marking_guidance_node(self, node):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('sq-container',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("css", "structuredquestion.css", dict()),
+    ("js", "structuredquestion.js", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -306,11 +314,11 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(StructuredQuestionNode, html=(visit_sq_node, depart_sq_node))
-    app.add_node(StimulusNode, html=(visit_stimulus_node, depart_stimulus_node))
-    app.add_node(SubQuestionNode, html=(visit_subquestion_node, depart_subquestion_node))
-    app.add_node(ModelAnswerNode, html=(visit_model_answer_node, depart_model_answer_node))
-    app.add_node(MarkingGuidanceNode, html=(visit_marking_guidance_node, depart_marking_guidance_node))
+    app.add_node(StructuredQuestionNode, html=(visit_sq_node, depart_sq_node), latex=(skip_node, None), text=(skip_node, None))
+    app.add_node(StimulusNode, html=(visit_stimulus_node, depart_stimulus_node), latex=(skip_node, None), text=(skip_node, None))
+    app.add_node(SubQuestionNode, html=(visit_subquestion_node, depart_subquestion_node), latex=(skip_node, None), text=(skip_node, None))
+    app.add_node(ModelAnswerNode, html=(visit_model_answer_node, depart_model_answer_node), latex=(skip_node, None), text=(skip_node, None))
+    app.add_node(MarkingGuidanceNode, html=(visit_marking_guidance_node, depart_marking_guidance_node), latex=(skip_node, None), text=(skip_node, None))
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
@@ -322,8 +330,6 @@ def setup(app):
     app.add_directive("model-answer", ModelAnswerDirective)
     app.add_directive("marking-guidance", MarkingGuidanceDirective)
 
-    _PAGE_ASSETS.append(("css", "structuredquestion.css", dict()))
-    _PAGE_ASSETS.append(("js", "structuredquestion.js", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

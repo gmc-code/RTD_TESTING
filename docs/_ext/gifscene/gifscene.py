@@ -483,7 +483,10 @@ def copy_static_files(app, exception):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('data-gifscene',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("css", "gifscene.css", dict()),
+    ("js", "gifscene.js", dict(defer="defer")),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -506,8 +509,6 @@ def setup(app):
         texinfo=(skip_gifscene, None),
     )
     app.add_directive("gifscene", GifSceneDirective)
-    _PAGE_ASSETS.append(("css", "gifscene.css", dict()))
-    _PAGE_ASSETS.append(("js", "gifscene.js", dict(defer="defer")))
     app.connect("html-page-context", _add_page_assets)
     app.connect("builder-inited", copy_static_files_early)
     app.connect("env-purge-doc", purge_doc)

@@ -73,6 +73,36 @@ These docs provide details on sphinx extensions and how to use them. The extensi
 
 
 .. toctree::
+    :maxdepth: 1
+    :caption: How to:
+    :numbered:
+
+    how_to/multichoice_explained.rst
+    how_to/js_basics.rst
+    how_to/speak_role_explained.rst
+    how_to/fillin_explained.rst
+    how_to/atomcore_explained.rst
+    how_to/activitygroup_explained.rst
+    how_to/gapfill_explained.rst
+    how_to/structuredquestion_explained.rst
+    how_to/classifying_explained.rst
+    how_to/cloze_explained.rst
+    how_to/clozegroup_explained.rst
+    how_to/mcqgroup_explained.rst
+    how_to/quizgroup_explained.rst
+    how_to/labels_explained.rst
+    how_to/wordordering_explained.rst
+    how_to/ordering_explained.rst
+    how_to/textselect_explained.rst
+    how_to/wordjumble_explained.rst
+    how_to/flashcards_explained.rst
+    how_to/wordsearch_explained.rst
+    how_to/crossword_explained.rst
+    how_to/flashquiz_explained.rst
+    how_to/graphing_explained.rst
+
+
+.. toctree::
     :maxdepth: 2
     :caption: css roles test:
 

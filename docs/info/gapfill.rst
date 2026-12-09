@@ -28,7 +28,7 @@ Options for the gapfill directive
    * - ``:theme:``
      - string
      - ``white``
-     - Set the visual theme. Options are ``white`` (default) or ``light``.
+     - Set the visual theme. Options are ``white`` (default), ``light``, ``dark``, ``auto`` (matches the computer's dark or light setting), ``ocean``, ``forest``, ``sunset`` or ``contrast`` (black and white with strong colours, good on a washed-out projector).
    * - ``:instructions:``
      - string
      - "Choose from the drop downs to fill in the missing gaps below:"
@@ -169,3 +169,25 @@ Example 5: Multiple Options inside Code Snippets
             @@continue | break | pass@@
         print(number)
 
+----
+
+Colour themes
+-------------
+
+| Besides ``white`` and ``light``, ``:theme:`` accepts ``dark``, ``auto``, ``ocean``,
+| ``forest``, ``sunset`` and ``contrast``: the same colour themes as cloze, flashcards,
+| flashquiz and the other newer activities. With ``auto`` the activity is white, or dark
+| when the computer is set to dark mode. A dark activity always prints in white.
+| The ``dark`` theme:
+
+.. code-block:: rst
+
+    .. gapfill::
+        :theme: dark
+
+        Plants make @@glucose|oxygen@@ by @@photosynthesis|respiration@@.
+
+.. gapfill::
+    :theme: dark
+
+    Plants make @@glucose|oxygen@@ by @@photosynthesis|respiration@@.

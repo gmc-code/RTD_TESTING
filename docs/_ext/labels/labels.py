@@ -24,18 +24,26 @@ Browser files: _static/labels.js and _static/labels.css, added only to pages
 that use this directive.
 """
 
+import hashlib
 import html
 import shutil
-import logging
 from pathlib import Path
+from urllib.parse import quote
 from docutils import nodes
 from docutils.parsers.rst import directives
+from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
+# Sphinx's own logger, so warnings show the page and line and count under -W.
 logger = logging.getLogger(__name__)
 
 class label_node(nodes.General, nodes.Element):
     pass
+
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
 
 def visit_label_html(self, node):
     self.body.append('<div class="label-interactive-block">')
@@ -60,8 +68,17 @@ class LabelDirective(SphinxDirective):
     def run(self):
         env = self.env
 
+        # Pictures to copy into _images, kept per page:
+        #   {docname: {source path: output file name}}
+        # so they can be purged when a page changes and merged after a
+        # parallel (-j) build.
         if not hasattr(env, "label_images"):
             env.label_images = {}
+        page_images = env.label_images.setdefault(env.docname, {})
+
+        # A number unique to this diagram on this page, so two diagrams on the
+        # same page never share element ids (labels.js drags labels by id).
+        block_id = env.new_serialno("label-diagram")
 
         img_rel = self.options.get('image', '')
         if not img_rel and self.arguments:
@@ -75,8 +92,16 @@ class LabelDirective(SphinxDirective):
             img_path_obj = Path(img_full_path)
 
             if img_path_obj.exists():
-                image_filename = img_path_obj.name
-                env.label_images[str(img_path_obj)] = image_filename
+                # Add a short hash of the picture's folder to its name, so two
+                # pictures with the same name in different folders don't
+                # overwrite each other in _images.
+                try:
+                    rel_src = img_path_obj.resolve().relative_to(Path(env.srcdir).resolve())
+                except ValueError:
+                    rel_src = img_path_obj.resolve()
+                digest = hashlib.md5(rel_src.parent.as_posix().encode("utf-8")).hexdigest()[:8]
+                image_filename = f"{img_path_obj.stem}-{digest}{img_path_obj.suffix}"
+                page_images[str(img_path_obj)] = image_filename
 
                 doc_path = Path(env.docname)
                 depth = len(doc_path.parents) - 1 if str(
@@ -121,12 +146,14 @@ class LabelDirective(SphinxDirective):
 
         if not labels_data:
             logger.warning(
-                f"[label-diagram] No labels parsed in document: {env.docname}")
+                "[label-diagram] No labels found in the directive's content.",
+                location=(env.docname, self.lineno))
 
         labels = [d['label'] for d in labels_data]
 
         # Pass the font size as a CSS variable on the main container
-        html_out = f'<div class="label-activity-container" style="--label-font-size: {font_size};">'
+        font_size_attr = html.escape(str(font_size), quote=True)
+        html_out = f'<div class="label-activity-container" style="--label-font-size: {font_size_attr};">'
 
         # Sort labels A to Z
         sorted_labels = sorted(labels, key=lambda s: s.lower())
@@ -146,13 +173,14 @@ class LabelDirective(SphinxDirective):
         html_out += f'<div class="label-wordbank-tray {line_class}" data-role="bank">'
         for idx, label in enumerate(sorted_labels):
             clean_label = html.escape(label)
-            html_out += f'<div class="label-draggable" draggable="true" id="drag-{idx}" data-word="{clean_label}">{clean_label}</div>'
+            html_out += f'<div class="label-draggable" draggable="true" id="drag-{block_id}-{idx}" data-word="{clean_label}">{clean_label}</div>'
         html_out += '</div>'
 
         # Canvas
         canvas_style = f"position: relative; width: {width}px; height: {height}px; background-size: cover; background-position: center; background-repeat: no-repeat;"
         if rel_img_path:
-            canvas_style += f" background-image: url('{rel_img_path}');"
+            safe_url = html.escape(quote(rel_img_path, safe="/:.-_~"), quote=True)
+            canvas_style += f" background-image: url('{safe_url}');"
 
         html_out += f'<div class="label-diagram-canvas" style="{canvas_style}">'
 
@@ -203,30 +231,48 @@ class LabelDirective(SphinxDirective):
         return [node]
 
 def copy_label_images(app, exception):
-    if exception:
+    """Copy the diagrams' pictures into the build's _images folder."""
+    if exception or app.builder.format != "html":
         return
 
     env = app.builder.env
-    if not hasattr(env, "label_images"):
+    label_images = getattr(env, "label_images", None)
+    if not label_images:
         return
 
-    outdir = Path(app.builder.outdir)
-    images_dir = outdir / "_images"
+    images_dir = Path(app.builder.outdir) / "_images"
     images_dir.mkdir(parents=True, exist_ok=True)
 
-    for src, name in env.label_images.items():
-        src = Path(src)
-        if not src.exists():
-            logger.warning(f"Label image not found: {src}")
-            continue
-        dst = images_dir / name
-        shutil.copy2(src, dst)
+    for page_images in label_images.values():
+        for src, name in page_images.items():
+            src = Path(src)
+            if not src.exists():
+                logger.warning(f"[label-diagram] Picture not found: {src}")
+                continue
+            shutil.copy2(src, images_dir / name)
+
+
+def purge_label_images(app, env, docname):
+    """Forget a page's pictures when the page is re-read or removed."""
+    if hasattr(env, "label_images"):
+        env.label_images.pop(docname, None)
+
+
+def merge_label_images(app, env, docnames, other):
+    """Bring pictures found by parallel (-j) worker processes into the main env."""
+    if not hasattr(env, "label_images"):
+        env.label_images = {}
+    env.label_images.update(getattr(other, "label_images", {}))
+
 
 # ---------------------------------------------------------------- page assets
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('label-activity-container',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "labels.js", dict()),
+    ("css", "labels.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -240,21 +286,25 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(label_node, html=(visit_label_html, depart_label_html))
+    app.add_node(label_node, html=(visit_label_html, depart_label_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("label-diagram", LabelDirective)
     app.connect("build-finished", copy_label_images)
+    app.connect("env-purge-doc", purge_label_images)
+    app.connect("env-merge-info", merge_label_images)
 
     static_path = Path(__file__).parent / "_static"
     if static_path.exists():
         if str(static_path) not in app.config.html_static_path:
             app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "labels.js", dict()))
-    _PAGE_ASSETS.append(("css", "labels.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {
-        "version": "8.1",
+        "version": "8.2",
+        # Bumped because env.label_images changed shape (now kept per page);
+        # this makes Sphinx start a fresh environment instead of reusing an
+        # old saved one.
+        "env_version": 2,
         "parallel_read_safe": True,
         "parallel_write_safe": True
     }

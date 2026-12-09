@@ -2,12 +2,149 @@ document.addEventListener("DOMContentLoaded", () => {
   const blocks = Array.from(document.querySelectorAll(".wordjumble-block"));
   if (blocks.length === 0) return;
 
+  /* ------------------------------------------------------------------
+     Jumbling. The same rules as _jumble_word in wordjumble.py, run again
+     each time the page loads and on Reset, so every attempt gets a new
+     jumble. The settings come from the block's data- attributes.
+     ------------------------------------------------------------------ */
+  function readJumbleSettings(block) {
+    const keep = (block.dataset.keep || "").split(" ");
+    const letters = parseInt(block.dataset.letters, 10);
+    return {
+      letters: letters > 0 ? letters : null,
+      keepFirst: keep.includes("first"),
+      keepFirstTwo: keep.includes("first-two"),
+      keepLast: keep.includes("last"),
+      alpha: ["alpha", "a-z", "alphabetical"].includes(block.dataset.shuffle || ""),
+    };
+  }
+
+  function shuffled(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const byLetter = (x, y) => x.toLowerCase().localeCompare(y.toLowerCase());
+  const distinct = (chars, places) => new Set(places.map((i) => chars[i])).size > 1;
+
+  function placeLetters(chars, places, letters) {
+    const out = chars.slice();
+    places.forEach((p, k) => { out[p] = letters[k]; });
+    return out.join("");
+  }
+
+  function jumbleWord(word, o) {
+    const chars = Array.from(word);
+    const length = chars.length;
+    if (length <= 1) return word;
+
+    const start = o.keepFirstTwo ? (length >= 3 ? 2 : 1) : o.keepFirst ? 1 : 0;
+    let end = o.keepLast ? length - 1 : length;
+    let middle = [];
+    for (let i = start; i < end; i++) middle.push(i);
+
+    // Kept letters at both ends can leave only identical letters to move
+    if ((o.keepFirst || o.keepFirstTwo) && o.keepLast && middle.length >= 2 && !distinct(chars, middle)) {
+      end = length;
+      middle = [];
+      for (let i = start; i < end; i++) middle.push(i);
+    }
+    if (middle.length < 2) return word;
+
+    let count = o.letters ? Math.max(2, Math.min(o.letters, middle.length)) : middle.length;
+
+    // Choose which places to jumble, not all holding the same letter
+    let places = null;
+    for (let t = 0; t < 20 && !places; t++) {
+      const pick = shuffled(middle).slice(0, count);
+      if (distinct(chars, pick)) places = pick;
+    }
+    if (!places && o.keepLast) {
+      middle = [];
+      for (let i = start; i < length; i++) middle.push(i);
+      count = Math.max(2, Math.min(count, middle.length));
+      for (let t = 0; t < 20 && !places; t++) {
+        const pick = shuffled(middle).slice(0, count);
+        if (distinct(chars, pick)) places = pick;
+      }
+    }
+    if (!places) {
+      places = middle;
+      if (!distinct(chars, places)) return word;
+    }
+
+    let result;
+    if (o.alpha) {
+      // A-Z: fill the chosen places from left to right
+      const ordered = places.slice().sort((a, b) => a - b);
+      const sorted = ordered.map((i) => chars[i]).sort(byLetter);
+      result = placeLetters(chars, ordered, sorted);
+      if (result === word) result = placeLetters(chars, ordered, sorted.reverse());
+    } else {
+      result = placeLetters(chars, places, shuffled(places.map((i) => chars[i])));
+    }
+
+    // Never show the word itself
+    for (let t = 0; t < 50 && result === word; t++) {
+      result = placeLetters(chars, places, shuffled(places.map((i) => chars[i])));
+    }
+    if (result === word) {
+      const ordered = places.slice().sort((a, b) => a - b);
+      const sorted = ordered.map((i) => chars[i]).sort(byLetter);
+      if (sorted.join("") === ordered.map((i) => chars[i]).join("")) sorted.reverse();
+      result = placeLetters(chars, ordered, sorted);
+    }
+    return result;
+  }
+
+  /* Letter tiles for one word, as _tiles_html in wordjumble.py writes them */
+  function buildTiles(word, jumbled, o) {
+    const w = Array.from(word);
+    const j = Array.from(jumbled);
+    const locked = new Set();
+    const prefix = o.keepFirstTwo ? (w.length >= 3 ? 2 : 1) : o.keepFirst ? 1 : 0;
+    for (let i = 0; i < Math.min(prefix, w.length); i++) {
+      if (j[i] === w[i]) locked.add(i);
+      else break;
+    }
+    if (o.keepLast && w.length > 1 && j[j.length - 1] === w[w.length - 1]) locked.add(w.length - 1);
+
+    return j.map((ch, i) => {
+      let tile;
+      if (locked.has(i)) {
+        tile = document.createElement("span");
+        tile.className = "wj-tile wj-locked";
+        tile.title = "This letter stays here";
+      } else {
+        tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `wj-tile wj-tc-${i % 12}`;
+      }
+      tile.textContent = ch;
+      return tile;
+    });
+  }
+
   blocks.forEach((block) => {
     const inputs = Array.from(block.querySelectorAll(".wj-input"));
     const tileItems = Array.from(block.querySelectorAll(".wj-tile-item"));
     if (inputs.length === 0 && tileItems.length === 0) return;
 
-    if (tileItems.length > 0) setupTiles(block, tileItems);
+    // A new jumble for every visit (and every Reset, below)
+    const jumbleSettings = readJumbleSettings(block);
+    function jumbleTypedWords() {
+      inputs.forEach((input) => {
+        const shown = input.closest(".wj-item").querySelector(".wj-word");
+        if (shown) shown.textContent = jumbleWord(input.dataset.answer || "", jumbleSettings);
+      });
+    }
+    jumbleTypedWords();
+
+    if (tileItems.length > 0) setupTiles(block, tileItems, jumbleSettings);
     if (tileItems.length > 0 && block.classList.contains("wj-fit")) setupFit(tileItems);
 
     // Build Control Panel UI
@@ -184,12 +321,11 @@ document.addEventListener("DOMContentLoaded", () => {
         input.value = "";
         input.className = "wj-input";
       });
+      jumbleTypedWords();
 
       tileItems.forEach((item) => {
         item.classList.remove("wj-correct", "wj-incorrect", "wj-live");
-        const row = item.querySelector(".wj-tiles");
-        (item._startOrder || []).forEach((t) => row.appendChild(t));
-        item.querySelectorAll("button.wj-tile").forEach((t) => (t.disabled = false));
+        item._rejumble(); // new tiles in a new order
       });
       clearSelection(block);
 
@@ -246,20 +382,27 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ------------------------------------------------------------------
      Letter tiles: click two tiles to swap, or drag a tile to a new spot
      ------------------------------------------------------------------ */
-  function setupTiles(block, tileItems) {
+  function setupTiles(block, tileItems, jumbleSettings) {
     const DRAG_THRESHOLD = 6; // px the pointer must move before it counts as a drag
 
     tileItems.forEach((item) => {
       const row = item.querySelector(".wj-tiles");
-      item._startOrder = Array.from(row.children);
 
-      row.querySelectorAll("button.wj-tile").forEach((tile) => {
+      function bind(tile) {
         tile.addEventListener("pointerdown", (e) => onPointerDown(e, tile, row));
         // Keyboard users: Enter/Space fires click with detail 0
         tile.addEventListener("click", (e) => {
           if (e.detail === 0) handleTap(tile, row);
         });
-      });
+      }
+
+      // Replace the tiles with a new jumble of the word
+      item._rejumble = () => {
+        const word = item.dataset.answer || "";
+        row.replaceChildren(...buildTiles(word, jumbleWord(word, jumbleSettings), jumbleSettings));
+        row.querySelectorAll("button.wj-tile").forEach(bind);
+      };
+      item._rejumble();
     });
 
     function swapNodes(a, b) {

@@ -156,7 +156,10 @@ class FlowchartDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('fc-widget',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "flowchart.js", dict()),
+    ("css", "flowchart.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -184,8 +187,6 @@ def setup(app):
     if static_path not in app.config.html_static_path:
         app.config.html_static_path.append(static_path)
 
-    _PAGE_ASSETS.append(("js", "flowchart.js", dict()))
-    _PAGE_ASSETS.append(("css", "flowchart.css", dict()))
     app.connect("html-page-context", _add_page_assets)
     return {
         "version": __version__,

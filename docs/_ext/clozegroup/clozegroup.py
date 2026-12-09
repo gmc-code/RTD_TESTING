@@ -51,6 +51,11 @@ def render_nav_bar():
     )
 
 
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
+
 def visit_clozegroup_html(self, node):
     shuffle_q = node.get("shuffle_questions", False)
     num_q = node.get("num_questions", None)
@@ -151,7 +156,10 @@ class ClozeGroupDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('clozegroup-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "clozegroup.js", dict()),
+    ("css", "clozegroup.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -165,15 +173,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(clozegroup_node, html=(visit_clozegroup_html, depart_clozegroup_html))
+    app.add_node(clozegroup_node, html=(visit_clozegroup_html, depart_clozegroup_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("clozegroup", ClozeGroupDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "clozegroup.js", dict()))
-    _PAGE_ASSETS.append(("css", "clozegroup.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

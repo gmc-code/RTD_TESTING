@@ -8,7 +8,8 @@ press Check.
         Your text goes here with a @@correct_answer@@ placeholder.
 
 Options:
-    :theme:           white (default) or light
+    :theme:           white (default), light, dark, auto, ocean, forest,
+                      sunset or contrast
     :case_sensitive:  the letter case must match exactly
 
 Info page with examples: docs/info/fillin.rst
@@ -23,12 +24,24 @@ from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
 
+# white and light are this extension's own; the rest are the theme set shared
+# with cloze, flashcards, flashquiz, guessword and the other newer extensions.
+THEMES = ("white", "light", "dark", "auto", "ocean", "forest", "sunset", "contrast")
+
+
 class fillin_node(nodes.General, nodes.Element):
     pass
 
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
+
 def visit_fillin_html(self, node):
     chosen_theme = node.get('theme', 'white')
-    theme_class = "fillin-block theme-light" if chosen_theme == "light" else "fillin-block theme-white"
+    if chosen_theme not in THEMES:
+        chosen_theme = "white"
+    theme_class = f"fillin-block theme-{chosen_theme}"
 
     self.body.append(f'<div class="{theme_class}">')
     self.body.append('<div class="fillin-instructions">Type in the missing words to fill in the gaps below:</div>')
@@ -53,7 +66,7 @@ class FillInDirective(SphinxDirective):
         node = fillin_node()
 
         chosen_theme = self.options.get('theme', 'white').strip().lower()
-        if chosen_theme not in ['white', 'light']:
+        if chosen_theme not in THEMES:
             chosen_theme = 'white'
         node['theme'] = chosen_theme
 
@@ -103,7 +116,10 @@ class FillInDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('fillin-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "fillin.js", dict()),
+    ("css", "fillin.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -117,15 +133,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(fillin_node, html=(visit_fillin_html, depart_fillin_html))
+    app.add_node(fillin_node, html=(visit_fillin_html, depart_fillin_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("fillin", FillInDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "fillin.js", dict()))
-    _PAGE_ASSETS.append(("css", "fillin.css", dict()))
     app.connect("html-page-context", _add_page_assets)
     return {
         "version": "1.0",

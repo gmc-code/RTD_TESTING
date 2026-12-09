@@ -60,6 +60,22 @@
   --mcq-tier-low-bg: #fff1f2;
   --mcq-tier-low-border: #ef4444;
   --mcq-tier-low-text: #9f1239;
+
+  /* Canvas, buttons and tool buttons (themes change these) */
+  --mcq-bg: var(--mcq-white-bg);
+  --mcq-border: var(--mcq-white-border);
+  --mcq-divider: var(--mcq-white-divider);
+  --mcq-label: #333333;
+  --mcq-score-bg: #2563eb;
+  --mcq-score-text: #ffffff;
+  --mcq-reset-bg: #f3f4f6;
+  --mcq-reset-text: #4b5563;
+  --mcq-reset-border: #e5e7eb;
+  --mcq-tool-bg: #ffffff;
+  --mcq-tool-text: #334155;
+  --mcq-tool-border: #cbd5e1;
+  --mcq-tool-hover-bg: #f8fafc;
+  --mcq-tool-hover-border: #94a3b8;
 }
 
 /* ==========================================================================
@@ -73,26 +89,262 @@
   transition: var(--mcq-transition);
 }
 
-/* Theme: White */
-.multichoice-block.theme-white {
-  background-color: var(--mcq-white-bg);
-  border: 1px solid var(--mcq-white-border);
+/* The canvas. Each theme below sets the colour variables. */
+.multichoice-block {
+  background-color: var(--mcq-bg);
+  border: 1px solid var(--mcq-border);
 }
 
-.multichoice-block.theme-white .multichoice-control-panel {
-  border-top-color: var(--mcq-white-divider);
-  border-bottom-color: var(--mcq-white-divider);
+.multichoice-block .multichoice-control-panel {
+  border-top-color: var(--mcq-divider);
+  border-bottom-color: var(--mcq-divider);
 }
 
-/* Theme: Light */
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as cloze, flashcards, flashquiz,
+   guessword and the other newer extensions, using their colours.
+   Right and wrong stay green and red in every theme. */
+
+/* Light: soft off-white canvas */
 .multichoice-block.theme-light {
-  background-color: var(--mcq-light-bg);
-  border: 1px solid var(--mcq-light-border);
+  --mcq-bg: var(--mcq-light-bg);
+  --mcq-border: var(--mcq-light-border);
+  --mcq-divider: var(--mcq-light-divider);
 }
 
-.multichoice-block.theme-light .multichoice-control-panel {
-  border-top-color: var(--mcq-light-divider);
-  border-bottom-color: var(--mcq-light-divider);
+/* Dark: the same navy as the other extensions' dark theme */
+.multichoice-block.theme-dark {
+  color-scheme: dark;
+  color: var(--mcq-text);
+  --mcq-bg: #0f1b2d;
+  --mcq-border: #2a3f5f;
+  --mcq-divider: #2a3f5f;
+  --mcq-text: #e2e8f0;
+  --mcq-letter: #e2e8f0;
+  --mcq-label: #e2e8f0;
+  --mcq-hover-bg: #22405f;
+  --mcq-selected-bg: #1e3a5f;
+  --mcq-selected-border: #60a5fa;
+  --mcq-base-explanation-color: #f87171;
+  --mcq-answer-bg: #0f3324;
+  --mcq-answer-border: #34c27a;
+  --mcq-answer-marker: #34c27a;
+  --mcq-correct-bg: #0f3324;
+  --mcq-correct-border: #34c27a;
+  --mcq-correct-accent: #34c27a;
+  --mcq-correct-text: #4ade80;
+  --mcq-incorrect-bg: #3b1418;
+  --mcq-incorrect-border: #ef5d5d;
+  --mcq-incorrect-accent: #ef5d5d;
+  --mcq-incorrect-text: #f87171;
+  --mcq-missed-bg: #2a1f4a;
+  --mcq-missed-border: #8b5cf6;
+  --mcq-missed-text: #c4b5fd;
+  --mcq-tier-high-bg: #0f3324;
+  --mcq-tier-high-border: #34c27a;
+  --mcq-tier-high-text: #86efac;
+  --mcq-tier-mid-bg: #3a2a0c;
+  --mcq-tier-mid-border: #f5a524;
+  --mcq-tier-mid-text: #fcd34d;
+  --mcq-tier-low-bg: #3b1418;
+  --mcq-tier-low-border: #ef5d5d;
+  --mcq-tier-low-text: #fca5a5;
+  --mcq-score-bg: #ffc93c;
+  --mcq-score-text: #0f1b2d;
+  --mcq-reset-bg: rgba(255, 255, 255, 0.06);
+  --mcq-reset-text: #ffffff;
+  --mcq-reset-border: rgba(255, 255, 255, 0.18);
+  --mcq-tool-bg: rgba(255, 255, 255, 0.06);
+  --mcq-tool-text: #ffffff;
+  --mcq-tool-border: rgba(255, 255, 255, 0.18);
+  --mcq-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --mcq-tool-hover-border: rgba(255, 255, 255, 0.35);
+}
+
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .multichoice-block.theme-auto {
+    color-scheme: dark;
+    color: var(--mcq-text);
+    --mcq-bg: #0f1b2d;
+    --mcq-border: #2a3f5f;
+    --mcq-divider: #2a3f5f;
+    --mcq-text: #e2e8f0;
+    --mcq-letter: #e2e8f0;
+    --mcq-label: #e2e8f0;
+    --mcq-hover-bg: #22405f;
+    --mcq-selected-bg: #1e3a5f;
+    --mcq-selected-border: #60a5fa;
+    --mcq-base-explanation-color: #f87171;
+    --mcq-answer-bg: #0f3324;
+    --mcq-answer-border: #34c27a;
+    --mcq-answer-marker: #34c27a;
+    --mcq-correct-bg: #0f3324;
+    --mcq-correct-border: #34c27a;
+    --mcq-correct-accent: #34c27a;
+    --mcq-correct-text: #4ade80;
+    --mcq-incorrect-bg: #3b1418;
+    --mcq-incorrect-border: #ef5d5d;
+    --mcq-incorrect-accent: #ef5d5d;
+    --mcq-incorrect-text: #f87171;
+    --mcq-missed-bg: #2a1f4a;
+    --mcq-missed-border: #8b5cf6;
+    --mcq-missed-text: #c4b5fd;
+    --mcq-tier-high-bg: #0f3324;
+    --mcq-tier-high-border: #34c27a;
+    --mcq-tier-high-text: #86efac;
+    --mcq-tier-mid-bg: #3a2a0c;
+    --mcq-tier-mid-border: #f5a524;
+    --mcq-tier-mid-text: #fcd34d;
+    --mcq-tier-low-bg: #3b1418;
+    --mcq-tier-low-border: #ef5d5d;
+    --mcq-tier-low-text: #fca5a5;
+    --mcq-score-bg: #ffc93c;
+    --mcq-score-text: #0f1b2d;
+    --mcq-reset-bg: rgba(255, 255, 255, 0.06);
+    --mcq-reset-text: #ffffff;
+    --mcq-reset-border: rgba(255, 255, 255, 0.18);
+    --mcq-tool-bg: rgba(255, 255, 255, 0.06);
+    --mcq-tool-text: #ffffff;
+    --mcq-tool-border: rgba(255, 255, 255, 0.18);
+    --mcq-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --mcq-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Ocean: a light canvas tinted teal */
+.multichoice-block.theme-ocean {
+  --mcq-bg: #f4fbfb;
+  --mcq-border: #a3e4d7;
+  --mcq-divider: #a3e4d7;
+  --mcq-hover-bg: #e8f6f3;
+  --mcq-selected-bg: #d1f2eb;
+  --mcq-selected-border: #138d90;
+  --mcq-score-bg: #138d90;
+  --mcq-reset-bg: #e8f6f3;
+  --mcq-reset-border: #a3e4d7;
+}
+
+/* Forest: a light canvas tinted green */
+.multichoice-block.theme-forest {
+  --mcq-bg: #f6faf2;
+  --mcq-border: #c5e1a5;
+  --mcq-divider: #c5e1a5;
+  --mcq-hover-bg: #eef3e6;
+  --mcq-selected-bg: #dcedc8;
+  --mcq-selected-border: #2e7d32;
+  --mcq-score-bg: #2e7d32;
+  --mcq-reset-bg: #eef3e6;
+  --mcq-reset-border: #c5e1a5;
+}
+
+/* Sunset: a light canvas tinted orange */
+.multichoice-block.theme-sunset {
+  --mcq-bg: #fffaf5;
+  --mcq-border: #f9c9a5;
+  --mcq-divider: #f9c9a5;
+  --mcq-hover-bg: #fbeee4;
+  --mcq-selected-bg: #fde3cf;
+  --mcq-selected-border: #c0510a;
+  --mcq-score-bg: #c0510a;
+  --mcq-reset-bg: #fbeee4;
+  --mcq-reset-border: #f9c9a5;
+}
+
+/* High contrast: black and white with strong colours, for projectors */
+.multichoice-block.theme-contrast {
+  color: var(--mcq-text);
+  --mcq-bg: #ffffff;
+  --mcq-border: #000000;
+  --mcq-divider: #000000;
+  --mcq-text: #000000;
+  --mcq-letter: #000000;
+  --mcq-label: #000000;
+  --mcq-hover-bg: #e0e0e0;
+  --mcq-selected-bg: #ffd400;
+  --mcq-selected-border: #000000;
+  --mcq-base-explanation-color: #c00000;
+  --mcq-answer-bg: #e6f4ea;
+  --mcq-answer-border: #006b2e;
+  --mcq-answer-marker: #006b2e;
+  --mcq-correct-bg: #e6f4ea;
+  --mcq-correct-border: #006b2e;
+  --mcq-correct-accent: #006b2e;
+  --mcq-correct-text: #006b2e;
+  --mcq-incorrect-bg: #fde8e8;
+  --mcq-incorrect-border: #c00000;
+  --mcq-incorrect-accent: #c00000;
+  --mcq-incorrect-text: #c00000;
+  --mcq-missed-bg: #f0e6ff;
+  --mcq-missed-border: #5b21b6;
+  --mcq-missed-text: #5b21b6;
+  --mcq-tier-high-text: #000000;
+  --mcq-tier-mid-text: #000000;
+  --mcq-tier-low-text: #000000;
+  --mcq-score-bg: #ffd400;
+  --mcq-score-text: #000000;
+  --mcq-reset-bg: #ffffff;
+  --mcq-reset-text: #000000;
+  --mcq-reset-border: #000000;
+  --mcq-tool-text: #000000;
+  --mcq-tool-border: #000000;
+}
+.multichoice-block.theme-contrast .multichoice-btn-score { border: 2px solid #000000; }
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .multichoice-block.theme-dark,
+  .multichoice-block.theme-auto {
+    color-scheme: light;
+    color: inherit;
+    --mcq-bg: var(--mcq-white-bg);
+    --mcq-border: var(--mcq-white-border);
+    --mcq-divider: var(--mcq-white-divider);
+    --mcq-text: #1e293b;
+    --mcq-letter: #333333;
+    --mcq-label: #333333;
+    --mcq-hover-bg: #f1f5f9;
+    --mcq-selected-bg: #e2e8f0;
+    --mcq-selected-border: #3b82f6;
+    --mcq-base-explanation-color: #ef4444;
+    --mcq-answer-bg: #f6fff8;
+    --mcq-answer-border: #bbf7d0;
+    --mcq-answer-marker: #22c55e;
+    --mcq-correct-bg: #edfdf3;
+    --mcq-correct-border: #bbf7d0;
+    --mcq-correct-accent: #22c55e;
+    --mcq-correct-text: #16a34a;
+    --mcq-incorrect-bg: #fff1f1;
+    --mcq-incorrect-border: #fecdd3;
+    --mcq-incorrect-accent: #ef4444;
+    --mcq-incorrect-text: #dc2626;
+    --mcq-missed-bg: #f5f3ff;
+    --mcq-missed-border: #ddd6fe;
+    --mcq-missed-text: #7c3aed;
+    --mcq-tier-high-bg: #edfdf3;
+    --mcq-tier-high-border: #22c55e;
+    --mcq-tier-high-text: #166534;
+    --mcq-tier-mid-bg: #fff7ed;
+    --mcq-tier-mid-border: #f59e0b;
+    --mcq-tier-mid-text: #9a3412;
+    --mcq-tier-low-bg: #fff1f2;
+    --mcq-tier-low-border: #ef4444;
+    --mcq-tier-low-text: #9f1239;
+    --mcq-score-bg: #2563eb;
+    --mcq-score-text: #ffffff;
+    --mcq-reset-bg: #f3f4f6;
+    --mcq-reset-text: #4b5563;
+    --mcq-reset-border: #e5e7eb;
+    --mcq-tool-bg: #ffffff;
+    --mcq-tool-text: #334155;
+    --mcq-tool-border: #cbd5e1;
+    --mcq-tool-hover-bg: #f8fafc;
+    --mcq-tool-hover-border: #94a3b8;
+  }
 }
 
 .multichoice-question {
@@ -349,14 +601,14 @@
 }
 
 .multichoice-btn-score {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--mcq-score-bg);
+  color: var(--mcq-score-text);
 }
 
 .multichoice-btn-reset {
-  background: #f3f4f6;
-  color: #4b5563;
-  border: 1px solid #e5e7eb !important;
+  background: var(--mcq-reset-bg);
+  color: var(--mcq-reset-text);
+  border: 1px solid var(--mcq-reset-border) !important;
 }
 
 .multichoice-control-panel button:disabled {
@@ -399,6 +651,10 @@
   color: var(--mcq-missed-text) !important;
 } */
 
+.multichoice-toggle-wrapper {
+  color: var(--mcq-label);
+}
+
 .multichoice-toggle-wrapper input[type="checkbox"] {
   margin: 0 !important;
   cursor: pointer;
@@ -425,16 +681,16 @@
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--mcq-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--mcq-tool-bg, #ffffff);
+  color: var(--mcq-tool-text, #334155);
   cursor: pointer;
 }
 
 .multichoice-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--mcq-tool-hover-bg, #f8fafc);
+  border-color: var(--mcq-tool-hover-border, #94a3b8);
 }
 
 .multichoice-fs-btn:disabled {
@@ -463,7 +719,7 @@
 
 /* the block fills the screen and scrolls itself */
 .multichoice-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--mcq-bg, #ffffff);
 }
 
 .multichoice-block.multichoice-is-fullscreen {
@@ -514,13 +770,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--mcq-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--mcq-tool-bg, #ffffff);
+  color: var(--mcq-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--mcq-tool-hover-bg, #f8fafc);
+  border-color: var(--mcq-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.multichoice-printing > *:not(.multichoice-print-host) { display: none !important; }

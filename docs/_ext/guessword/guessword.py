@@ -212,7 +212,10 @@ def _add_static_path(app):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('data-gw', 'class="guessword')
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("css", "guessword.css", dict()),
+    ("js", "guessword.js", dict(defer="defer")),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -240,7 +243,5 @@ def setup(app):
     # app.add_directive("hangman", GuessWordDirective)
 
     app.connect("builder-inited", _add_static_path)
-    _PAGE_ASSETS.append(("css", "guessword.css", dict()))
-    _PAGE_ASSETS.append(("js", "guessword.js", dict(defer="defer")))
     app.connect("html-page-context", _add_page_assets)
     return {"version": "1.6", "parallel_read_safe": True, "parallel_write_safe": True}

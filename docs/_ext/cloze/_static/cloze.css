@@ -63,6 +63,20 @@
   --cloze-tier-low-bg: #fff1f2;
   --cloze-tier-low-border: #ef4444;
   --cloze-tier-low-text: #9f1239;
+
+  /* Canvas, buttons and tool buttons (themes change these) */
+  --cloze-bg: var(--cloze-white-bg);
+  --cloze-border: var(--cloze-white-border);
+  --cloze-score-bg: #2563eb;
+  --cloze-score-text: #ffffff;
+  --cloze-reset-bg: #f3f4f6;
+  --cloze-reset-text: #4b5563;
+  --cloze-reset-border: #e5e7eb;
+  --cloze-tool-bg: #ffffff;
+  --cloze-tool-text: #334155;
+  --cloze-tool-border: #cbd5e1;
+  --cloze-tool-hover-bg: #f8fafc;
+  --cloze-tool-hover-border: #94a3b8;
 }
 
 /* ==========================================================================
@@ -76,18 +90,223 @@
   transition: var(--cloze-transition-normal);
 }
 
-/* Default Theme: Pure White (#ffffff) */
-.cloze-block,
-.cloze-block.theme-white {
-  background-color: var(--cloze-white-bg);
-  border: 1px solid var(--cloze-white-border);
+/* The canvas. Each theme below sets the colour variables. */
+.cloze-block {
+  background-color: var(--cloze-bg);
+  border: 1px solid var(--cloze-border);
+  color: var(--cloze-text);
 }
 
-/* Optional Light Theme: Soft Slate (#f8fafc) */
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as flashcards, flashquiz, guessword
+   and the other newer extensions, using their colours. */
+
+/* Light: soft slate canvas */
 .cloze-block.theme-light {
-  background-color: var(--cloze-light-bg);
-  border: 1px solid var(--cloze-light-border);
+  --cloze-bg: var(--cloze-light-bg);
+  --cloze-border: var(--cloze-light-border);
 }
+
+/* Dark: the same navy as the other extensions' dark theme */
+.cloze-block.theme-dark {
+  color-scheme: dark;
+  --cloze-bg: #0f1b2d;
+  --cloze-border: #2a3f5f;
+  --cloze-text: #e2e8f0;
+  --cloze-title: #9fb3c8;
+  --cloze-divider: #2a3f5f;
+  --cloze-tray-bg: #13233a;
+  --cloze-tray-border: #2dd4bf;
+  --cloze-drag-bg: #1b2e4a;
+  --cloze-drag-border: #5eead4;
+  --cloze-drag-text: #ffffff;
+  --cloze-drag-hover-bg: #22405f;
+  --cloze-drag-selected-bg: #115e59;
+  --cloze-drag-selected-border: #2dd4bf;
+  --cloze-drop-text: #a5b4fc;
+  --cloze-drop-bg: #1e2a4a;
+  --cloze-drop-border: #818cf8;
+  --cloze-drop-hover-bg: #273559;
+  --cloze-correct-bg: #0f3324;
+  --cloze-correct-border: #34c27a;
+  --cloze-correct-text: #4ade80;
+  --cloze-incorrect-bg: #3b1418;
+  --cloze-incorrect-border: #ef5d5d;
+  --cloze-incorrect-text: #f87171;
+  --cloze-tier-high-bg: #0f3324;
+  --cloze-tier-high-border: #34c27a;
+  --cloze-tier-high-text: #86efac;
+  --cloze-tier-mid-bg: #3a2a0c;
+  --cloze-tier-mid-border: #f5a524;
+  --cloze-tier-mid-text: #fcd34d;
+  --cloze-tier-low-bg: #3b1418;
+  --cloze-tier-low-border: #ef5d5d;
+  --cloze-tier-low-text: #fca5a5;
+  --cloze-score-bg: #ffc93c;
+  --cloze-score-text: #0f1b2d;
+  --cloze-reset-bg: rgba(255, 255, 255, 0.06);
+  --cloze-reset-text: #ffffff;
+  --cloze-reset-border: rgba(255, 255, 255, 0.18);
+  --cloze-tool-bg: rgba(255, 255, 255, 0.06);
+  --cloze-tool-text: #ffffff;
+  --cloze-tool-border: rgba(255, 255, 255, 0.18);
+  --cloze-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --cloze-tool-hover-border: rgba(255, 255, 255, 0.35);
+}
+
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .cloze-block.theme-auto {
+    color-scheme: dark;
+    --cloze-bg: #0f1b2d;
+    --cloze-border: #2a3f5f;
+    --cloze-text: #e2e8f0;
+    --cloze-title: #9fb3c8;
+    --cloze-divider: #2a3f5f;
+    --cloze-tray-bg: #13233a;
+    --cloze-tray-border: #2dd4bf;
+    --cloze-drag-bg: #1b2e4a;
+    --cloze-drag-border: #5eead4;
+    --cloze-drag-text: #ffffff;
+    --cloze-drag-hover-bg: #22405f;
+    --cloze-drag-selected-bg: #115e59;
+    --cloze-drag-selected-border: #2dd4bf;
+    --cloze-drop-text: #a5b4fc;
+    --cloze-drop-bg: #1e2a4a;
+    --cloze-drop-border: #818cf8;
+    --cloze-drop-hover-bg: #273559;
+    --cloze-correct-bg: #0f3324;
+    --cloze-correct-border: #34c27a;
+    --cloze-correct-text: #4ade80;
+    --cloze-incorrect-bg: #3b1418;
+    --cloze-incorrect-border: #ef5d5d;
+    --cloze-incorrect-text: #f87171;
+    --cloze-tier-high-bg: #0f3324;
+    --cloze-tier-high-border: #34c27a;
+    --cloze-tier-high-text: #86efac;
+    --cloze-tier-mid-bg: #3a2a0c;
+    --cloze-tier-mid-border: #f5a524;
+    --cloze-tier-mid-text: #fcd34d;
+    --cloze-tier-low-bg: #3b1418;
+    --cloze-tier-low-border: #ef5d5d;
+    --cloze-tier-low-text: #fca5a5;
+    --cloze-score-bg: #ffc93c;
+    --cloze-score-text: #0f1b2d;
+    --cloze-reset-bg: rgba(255, 255, 255, 0.06);
+    --cloze-reset-text: #ffffff;
+    --cloze-reset-border: rgba(255, 255, 255, 0.18);
+    --cloze-tool-bg: rgba(255, 255, 255, 0.06);
+    --cloze-tool-text: #ffffff;
+    --cloze-tool-border: rgba(255, 255, 255, 0.18);
+    --cloze-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --cloze-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Ocean, forest and sunset: light canvases tinted with the theme colour.
+   Right and wrong stay green and red in every theme. */
+.cloze-block.theme-ocean {
+  --cloze-bg: #f4fbfb;
+  --cloze-border: #a3e4d7;
+  --cloze-title: #117864;
+  --cloze-divider: #a3e4d7;
+  --cloze-tray-bg: #e8f6f3;
+  --cloze-tray-border: #138d90;
+  --cloze-drag-border: #117864;
+  --cloze-drag-hover-bg: #d1f2eb;
+  --cloze-drag-selected-bg: #a3e4d7;
+  --cloze-drag-selected-border: #138d90;
+  --cloze-drop-text: #1b6f8a;
+  --cloze-drop-bg: #e6f3f8;
+  --cloze-drop-border: #5dade2;
+  --cloze-drop-hover-bg: #d4eaf5;
+  --cloze-score-bg: #138d90;
+  --cloze-reset-bg: #e8f6f3;
+  --cloze-reset-border: #a3e4d7;
+}
+
+.cloze-block.theme-forest {
+  --cloze-bg: #f6faf2;
+  --cloze-border: #c5e1a5;
+  --cloze-title: #33691e;
+  --cloze-divider: #c5e1a5;
+  --cloze-tray-bg: #eef3e6;
+  --cloze-tray-border: #2e7d32;
+  --cloze-drag-border: #33691e;
+  --cloze-drag-hover-bg: #dcedc8;
+  --cloze-drag-selected-bg: #c5e1a5;
+  --cloze-drag-selected-border: #2e7d32;
+  --cloze-drop-text: #7b5e00;
+  --cloze-drop-bg: #fff9db;
+  --cloze-drop-border: #d4a017;
+  --cloze-drop-hover-bg: #fff3b8;
+  --cloze-score-bg: #2e7d32;
+  --cloze-reset-bg: #eef3e6;
+  --cloze-reset-border: #c5e1a5;
+}
+
+.cloze-block.theme-sunset {
+  --cloze-bg: #fffaf5;
+  --cloze-border: #f9c9a5;
+  --cloze-title: #a24408;
+  --cloze-divider: #f9c9a5;
+  --cloze-tray-bg: #fbeee4;
+  --cloze-tray-border: #c0510a;
+  --cloze-drag-border: #a24408;
+  --cloze-drag-hover-bg: #fde3cf;
+  --cloze-drag-selected-bg: #f9c9a5;
+  --cloze-drag-selected-border: #c0510a;
+  --cloze-drop-text: #8e2c6b;
+  --cloze-drop-bg: #fbeaf3;
+  --cloze-drop-border: #d77fb3;
+  --cloze-drop-hover-bg: #f7d9ea;
+  --cloze-score-bg: #c0510a;
+  --cloze-reset-bg: #fbeee4;
+  --cloze-reset-border: #f9c9a5;
+}
+
+/* High contrast: black and white with strong colours, for projectors. */
+.cloze-block.theme-contrast {
+  --cloze-bg: #ffffff;
+  --cloze-border: #000000;
+  --cloze-text: #000000;
+  --cloze-title: #000000;
+  --cloze-divider: #000000;
+  --cloze-tray-bg: #ffffff;
+  --cloze-tray-border: #000000;
+  --cloze-drag-bg: #ffffff;
+  --cloze-drag-border: #000000;
+  --cloze-drag-text: #000000;
+  --cloze-drag-hover-bg: #e0e0e0;
+  --cloze-drag-selected-bg: #ffd400;
+  --cloze-drag-selected-border: #000000;
+  --cloze-drop-text: #0033cc;
+  --cloze-drop-bg: #ffffff;
+  --cloze-drop-border: #0033cc;
+  --cloze-drop-hover-bg: #e6ecff;
+  --cloze-correct-bg: #e6f4ea;
+  --cloze-correct-border: #006b2e;
+  --cloze-correct-text: #006b2e;
+  --cloze-incorrect-bg: #fde8e8;
+  --cloze-incorrect-border: #c00000;
+  --cloze-incorrect-text: #c00000;
+  --cloze-tier-high-text: #000000;
+  --cloze-tier-mid-text: #000000;
+  --cloze-tier-low-text: #000000;
+  --cloze-score-bg: #ffd400;
+  --cloze-score-text: #000000;
+  --cloze-reset-bg: #ffffff;
+  --cloze-reset-text: #000000;
+  --cloze-reset-border: #000000;
+  --cloze-tool-text: #000000;
+  --cloze-tool-border: #000000;
+}
+.cloze-block.theme-contrast .cloze-btn-score { border: 2px solid #000000; }
+.cloze-block.theme-contrast .cloze-dropzone,
+.cloze-block.theme-contrast .cloze-draggable { border-width: 2px; }
 
 .cloze-divider {
   border: 0;
@@ -219,13 +438,8 @@ pre.cloze-content {
   box-sizing: border-box !important;
 }
 
-.cloze-block.theme-white .cloze-dropzone.occupied {
-  background-color: var(--cloze-white-bg);
-  border-style: solid;
-}
-
-.cloze-block.theme-light .cloze-dropzone.occupied {
-  background-color: var(--cloze-light-bg);
+.cloze-dropzone.occupied {
+  background-color: var(--cloze-bg);
   border-style: solid;
 }
 
@@ -326,8 +540,8 @@ pre.cloze-content .cloze-inline-feedback {
 }
 
 .cloze-btn-score {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: var(--cloze-score-bg);
+  color: var(--cloze-score-text);
 }
 
 .cloze-btn-score:disabled {
@@ -337,9 +551,9 @@ pre.cloze-content .cloze-inline-feedback {
 }
 
 .cloze-btn-reset {
-  background-color: #f3f4f6;
-  color: #4b5563;
-  border: 1px solid #e5e7eb !important;
+  background-color: var(--cloze-reset-bg);
+  color: var(--cloze-reset-text);
+  border: 1px solid var(--cloze-reset-border) !important;
 }
 
 .cloze-output {
@@ -396,16 +610,16 @@ pre.cloze-content .cloze-inline-feedback {
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--cloze-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--cloze-tool-bg, #ffffff);
+  color: var(--cloze-tool-text, #334155);
   cursor: pointer;
 }
 
 .cloze-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--cloze-tool-hover-bg, #f8fafc);
+  border-color: var(--cloze-tool-hover-border, #94a3b8);
 }
 
 .cloze-fs-btn:disabled {
@@ -434,7 +648,7 @@ pre.cloze-content .cloze-inline-feedback {
 
 /* the block fills the screen and scrolls itself */
 .cloze-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--cloze-bg, #ffffff);
 }
 
 .cloze-block.cloze-is-fullscreen {
@@ -485,13 +699,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--cloze-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--cloze-tool-bg, #ffffff);
+  color: var(--cloze-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--cloze-tool-hover-bg, #f8fafc);
+  border-color: var(--cloze-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.cloze-printing > *:not(.cloze-print-host) { display: none !important; }
@@ -501,5 +718,50 @@ html.rtd-fs-lock body {
   body.cloze-printing .cloze-print-host, body.cloze-printing .cloze-print-host * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .cloze-block.theme-dark,
+  .cloze-block.theme-auto {
+    color-scheme: light;
+    --cloze-bg: #ffffff;
+    --cloze-border: #e2e8f0;
+    --cloze-text: #1e293b;
+    --cloze-title: #475569;
+    --cloze-divider: #e2e8f0;
+    --cloze-tray-bg: #f0fdfa;
+    --cloze-tray-border: #0d9488;
+    --cloze-drag-bg: #ffffff;
+    --cloze-drag-border: #0f766e;
+    --cloze-drag-text: #111827;
+    --cloze-drop-text: #4f46e5;
+    --cloze-drop-bg: #eef2ff;
+    --cloze-drop-border: #818cf8;
+    --cloze-correct-bg: #f0fdf4;
+    --cloze-correct-border: #22c55e;
+    --cloze-correct-text: #16a34a;
+    --cloze-incorrect-bg: #ffe1e1;
+    --cloze-incorrect-border: #ef4444;
+    --cloze-incorrect-text: #dc2626;
+    --cloze-tier-high-bg: #edfdf3;
+    --cloze-tier-high-border: #22c55e;
+    --cloze-tier-high-text: #166534;
+    --cloze-tier-mid-bg: #fff7ed;
+    --cloze-tier-mid-border: #f59e0b;
+    --cloze-tier-mid-text: #9a3412;
+    --cloze-tier-low-bg: #fff1f2;
+    --cloze-tier-low-border: #ef4444;
+    --cloze-tier-low-text: #9f1239;
+    --cloze-score-bg: #2563eb;
+    --cloze-score-text: #ffffff;
+    --cloze-reset-bg: #f3f4f6;
+    --cloze-reset-text: #4b5563;
+    --cloze-reset-border: #e5e7eb;
+    --cloze-tool-bg: #ffffff;
+    --cloze-tool-text: #334155;
+    --cloze-tool-border: #cbd5e1;
   }
 }

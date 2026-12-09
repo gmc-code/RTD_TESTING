@@ -34,14 +34,42 @@
   --cf-tier-mid-bg: #fef08a;      /* Yellow 100 */
   --cf-tier-mid-border: #eab308;  /* Yellow 500 */
   --cf-tier-mid-text: #713f12;    /* Yellow 900 */
+
+  /* Canvas, items, buttons and tool buttons (themes change these) */
+  --cf-bg: var(--cf-light-bg);
+  --cf-border: var(--cf-light-border);
+  --cf-text: var(--cf-light-text);
+  --cf-runway: var(--cf-light-runway);
+  --cf-runway-border: var(--cf-light-border);
+  --cf-row-bg: var(--cf-light-row-bg);
+  --cf-row-border: var(--cf-light-row-border);
+  --cf-code: var(--cf-light-code);
+  --cf-focus: #3b82f6;
+  --cf-score-bg: #2563eb;
+  --cf-score-text: #ffffff;
+  --cf-score-hover: #1d4ed8;
+  --cf-solution-bg: #0d9488;
+  --cf-solution-text: #ffffff;
+  --cf-solution-hover: #0f766e;
+  --cf-reset-bg: #ffffff;
+  --cf-reset-text: #475569;
+  --cf-reset-border: var(--cf-light-row-border);
+  --cf-reset-hover-bg: #f8fafc;
+  --cf-reset-hover-text: #0f172a;
+  --cf-reset-hover-border: #cbd5e1;
+  --cf-tool-bg: #ffffff;
+  --cf-tool-text: #334155;
+  --cf-tool-border: #cbd5e1;
+  --cf-tool-hover-bg: #f8fafc;
+  --cf-tool-hover-border: #94a3b8;
 }
 
 /* ==========================================================================
    2. Component Base Structural Architecture
    ========================================================================== */
 .classifying-block {
-  background-color: var(--cf-light-bg);
-  border: 1px solid var(--cf-light-border);
+  background-color: var(--cf-bg);
+  border: 1px solid var(--cf-border);
   border-radius: var(--cf-radius-lg);
   padding: 0.8rem;
   margin-bottom: 1rem;
@@ -53,7 +81,7 @@
   font-weight: 600;
   margin-bottom: 1rem;
   font-size: 1rem;
-  color: var(--cf-light-text);
+  color: var(--cf-text);
   transition: var(--cf-transition);
 }
 
@@ -64,8 +92,8 @@
   padding: 0.6rem;
   border-radius: var(--cf-radius-md);
   min-height: 100px;
-  background-color: var(--cf-light-runway);
-  border: 1px solid var(--cf-light-border);
+  background-color: var(--cf-runway);
+  border: 1px solid var(--cf-runway-border);
   transition: var(--cf-transition);
 }
 
@@ -73,8 +101,8 @@
   display: flex;
   align-items: center;
   padding: 0.4rem;
-  background-color: var(--cf-light-row-bg);
-  border: 1px solid var(--cf-light-row-border);
+  background-color: var(--cf-row-bg);
+  border: 1px solid var(--cf-row-border);
   border-radius: var(--cf-radius-md);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   transition: var(--cf-transition);
@@ -84,7 +112,7 @@
   font-family: "Consolas", "Courier New", Courier, monospace;
   font-size: 1.0rem;
   font-weight: 500;
-  color: var(--cf-light-code) !important;
+  color: var(--cf-code) !important;
 }
 
 .classifying-indent-controls {
@@ -97,9 +125,9 @@
 .sorting-select {
   padding: 0.35rem 0.5rem;
   border-radius: var(--cf-radius-sm);
-  border: 1px solid var(--cf-light-row-border) !important;
-  background-color: var(--cf-light-row-bg);
-  color: var(--cf-light-code);
+  border: 1px solid var(--cf-row-border) !important;
+  background-color: var(--cf-row-bg);
+  color: var(--cf-code);
   font-size: 0.95rem;
   outline: none;
   cursor: pointer;
@@ -107,7 +135,7 @@
 }
 
 .sorting-select:focus {
-  border-color: #3b82f6 !important;
+  border-color: var(--cf-focus) !important;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
 }
 
@@ -122,16 +150,246 @@
 .classifying-block.white,
 .classifying-block.theme-white,
 .classifying-block:has(.theme-white) {
-  background-color: var(--cf-white-bg) !important;
-  border-color: var(--cf-white-border) !important;
+  --cf-bg: var(--cf-white-bg);
+  --cf-border: var(--cf-white-border);
+  --cf-runway: var(--cf-white-runway);
+  --cf-runway-border: var(--cf-white-border);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
 }
 
-.classifying-block.white .classifying-container,
-.classifying-block.theme-white .classifying-container,
-.classifying-block .classifying-container.theme-white {
-  background-color: var(--cf-white-runway) !important;
-  border-color: var(--cf-white-border) !important;
+/* Light is the colour set at the top, so theme-light needs nothing more. */
+
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as cloze, flashcards, flashquiz,
+   guessword and the other newer extensions, using their colours.
+   Right and wrong stay green and red in every theme. */
+
+/* Dark: the same navy as the other extensions' dark theme */
+.classifying-block.theme-dark {
+  color-scheme: dark;
+  color: var(--cf-text);
+  --cf-bg: #0f1b2d;
+  --cf-border: #2a3f5f;
+  --cf-text: #e2e8f0;
+  --cf-runway: #13233a;
+  --cf-runway-border: #3b5272;
+  --cf-row-bg: #1b2e4a;
+  --cf-row-border: #3b5272;
+  --cf-code: #ffffff;
+  --cf-focus: #60a5fa;
+  --cf-correct-bg: #0f3324;
+  --cf-correct-border: #34c27a;
+  --cf-correct-text: #4ade80;
+  --cf-incorrect-bg: #3b1418;
+  --cf-incorrect-border: #ef5d5d;
+  --cf-incorrect-text: #f87171;
+  --cf-tier-mid-bg: #3a2a0c;
+  --cf-tier-mid-border: #f5a524;
+  --cf-tier-mid-text: #fcd34d;
+  --cf-score-bg: #ffc93c;
+  --cf-score-text: #0f1b2d;
+  --cf-score-hover: #ffd65e;
+  --cf-solution-bg: #2dd4bf;
+  --cf-solution-text: #0f1b2d;
+  --cf-solution-hover: #5eead4;
+  --cf-reset-bg: rgba(255, 255, 255, 0.06);
+  --cf-reset-text: #ffffff;
+  --cf-reset-border: rgba(255, 255, 255, 0.18);
+  --cf-reset-hover-bg: rgba(255, 255, 255, 0.16);
+  --cf-reset-hover-text: #ffffff;
+  --cf-reset-hover-border: rgba(255, 255, 255, 0.35);
+  --cf-tool-bg: rgba(255, 255, 255, 0.06);
+  --cf-tool-text: #ffffff;
+  --cf-tool-border: rgba(255, 255, 255, 0.18);
+  --cf-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --cf-tool-hover-border: rgba(255, 255, 255, 0.35);
+}
+
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .classifying-block.theme-auto {
+    color-scheme: dark;
+    color: var(--cf-text);
+    --cf-bg: #0f1b2d;
+    --cf-border: #2a3f5f;
+    --cf-text: #e2e8f0;
+    --cf-runway: #13233a;
+    --cf-runway-border: #3b5272;
+    --cf-row-bg: #1b2e4a;
+    --cf-row-border: #3b5272;
+    --cf-code: #ffffff;
+    --cf-focus: #60a5fa;
+    --cf-correct-bg: #0f3324;
+    --cf-correct-border: #34c27a;
+    --cf-correct-text: #4ade80;
+    --cf-incorrect-bg: #3b1418;
+    --cf-incorrect-border: #ef5d5d;
+    --cf-incorrect-text: #f87171;
+    --cf-tier-mid-bg: #3a2a0c;
+    --cf-tier-mid-border: #f5a524;
+    --cf-tier-mid-text: #fcd34d;
+    --cf-score-bg: #ffc93c;
+    --cf-score-text: #0f1b2d;
+    --cf-score-hover: #ffd65e;
+    --cf-solution-bg: #2dd4bf;
+    --cf-solution-text: #0f1b2d;
+    --cf-solution-hover: #5eead4;
+    --cf-reset-bg: rgba(255, 255, 255, 0.06);
+    --cf-reset-text: #ffffff;
+    --cf-reset-border: rgba(255, 255, 255, 0.18);
+    --cf-reset-hover-bg: rgba(255, 255, 255, 0.16);
+    --cf-reset-hover-text: #ffffff;
+    --cf-reset-hover-border: rgba(255, 255, 255, 0.35);
+    --cf-tool-bg: rgba(255, 255, 255, 0.06);
+    --cf-tool-text: #ffffff;
+    --cf-tool-border: rgba(255, 255, 255, 0.18);
+    --cf-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --cf-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Ocean: a light canvas tinted teal */
+.classifying-block.theme-ocean {
+  --cf-bg: #f4fbfb;
+  --cf-border: #a3e4d7;
+  --cf-runway: #e8f6f3;
+  --cf-runway-border: #a3e4d7;
+  --cf-row-border: #a3e4d7;
+  --cf-focus: #138d90;
+  --cf-score-bg: #138d90;
+  --cf-score-hover: #0f7a7d;
+  --cf-reset-bg: #e8f6f3;
+  --cf-reset-border: #a3e4d7;
+}
+
+/* Forest: a light canvas tinted green */
+.classifying-block.theme-forest {
+  --cf-bg: #f6faf2;
+  --cf-border: #c5e1a5;
+  --cf-runway: #eef3e6;
+  --cf-runway-border: #c5e1a5;
+  --cf-row-border: #c5e1a5;
+  --cf-focus: #2e7d32;
+  --cf-score-bg: #2e7d32;
+  --cf-score-hover: #256628;
+  --cf-reset-bg: #eef3e6;
+  --cf-reset-border: #c5e1a5;
+}
+
+/* Sunset: a light canvas tinted orange */
+.classifying-block.theme-sunset {
+  --cf-bg: #fffaf5;
+  --cf-border: #f9c9a5;
+  --cf-runway: #fbeee4;
+  --cf-runway-border: #f9c9a5;
+  --cf-row-border: #f9c9a5;
+  --cf-focus: #c0510a;
+  --cf-score-bg: #c0510a;
+  --cf-score-hover: #a24408;
+  --cf-reset-bg: #fbeee4;
+  --cf-reset-border: #f9c9a5;
+}
+
+/* High contrast: black and white with strong colours, for projectors */
+.classifying-block.theme-contrast {
+  color: var(--cf-text);
+  --cf-bg: #ffffff;
+  --cf-border: #000000;
+  --cf-text: #000000;
+  --cf-runway: #ffffff;
+  --cf-runway-border: #000000;
+  --cf-row-bg: #ffffff;
+  --cf-row-border: #000000;
+  --cf-code: #000000;
+  --cf-focus: #0033cc;
+  --cf-correct-bg: #e6f4ea;
+  --cf-correct-border: #006b2e;
+  --cf-correct-text: #006b2e;
+  --cf-incorrect-bg: #fde8e8;
+  --cf-incorrect-border: #c00000;
+  --cf-incorrect-text: #c00000;
+  --cf-tier-mid-text: #000000;
+  --cf-score-bg: #ffd400;
+  --cf-score-text: #000000;
+  --cf-score-hover: #ffe24d;
+  --cf-solution-bg: #000000;
+  --cf-solution-text: #ffffff;
+  --cf-solution-hover: #333333;
+  --cf-reset-bg: #ffffff;
+  --cf-reset-text: #000000;
+  --cf-reset-border: #000000;
+  --cf-reset-hover-text: #000000;
+  --cf-tool-text: #000000;
+  --cf-tool-border: #000000;
+}
+.classifying-block.theme-contrast .classifying-line, .classifying-block.theme-contrast .sorting-select { border-width: 2px !important; }
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .classifying-block.theme-dark,
+  .classifying-block.theme-auto {
+    color-scheme: light;
+    color: inherit;
+    --cf-bg: var(--cf-white-bg);
+    --cf-border: var(--cf-white-border);
+    --cf-text: var(--cf-light-text);
+    --cf-runway: var(--cf-white-runway);
+    --cf-runway-border: var(--cf-white-border);
+    --cf-row-bg: var(--cf-light-row-bg);
+    --cf-row-border: var(--cf-light-row-border);
+    --cf-code: var(--cf-light-code);
+    --cf-focus: #3b82f6;
+    --cf-correct-bg: #dcfce7;
+    --cf-correct-border: #22c55e;
+    --cf-correct-text: #14532d;
+    --cf-incorrect-bg: #fee2e2;
+    --cf-incorrect-border: #ef4444;
+    --cf-incorrect-text: #7f1d1d;
+    --cf-tier-mid-bg: #fef08a;
+    --cf-tier-mid-border: #eab308;
+    --cf-tier-mid-text: #713f12;
+    --cf-score-bg: #2563eb;
+    --cf-score-text: #ffffff;
+    --cf-score-hover: #1d4ed8;
+    --cf-solution-bg: #0d9488;
+    --cf-solution-text: #ffffff;
+    --cf-solution-hover: #0f766e;
+    --cf-reset-bg: #ffffff;
+    --cf-reset-text: #475569;
+    --cf-reset-border: var(--cf-light-row-border);
+    --cf-reset-hover-bg: #f8fafc;
+    --cf-reset-hover-text: #0f172a;
+    --cf-reset-hover-border: #cbd5e1;
+    --cf-tool-bg: #ffffff;
+    --cf-tool-text: #334155;
+    --cf-tool-border: #cbd5e1;
+    --cf-tool-hover-bg: #f8fafc;
+    --cf-tool-hover-border: #94a3b8;
+  }
+}
+
+/* Read the Docs gives disabled drop-downs a light grey background. That suits
+   the light themes but not dark, so dark keeps its own colours after Check. */
+.classifying-block.theme-dark .sorting-select:disabled {
+  background-color: var(--cf-row-bg);
+  color: var(--cf-code);
+}
+@media (prefers-color-scheme: dark) {
+  .classifying-block.theme-auto .sorting-select:disabled {
+    background-color: var(--cf-row-bg);
+    color: var(--cf-code);
+  }
+}
+@media print {
+  .classifying-block.theme-dark .sorting-select:disabled,
+  .classifying-block.theme-auto .sorting-select:disabled {
+    background-color: #ffffff;
+    color: var(--cf-light-code);
+  }
 }
 
 /* ==========================================================================
@@ -159,14 +417,14 @@
 
 /* Primary Action: Check Button */
 .classifying-btn-score {
-  background-color: #2563eb;
-  color: #ffffff;
-  border: 1px solid #2563eb;
+  background-color: var(--cf-score-bg);
+  color: var(--cf-score-text);
+  border: 1px solid var(--cf-score-bg);
 }
 
 .classifying-btn-score:hover {
-  background-color: #1d4ed8;
-  border-color: #1d4ed8;
+  background-color: var(--cf-score-hover);
+  border-color: var(--cf-score-hover);
 }
 
 .classifying-btn-score:disabled {
@@ -177,14 +435,14 @@
 
 /* Solution Button: Teal Palette */
 .classifying-btn-solution {
-  background-color: #0d9488;
-  color: #ffffff !important;
-  border: 1px solid #0d9488;
+  background-color: var(--cf-solution-bg);
+  color: var(--cf-solution-text) !important;
+  border: 1px solid var(--cf-solution-bg);
 }
 
 .classifying-btn-solution:hover {
-  background-color: #0f766e;
-  border-color: #0f766e;
+  background-color: var(--cf-solution-hover);
+  border-color: var(--cf-solution-hover);
 }
 
 .classifying-btn-solution:disabled {
@@ -194,15 +452,15 @@
 
 /* Secondary Action: Reset Button */
 .classifying-btn-reset {
-  background-color: #ffffff;
-  color: #475569;
-  border: 1px solid var(--cf-light-row-border);
+  background-color: var(--cf-reset-bg);
+  color: var(--cf-reset-text);
+  border: 1px solid var(--cf-reset-border);
 }
 
 .classifying-btn-reset:hover {
-  background-color: #f8fafc;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background-color: var(--cf-reset-hover-bg);
+  color: var(--cf-reset-hover-text);
+  border-color: var(--cf-reset-hover-border);
 }
 
 /* ==========================================================================
@@ -339,16 +597,16 @@ span[class*=" rst-role-"] * {
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--cf-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--cf-tool-bg, #ffffff);
+  color: var(--cf-tool-text, #334155);
   cursor: pointer;
 }
 
 .classifying-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--cf-tool-hover-bg, #f8fafc);
+  border-color: var(--cf-tool-hover-border, #94a3b8);
 }
 
 .classifying-fs-btn:disabled {
@@ -377,7 +635,7 @@ span[class*=" rst-role-"] * {
 
 /* the block fills the screen and scrolls itself */
 .classifying-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--cf-bg, #ffffff);
 }
 
 .classifying-is-fullscreen.classifying-is-fullscreen {
@@ -428,13 +686,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--cf-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--cf-tool-bg, #ffffff);
+  color: var(--cf-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--cf-tool-hover-bg, #f8fafc);
+  border-color: var(--cf-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.classifying-printing > *:not(.classifying-print-host) { display: none !important; }

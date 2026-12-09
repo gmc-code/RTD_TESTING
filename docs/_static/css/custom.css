@@ -371,3 +371,23 @@ table.docutils.plain td {
     background: rgba(255,255,255,0.6);
 }
 
+
+/* ---------- Reduce motion ----------
+   When a student's computer has "reduce motion" turned on (an accessibility
+   setting), transitions and CSS animations across the site finish almost
+   at once instead of sliding, fading, flipping or shaking.
+   0.01ms rather than 0, so any code waiting for an animation to finish
+   still runs. Animations drawn by JavaScript (such as the moving particles)
+   are not affected by this rule. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

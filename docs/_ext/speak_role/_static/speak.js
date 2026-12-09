@@ -1,6 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   /*
+   * Some browsers and in-app web views have no speech support.
+   * Hide the speaker buttons there instead of throwing errors.
+   */
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+    document
+      .querySelectorAll(".speak-btn")
+      .forEach(btn => { btn.hidden = true; });
+    return;
+  }
+
+  /*
    * Find the preferred speech voice.
    *
    * Priority:
@@ -79,17 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function loadVoice() {
     preferredVoice = findPreferredVoice();
-
-    if (preferredVoice) {
-      console.log(
-        "[speak] Using voice:",
-        preferredVoice.name,
-        "|",
-        preferredVoice.lang
-      );
-    } else {
-      console.log("[speak] No speech voice detected yet.");
-    }
   }
 
   window.speechSynthesis.addEventListener(

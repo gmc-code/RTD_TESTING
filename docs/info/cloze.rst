@@ -49,7 +49,11 @@ Options for the cloze directive
    * - ``:theme:``
      - string
      - ``white``
-     - | Options are ``white`` (default) or ``light``.
+     - | ``white`` (default), ``light``, ``dark``, ``auto`` (matches the computer's
+       | dark or light setting), ``ocean``, ``forest``, ``sunset`` or ``contrast``
+       | (black and white with strong colours, good on a washed-out projector).
+       | All but ``white`` and ``light`` are the same colour themes as
+       | ``flashcards``, ``flashquiz``, ``guessword`` and ``wordsearch``.
 
 | Indentation: When working with formatted blocks, ensure standard white space indentation remains aligned.
 | Single Items: An implicit markup pattern like ``@@return@@`` designates a target drop field.
@@ -80,11 +84,10 @@ The following example explicitly supplies alternative keyword targets separated 
 
 ----
 
-Example 2: light theme
--------------------------------------------
+Example 2: themes
+-----------------
 
-| The following example demonstrates the cloze directive with the light theme.
-| `:theme: light` is optional since it is not the default.
+| ``:theme:`` changes the colours. Without it, the question uses ``white``.
 
 .. code-block:: rst
 
@@ -97,6 +100,38 @@ Example 2: light theme
     :theme: light
 
     To send a result back to the caller, you use @@return | print@@.
+
+| The ``dark`` theme:
+
+.. code-block:: rst
+
+    .. cloze::
+        :theme: dark
+
+        To send a result back to the caller, you use @@return | print@@.
+
+.. cloze::
+    :theme: dark
+
+    To send a result back to the caller, you use @@return | print@@.
+
+| The ``contrast`` theme, for projectors:
+
+.. code-block:: rst
+
+    .. cloze::
+        :theme: contrast
+
+        To send a result back to the caller, you use @@return | print@@.
+
+.. cloze::
+    :theme: contrast
+
+    To send a result back to the caller, you use @@return | print@@.
+
+| ``ocean``, ``forest`` and ``sunset`` work the same way. With ``auto``, the
+| question is white, or dark when the computer is set to dark mode. A dark
+| question always prints in the white theme's colours.
 
 
 ----

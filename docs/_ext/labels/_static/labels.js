@@ -44,11 +44,14 @@ function initLabelDiagrams() {
 
         function returnToBank(item) {
             clearRevealedState();
+            // Note the box the label is leaving before moving it, so that
+            // box's correct/incorrect colour can be cleared.
+            const oldZone = item.parentElement;
+            if (oldZone && oldZone.classList.contains('label-dropzone')) {
+                oldZone.classList.remove('correct', 'incorrect');
+            }
             restoreOriginalText(item);
             bank.appendChild(item);
-            if (item.parentElement && item.parentElement.classList.contains('label-dropzone')) {
-                item.parentElement.classList.remove('correct', 'incorrect');
-            }
             clearSelection();
         }
 
@@ -97,7 +100,9 @@ function initLabelDiagrams() {
                 const dragId = e.dataTransfer.getData('text/plain');
                 const draggable = document.getElementById(dragId);
 
-                if (draggable) {
+                // Only accept labels from this diagram, not from another
+                // diagram on the same page.
+                if (draggable && container.contains(draggable)) {
                     placeInZone(zone, draggable);
                 }
             });
@@ -124,7 +129,7 @@ function initLabelDiagrams() {
                 e.preventDefault();
                 const dragId = e.dataTransfer.getData('text/plain');
                 const draggable = document.getElementById(dragId);
-                if (draggable) {
+                if (draggable && container.contains(draggable)) {
                     returnToBank(draggable);
                 }
             });

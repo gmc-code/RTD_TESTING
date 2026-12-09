@@ -57,6 +57,11 @@ def render_nav_bar():
     )
 
 
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
+
+
 def visit_quizgroup_html(self, node):
     shuffle_q = node.get("shuffle_questions", False)
     num_q = node.get("num_questions", None)
@@ -157,7 +162,10 @@ class QuizGroupDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('quizgroup-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "quizgroup.js", dict()),
+    ("css", "quizgroup.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -171,15 +179,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(quizgroup_node, html=(visit_quizgroup_html, depart_quizgroup_html))
+    app.add_node(quizgroup_node, html=(visit_quizgroup_html, depart_quizgroup_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("quizgroup", QuizGroupDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "quizgroup.js", dict()))
-    _PAGE_ASSETS.append(("css", "quizgroup.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

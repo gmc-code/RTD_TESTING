@@ -72,7 +72,10 @@ def speak_role_fn(
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('speak-container',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("css", 'speak.css', dict()),
+    ("js", 'speak.js', dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -104,8 +107,6 @@ def setup(app):
         app.config.html_static_path.append(static_str)
 
     # Register the assets.
-    _PAGE_ASSETS.append(("css", 'speak.css', dict()))
-    _PAGE_ASSETS.append(("js", 'speak.js', dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

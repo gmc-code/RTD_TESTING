@@ -19,7 +19,8 @@ Options:
     :instructions:     text above the activity
     :color:            accent colour, e.g. blue (default), green, red
     :style:            filled (default) or plain
-    :theme:            white (default) or light
+    :theme:            white (default), light, dark, auto, ocean, forest,
+                       sunset or contrast
 
 Info page with examples: docs/info/wordjumble.rst
 Browser files: _static/wordjumble.js and _static/wordjumble.css, added only to pages
@@ -35,8 +36,18 @@ from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
 
 
+# white and light are this extension's own; the rest are the theme set shared
+# with cloze, flashcards, flashquiz, guessword and the other newer extensions.
+THEMES = ("white", "light", "dark", "auto", "ocean", "forest", "sunset", "contrast")
+
+
 class wordjumble_node(nodes.General, nodes.Element):
     pass
+
+
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
 
 
 def visit_wordjumble_html(self, node):
@@ -58,7 +69,15 @@ def visit_wordjumble_html(self, node):
     scale = node.get("scale", 1)
     style_attr = f' style="--wj-scale: {scale}"' if scale != 1 else ""
     auto_attr = ' data-auto-feedback="true"' if node.get("auto_feedback") else ""
-    self.body.append(f'<div class="{classes}"{style_attr}{auto_attr}>')
+    # The jumble settings, so wordjumble.js can jumble the words again each time
+    # the page loads and on Reset (the jumble written here is used if it can't).
+    jumble = node.get("jumble", {})
+    jumble_attr = (
+        f' data-letters="{jumble.get("letters") or ""}"'
+        f' data-keep="{" ".join(jumble.get("keep", []))}"'
+        f' data-shuffle="{html.escape(jumble.get("shuffle", "random"))}"'
+    )
+    self.body.append(f'<div class="{classes}"{style_attr}{auto_attr}{jumble_attr}>')
     self.body.append(
         f'<div class="wordjumble-instructions">{node.get("instructions", "")}</div>'
     )
@@ -158,15 +177,18 @@ class WordJumbleDirective(SphinxDirective):
 
         # 1. Mode 1: Alphabetical (A-Z) Sorting
         if shuffle_mode in ["alpha", "a-z", "alphabetical"]:
-            sorted_chars = sorted([chars[i] for i in swap_indices], key=lambda c: c.lower())
+            # Fill the chosen places from left to right, so the letters read A-Z.
+            # (random.sample gives the places in a random order.)
+            places = sorted(swap_indices)
+            sorted_chars = sorted([chars[i] for i in places], key=lambda c: c.lower())
             temp_chars = list(chars)
-            for i, original_idx in enumerate(swap_indices):
+            for i, original_idx in enumerate(places):
                 temp_chars[original_idx] = sorted_chars[i]
             res = "".join(temp_chars)
 
             if res == word:
                 sorted_chars.reverse()
-                for i, original_idx in enumerate(swap_indices):
+                for i, original_idx in enumerate(places):
                     temp_chars[original_idx] = sorted_chars[i]
                 res = "".join(temp_chars)
 
@@ -196,11 +218,12 @@ class WordJumbleDirective(SphinxDirective):
 
         # Fallback if random repeated shuffles fail
         if jumbled_result == word:
-            sorted_chars = sorted([chars[i] for i in swap_indices], key=lambda c: c.lower())
-            if "".join(sorted_chars) == "".join(chars[i] for i in swap_indices):
+            places = sorted(swap_indices)
+            sorted_chars = sorted([chars[i] for i in places], key=lambda c: c.lower())
+            if "".join(sorted_chars) == "".join(chars[i] for i in places):
                 sorted_chars.reverse()
             temp_chars = list(chars)
-            for i, original_idx in enumerate(swap_indices):
+            for i, original_idx in enumerate(places):
                 temp_chars[original_idx] = sorted_chars[i]
             jumbled_result = "".join(temp_chars)
 
@@ -271,10 +294,16 @@ class WordJumbleDirective(SphinxDirective):
         keep_first_two = "keep-first-two" in self.options
         keep_last = "keep-last" in self.options
         shuffle_mode = self.options.get("shuffle", "random").strip().lower()
+        node["jumble"] = {
+            "letters": num_letters,
+            "keep": [name for name, on in (("first", keep_first), ("first-two", keep_first_two),
+                                           ("last", keep_last)) if on],
+            "shuffle": shuffle_mode,
+        }
 
         # 1. Themes
         chosen_theme = self.options.get("theme", "white").strip().lower()
-        if chosen_theme not in ["white", "light"]:
+        if chosen_theme not in THEMES:
             chosen_theme = "white"
         node["theme"] = chosen_theme
 
@@ -363,7 +392,10 @@ class WordJumbleDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('wordjumble-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "wordjumble.js", dict()),
+    ("css", "wordjumble.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -377,15 +409,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(wordjumble_node, html=(visit_wordjumble_html, depart_wordjumble_html))
+    app.add_node(wordjumble_node, html=(visit_wordjumble_html, depart_wordjumble_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("wordjumble", WordJumbleDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "wordjumble.js", dict()))
-    _PAGE_ASSETS.append(("css", "wordjumble.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

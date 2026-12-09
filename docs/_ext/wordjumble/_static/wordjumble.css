@@ -1,3 +1,51 @@
+:root {
+  /* Colours (themes change these) */
+  --wj-bg: #ffffff;
+  --wj-border: #cbd5e1;
+  --wj-divider: #e2e8f0;
+  --wj-instructions: #334155;
+  --wj-text: #0f172a;
+  --wj-input-bg: #ffffff;
+  --wj-input-border: #cbd5e1;
+  --wj-input-disabled-bg: #f8fafc;
+  --wj-focus: #2563eb;
+  --wj-correct-bg: #f0fdf4;
+  --wj-correct-border: #22c55e;
+  --wj-correct-text: #15803d;
+  --wj-incorrect-bg: #fef2f2;
+  --wj-incorrect-border: #ef4444;
+  --wj-incorrect-text: #b91c1c;
+  --wj-output-bg: #ffffff;
+  --wj-output-text: #334155;
+  --wj-output-border: #e2e8f0;
+  --wj-high-bg: #dcfce7;
+  --wj-high-text: #15803d;
+  --wj-high-border: #bbf7d0;
+  --wj-mid-bg: #fef9c3;
+  --wj-mid-text: #a16207;
+  --wj-mid-border: #fef08a;
+  --wj-low-bg: #fee2e2;
+  --wj-low-text: #b91c1c;
+  --wj-low-border: #fca5a5;
+  --wj-score-bg: #2563eb;
+  --wj-score-text: #ffffff;
+  --wj-score-hover: #1d4ed8;
+  --wj-reset-bg: #ffffff;
+  --wj-reset-text: #475569;
+  --wj-reset-border: #cbd5e1;
+  --wj-reset-hover-bg: #f8fafc;
+  --wj-reset-hover-text: #1e293b;
+  --wj-locked-bg: #f1f5f9;
+  --wj-locked-border: #94a3b8;
+  --wj-locked-text: #475569;
+  --wj-selected-ring: #ffffff;
+  --wj-tool-bg: #ffffff;
+  --wj-tool-text: #334155;
+  --wj-tool-border: #cbd5e1;
+  --wj-tool-hover-bg: #f8fafc;
+  --wj-tool-hover-border: #94a3b8;
+}
+
 /* ==========================================================================
    0. Buttons & Control Panel UI
    ========================================================================== */
@@ -8,7 +56,7 @@
   gap: 0.75rem;
   margin-top: 1rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--wj-divider);
 }
 
 .wordjumble-btn-score,
@@ -24,12 +72,12 @@
 }
 
 .wordjumble-btn-score {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: var(--wj-score-bg);
+  color: var(--wj-score-text);
 }
 
 .wordjumble-btn-score:hover {
-  background-color: #1d4ed8;
+  background-color: var(--wj-score-hover);
 }
 
 .wordjumble-btn-score:disabled {
@@ -39,14 +87,14 @@
 }
 
 .wordjumble-btn-reset {
-  background-color: #ffffff;
-  color: #475569;
-  border-color: #cbd5e1;
+  background-color: var(--wj-reset-bg);
+  color: var(--wj-reset-text);
+  border-color: var(--wj-reset-border);
 }
 
 .wordjumble-btn-reset:hover {
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: var(--wj-reset-hover-bg);
+  color: var(--wj-reset-hover-text);
 }
 
 .wordjumble-output {
@@ -55,28 +103,28 @@
   padding: 0.35rem 0.65rem;
   border-radius: 6px;
   margin-left: auto;
-  background-color: #ffffff;
-  color: #334155;
-  border: 1px solid #e2e8f0;
+  background-color: var(--wj-output-bg);
+  color: var(--wj-output-text);
+  border: 1px solid var(--wj-output-border);
 }
 
 /* Score Badges */
 .wordjumble-output.high {
-  background-color: #dcfce7;
-  color: #15803d;
-  border-color: #bbf7d0;
+  background-color: var(--wj-high-bg);
+  color: var(--wj-high-text);
+  border-color: var(--wj-high-border);
 }
 
 .wordjumble-output.medium {
-  background-color: #fef9c3;
-  color: #a16207;
-  border-color: #fef08a;
+  background-color: var(--wj-mid-bg);
+  color: var(--wj-mid-text);
+  border-color: var(--wj-mid-border);
 }
 
 .wordjumble-output.low {
-  background-color: #fee2e2;
-  color: #b91c1c;
-  border-color: #fca5a5;
+  background-color: var(--wj-low-bg);
+  color: var(--wj-low-text);
+  border-color: var(--wj-low-border);
 }
 
 /* ==========================================================================
@@ -87,15 +135,15 @@
   margin-bottom: 0.8rem;
   border-radius: 8px;
   transition: all 0.2s ease;
-  border: 1px solid #cbd5e1;
-  background-color: #ffffff;
+  border: 1px solid var(--wj-border);
+  background-color: var(--wj-bg);
 }
 
 .wordjumble-instructions {
   font-weight: 600;
   margin-bottom: 0.6em;
   font-size: 1rem;
-  color: #334155;
+  color: var(--wj-instructions);
 }
 
 /* ==========================================================================
@@ -119,8 +167,319 @@
 /* ==========================================================================
    3. Themes & Style Variants
    ========================================================================== */
-.wordjumble-block.theme-white { background-color: #ffffff !important; border-color: #cbd5e1 !important; }
-.wordjumble-block.theme-light { background-color: #f8fafc !important; border-color: #e2e8f0 !important; }
+.wordjumble-block.theme-white { --wj-bg: #ffffff; --wj-border: #cbd5e1; }
+.wordjumble-block.theme-light { --wj-bg: #f8fafc; --wj-border: #e2e8f0; }
+
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as cloze, flashcards, flashquiz,
+   guessword and the other newer extensions, using their colours.
+   Right and wrong stay green and red in every theme. */
+
+/* Dark: the same navy as the other extensions' dark theme */
+.wordjumble-block.theme-dark {
+  color-scheme: dark;
+  color: var(--wj-text);
+  --wj-bg: #0f1b2d;
+  --wj-border: #2a3f5f;
+  --wj-divider: #2a3f5f;
+  --wj-instructions: #e2e8f0;
+  --wj-text: #e2e8f0;
+  --wj-input-bg: #13233a;
+  --wj-input-border: #3b5272;
+  --wj-input-disabled-bg: #1b2e4a;
+  --wj-focus: #60a5fa;
+  --wj-correct-bg: #0f3324;
+  --wj-correct-border: #34c27a;
+  --wj-correct-text: #4ade80;
+  --wj-incorrect-bg: #3b1418;
+  --wj-incorrect-border: #ef5d5d;
+  --wj-incorrect-text: #f87171;
+  --wj-output-bg: #1b2e4a;
+  --wj-output-text: #e2e8f0;
+  --wj-output-border: #3b5272;
+  --wj-high-bg: #0f3324;
+  --wj-high-text: #86efac;
+  --wj-high-border: #34c27a;
+  --wj-mid-bg: #3a2a0c;
+  --wj-mid-text: #fcd34d;
+  --wj-mid-border: #f5a524;
+  --wj-low-bg: #3b1418;
+  --wj-low-text: #fca5a5;
+  --wj-low-border: #ef5d5d;
+  --wj-score-bg: #ffc93c;
+  --wj-score-text: #0f1b2d;
+  --wj-score-hover: #ffd65e;
+  --wj-reset-bg: rgba(255, 255, 255, 0.06);
+  --wj-reset-text: #ffffff;
+  --wj-reset-border: rgba(255, 255, 255, 0.18);
+  --wj-reset-hover-bg: rgba(255, 255, 255, 0.16);
+  --wj-reset-hover-text: #ffffff;
+  --wj-locked-bg: #1b2e4a;
+  --wj-locked-border: #3b5272;
+  --wj-locked-text: #9fb3c8;
+  --wj-selected-ring: #0f1b2d;
+  --wj-tool-bg: rgba(255, 255, 255, 0.06);
+  --wj-tool-text: #ffffff;
+  --wj-tool-border: rgba(255, 255, 255, 0.18);
+  --wj-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --wj-tool-hover-border: rgba(255, 255, 255, 0.35);
+}
+/* Brighter instruction colours (from :color:) so they show on navy */
+.wordjumble-block.theme-dark.wj-color-red .wordjumble-instructions,
+.wordjumble-block.theme-dark.wj-color-participant .wordjumble-instructions { color: #f87171; }
+.wordjumble-block.theme-dark.wj-color-green .wordjumble-instructions,
+.wordjumble-block.theme-dark.wj-color-process .wordjumble-instructions { color: #4ade80; }
+.wordjumble-block.theme-dark.wj-color-blue .wordjumble-instructions,
+.wordjumble-block.theme-dark.wj-color-circumstance .wordjumble-instructions { color: #a5b4fc; }
+.wordjumble-block.theme-dark.wj-color-conj .wordjumble-instructions,
+.wordjumble-block.theme-dark.wj-color-part .wordjumble-instructions { color: #cbd5e1; }
+.wordjumble-block.theme-dark.wj-color-theme .wordjumble-instructions { color: #7cc4f0; }
+.wordjumble-block.theme-dark.wj-color-rheme .wordjumble-instructions { color: #e2e8f0; }
+/* :style: plain has no background of its own; a dark question keeps its navy */
+.wordjumble-block.theme-dark.wj-style-plain { background-color: var(--wj-bg) !important; padding-left: 0.8rem; padding-right: 0.8rem; }
+
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .wordjumble-block.theme-auto {
+    color-scheme: dark;
+    color: var(--wj-text);
+    --wj-bg: #0f1b2d;
+    --wj-border: #2a3f5f;
+    --wj-divider: #2a3f5f;
+    --wj-instructions: #e2e8f0;
+    --wj-text: #e2e8f0;
+    --wj-input-bg: #13233a;
+    --wj-input-border: #3b5272;
+    --wj-input-disabled-bg: #1b2e4a;
+    --wj-focus: #60a5fa;
+    --wj-correct-bg: #0f3324;
+    --wj-correct-border: #34c27a;
+    --wj-correct-text: #4ade80;
+    --wj-incorrect-bg: #3b1418;
+    --wj-incorrect-border: #ef5d5d;
+    --wj-incorrect-text: #f87171;
+    --wj-output-bg: #1b2e4a;
+    --wj-output-text: #e2e8f0;
+    --wj-output-border: #3b5272;
+    --wj-high-bg: #0f3324;
+    --wj-high-text: #86efac;
+    --wj-high-border: #34c27a;
+    --wj-mid-bg: #3a2a0c;
+    --wj-mid-text: #fcd34d;
+    --wj-mid-border: #f5a524;
+    --wj-low-bg: #3b1418;
+    --wj-low-text: #fca5a5;
+    --wj-low-border: #ef5d5d;
+    --wj-score-bg: #ffc93c;
+    --wj-score-text: #0f1b2d;
+    --wj-score-hover: #ffd65e;
+    --wj-reset-bg: rgba(255, 255, 255, 0.06);
+    --wj-reset-text: #ffffff;
+    --wj-reset-border: rgba(255, 255, 255, 0.18);
+    --wj-reset-hover-bg: rgba(255, 255, 255, 0.16);
+    --wj-reset-hover-text: #ffffff;
+    --wj-locked-bg: #1b2e4a;
+    --wj-locked-border: #3b5272;
+    --wj-locked-text: #9fb3c8;
+    --wj-selected-ring: #0f1b2d;
+    --wj-tool-bg: rgba(255, 255, 255, 0.06);
+    --wj-tool-text: #ffffff;
+    --wj-tool-border: rgba(255, 255, 255, 0.18);
+    --wj-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --wj-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Ocean: a light canvas tinted teal */
+.wordjumble-block.theme-ocean {
+  --wj-bg: #f4fbfb;
+  --wj-border: #a3e4d7;
+  --wj-divider: #a3e4d7;
+  --wj-input-border: #a3e4d7;
+  --wj-focus: #138d90;
+  --wj-output-border: #a3e4d7;
+  --wj-score-bg: #138d90;
+  --wj-score-hover: #0f7a7d;
+  --wj-reset-bg: #e8f6f3;
+  --wj-reset-border: #a3e4d7;
+  --wj-locked-border: #a3e4d7;
+  --wj-locked-text: #117864;
+  --wj-selected-ring: #f4fbfb;
+}
+
+/* Forest: a light canvas tinted green */
+.wordjumble-block.theme-forest {
+  --wj-bg: #f6faf2;
+  --wj-border: #c5e1a5;
+  --wj-divider: #c5e1a5;
+  --wj-input-border: #c5e1a5;
+  --wj-focus: #2e7d32;
+  --wj-output-border: #c5e1a5;
+  --wj-score-bg: #2e7d32;
+  --wj-score-hover: #256628;
+  --wj-reset-bg: #eef3e6;
+  --wj-reset-border: #c5e1a5;
+  --wj-locked-border: #c5e1a5;
+  --wj-locked-text: #33691e;
+  --wj-selected-ring: #f6faf2;
+}
+
+/* Sunset: a light canvas tinted orange */
+.wordjumble-block.theme-sunset {
+  --wj-bg: #fffaf5;
+  --wj-border: #f9c9a5;
+  --wj-divider: #f9c9a5;
+  --wj-input-border: #f9c9a5;
+  --wj-focus: #c0510a;
+  --wj-output-border: #f9c9a5;
+  --wj-score-bg: #c0510a;
+  --wj-score-hover: #a24408;
+  --wj-reset-bg: #fbeee4;
+  --wj-reset-border: #f9c9a5;
+  --wj-locked-border: #f9c9a5;
+  --wj-locked-text: #a24408;
+  --wj-selected-ring: #fffaf5;
+}
+
+/* High contrast: black and white with strong colours, for projectors */
+.wordjumble-block.theme-contrast {
+  color: var(--wj-text);
+  --wj-bg: #ffffff;
+  --wj-border: #000000;
+  --wj-divider: #000000;
+  --wj-instructions: #000000;
+  --wj-text: #000000;
+  --wj-input-bg: #ffffff;
+  --wj-input-border: #000000;
+  --wj-input-disabled-bg: #ffffff;
+  --wj-focus: #0033cc;
+  --wj-correct-bg: #e6f4ea;
+  --wj-correct-border: #006b2e;
+  --wj-correct-text: #006b2e;
+  --wj-incorrect-bg: #fde8e8;
+  --wj-incorrect-border: #c00000;
+  --wj-incorrect-text: #c00000;
+  --wj-output-bg: #ffffff;
+  --wj-output-text: #000000;
+  --wj-output-border: #000000;
+  --wj-high-text: #000000;
+  --wj-mid-text: #000000;
+  --wj-low-text: #000000;
+  --wj-score-bg: #ffd400;
+  --wj-score-text: #000000;
+  --wj-score-hover: #ffe24d;
+  --wj-reset-bg: #ffffff;
+  --wj-reset-text: #000000;
+  --wj-reset-border: #000000;
+  --wj-reset-hover-text: #000000;
+  --wj-locked-bg: #ffffff;
+  --wj-locked-border: #000000;
+  --wj-locked-text: #000000;
+  --wj-selected-ring: #ffffff;
+  --wj-tool-text: #000000;
+  --wj-tool-border: #000000;
+}
+.wordjumble-block.theme-contrast .wj-input { border-width: 2px; }
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .wordjumble-block.theme-dark,
+  .wordjumble-block.theme-auto {
+    color-scheme: light;
+    color: inherit;
+    --wj-bg: #ffffff;
+    --wj-border: #cbd5e1;
+    --wj-divider: #e2e8f0;
+    --wj-instructions: #334155;
+    --wj-text: #0f172a;
+    --wj-input-bg: #ffffff;
+    --wj-input-border: #cbd5e1;
+    --wj-input-disabled-bg: #f8fafc;
+    --wj-focus: #2563eb;
+    --wj-correct-bg: #f0fdf4;
+    --wj-correct-border: #22c55e;
+    --wj-correct-text: #15803d;
+    --wj-incorrect-bg: #fef2f2;
+    --wj-incorrect-border: #ef4444;
+    --wj-incorrect-text: #b91c1c;
+    --wj-output-bg: #ffffff;
+    --wj-output-text: #334155;
+    --wj-output-border: #e2e8f0;
+    --wj-high-bg: #dcfce7;
+    --wj-high-text: #15803d;
+    --wj-high-border: #bbf7d0;
+    --wj-mid-bg: #fef9c3;
+    --wj-mid-text: #a16207;
+    --wj-mid-border: #fef08a;
+    --wj-low-bg: #fee2e2;
+    --wj-low-text: #b91c1c;
+    --wj-low-border: #fca5a5;
+    --wj-score-bg: #2563eb;
+    --wj-score-text: #ffffff;
+    --wj-score-hover: #1d4ed8;
+    --wj-reset-bg: #ffffff;
+    --wj-reset-text: #475569;
+    --wj-reset-border: #cbd5e1;
+    --wj-reset-hover-bg: #f8fafc;
+    --wj-reset-hover-text: #1e293b;
+    --wj-locked-bg: #f1f5f9;
+    --wj-locked-border: #94a3b8;
+    --wj-locked-text: #475569;
+    --wj-selected-ring: #ffffff;
+    --wj-tool-bg: #ffffff;
+    --wj-tool-text: #334155;
+    --wj-tool-border: #cbd5e1;
+    --wj-tool-hover-bg: #f8fafc;
+    --wj-tool-hover-border: #94a3b8;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Brighter instruction colours (from :color:) so they show on navy */
+  .wordjumble-block.theme-auto.wj-color-red .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-participant .wordjumble-instructions { color: #f87171; }
+  .wordjumble-block.theme-auto.wj-color-green .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-process .wordjumble-instructions { color: #4ade80; }
+  .wordjumble-block.theme-auto.wj-color-blue .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-circumstance .wordjumble-instructions { color: #a5b4fc; }
+  .wordjumble-block.theme-auto.wj-color-conj .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-part .wordjumble-instructions { color: #cbd5e1; }
+  .wordjumble-block.theme-auto.wj-color-theme .wordjumble-instructions { color: #7cc4f0; }
+  .wordjumble-block.theme-auto.wj-color-rheme .wordjumble-instructions { color: #e2e8f0; }
+  /* :style: plain has no background of its own; a dark question keeps its navy */
+  .wordjumble-block.theme-auto.wj-style-plain { background-color: var(--wj-bg) !important; padding-left: 0.8rem; padding-right: 0.8rem; }
+}
+@media print {
+  /* printed on white: the original instruction colours */
+  .wordjumble-block.theme-dark.wj-color-red .wordjumble-instructions,
+  .wordjumble-block.theme-dark.wj-color-participant .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-red .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-participant .wordjumble-instructions { color: #d62728; }
+  .wordjumble-block.theme-dark.wj-color-green .wordjumble-instructions,
+  .wordjumble-block.theme-dark.wj-color-process .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-green .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-process .wordjumble-instructions { color: #2ca02c; }
+  .wordjumble-block.theme-dark.wj-color-blue .wordjumble-instructions,
+  .wordjumble-block.theme-dark.wj-color-circumstance .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-blue .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-circumstance .wordjumble-instructions { color: #4a3dff; }
+  .wordjumble-block.theme-dark.wj-color-conj .wordjumble-instructions,
+  .wordjumble-block.theme-dark.wj-color-part .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-conj .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-part .wordjumble-instructions { color: #6b7280; }
+  .wordjumble-block.theme-dark.wj-color-theme .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-theme .wordjumble-instructions { color: #1f77b4; }
+  .wordjumble-block.theme-dark.wj-color-rheme .wordjumble-instructions,
+  .wordjumble-block.theme-auto.wj-color-rheme .wordjumble-instructions { color: #111827; }
+}
+@media print {
+  .wordjumble-block.theme-dark.wj-style-plain,
+  .wordjumble-block.theme-auto.wj-style-plain { background-color: transparent !important; padding-left: 0; padding-right: 0; }
+}
 
 .wordjumble-block.wj-style-filled { border-width: 1px; border-style: solid; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); }
 .wordjumble-block.wj-style-plain { background-color: transparent !important; border: none !important; box-shadow: none !important; padding-left: 0; padding-right: 0; }
@@ -135,7 +494,7 @@
   font-family: "Consolas", "Courier New", Courier, monospace;
   font-size: 18px;
   margin: 0.3em 0;
-  color: #0f172a;
+  color: var(--wj-text);
 }
 
 /* Individual word item layout */
@@ -164,7 +523,9 @@
   width: 25ch !important;           /* Comfortably handles 25 characters */
   max-width: 100%;                  /* Responsive safeguard */
   padding: 0.2rem 0.2rem;          /* Compact vertical padding */
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--wj-input-border);
+  background-color: var(--wj-input-bg);
+  color: var(--wj-text);
   border-radius: 4px;
   box-sizing: border-box;            /* Ensures padding stays inside input width */
   outline: none;
@@ -172,33 +533,33 @@
 }
 
 .wj-input:focus {
-  border-color: #2563eb;
+  border-color: var(--wj-focus);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
 .wj-input:disabled {
-  background-color: #f8fafc;
+  background-color: var(--wj-input-disabled-bg);
   cursor: not-allowed;
 }
 
 .wj-input.wj-correct {
-  border-color: #22c55e !important;
-  background-color: #f0fdf4 !important;
-  color: #15803d !important;
+  border-color: var(--wj-correct-border) !important;
+  background-color: var(--wj-correct-bg) !important;
+  color: var(--wj-correct-text) !important;
   font-weight: 600;
 }
 
 .wj-input.wj-incorrect {
-  border-color: #ef4444 !important;
-  background-color: #fef2f2 !important;
-  color: #b91c1c !important;
+  border-color: var(--wj-incorrect-border) !important;
+  background-color: var(--wj-incorrect-bg) !important;
+  color: var(--wj-incorrect-text) !important;
   text-decoration: line-through;
 }
 
 .wj-correct-answer {
   font-size: calc(16px * var(--wj-scale, 1));
   font-weight: 600;
-  color: #15803d;
+  color: var(--wj-correct-text);
   margin-left: 0.3em;
 }
 
@@ -274,18 +635,18 @@
 
 /* Kept first/last letters: fixed in place */
 .wj-tile.wj-locked {
-  background: #f1f5f9;
-  border-color: #94a3b8;
+  background: var(--wj-locked-bg);
+  border-color: var(--wj-locked-border);
   border-style: dashed;
   border-bottom-width: 2px;
-  color: #475569;
+  color: var(--wj-locked-text);
   cursor: default;
 }
 
 /* First click: selected tile waiting for its swap partner */
 .wj-tile.wj-selected {
   transform: translateY(-5px);
-  box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #2563eb, 0 6px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 0 3px var(--wj-selected-ring), 0 0 0 6px #2563eb, 0 6px 10px rgba(0, 0, 0, 0.2);
 }
 
 /* While dragging */
@@ -307,13 +668,13 @@
 .wj-tile:disabled { cursor: default; opacity: 1; }
 
 /* Check results */
-.wj-tile-item.wj-correct .wj-tiles   { border-color: #22c55e; background-color: #f0fdf4; }
-.wj-tile-item.wj-incorrect .wj-tiles { border-color: #ef4444; background-color: #fef2f2; }
+.wj-tile-item.wj-correct .wj-tiles   { border-color: var(--wj-correct-border); background-color: var(--wj-correct-bg); }
+.wj-tile-item.wj-incorrect .wj-tiles { border-color: var(--wj-incorrect-border); background-color: var(--wj-incorrect-bg); }
 .wj-tile-item.wj-correct .wj-tiles::after {
   content: "\2713";
   align-self: center;
   margin-left: 0.3rem;
-  color: #15803d;
+  color: var(--wj-correct-text);
   font-weight: 700;
   font-size: calc(22px * var(--wj-scale, 1));
 }
@@ -337,15 +698,15 @@
 
 /* Auto feedback toggle: correct words are marked as soon as they are done */
 .wordjumble-btn-auto {
-  background-color: #ffffff;
-  color: #475569;
-  border-color: #cbd5e1;
+  background-color: var(--wj-reset-bg);
+  color: var(--wj-reset-text);
+  border-color: var(--wj-reset-border);
 }
-.wordjumble-btn-auto:hover { background-color: #f8fafc; color: #1e293b; }
+.wordjumble-btn-auto:hover { background-color: var(--wj-reset-hover-bg); color: var(--wj-reset-hover-text); }
 .wordjumble-btn-auto[aria-pressed="true"] {
-  background-color: #dcfce7;
-  color: #15803d;
-  border-color: #22c55e;
+  background-color: var(--wj-high-bg);
+  color: var(--wj-high-text);
+  border-color: var(--wj-correct-border);
 }
 .wordjumble-btn-auto:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -370,16 +731,16 @@
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--wj-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--wj-tool-bg, #ffffff);
+  color: var(--wj-tool-text, #334155);
   cursor: pointer;
 }
 
 .wordjumble-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--wj-tool-hover-bg, #f8fafc);
+  border-color: var(--wj-tool-hover-border, #94a3b8);
 }
 
 .wordjumble-fs-btn:disabled {
@@ -408,7 +769,7 @@
 
 /* the block fills the screen and scrolls itself */
 .wordjumble-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--wj-bg, #ffffff);
 }
 
 .wordjumble-is-fullscreen.wordjumble-is-fullscreen {
@@ -464,13 +825,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--wj-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--wj-tool-bg, #ffffff);
+  color: var(--wj-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--wj-tool-hover-bg, #f8fafc);
+  border-color: var(--wj-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.wordjumble-printing > *:not(.wordjumble-print-host) { display: none !important; }

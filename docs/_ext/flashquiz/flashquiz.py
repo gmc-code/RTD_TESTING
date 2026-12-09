@@ -41,7 +41,6 @@ from pathlib import Path
 from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
-from sphinx.util.fileutil import copy_asset
 
 
 # Colour themes shared by flashquiz, flashcards, crossword, wordsearch and
@@ -252,26 +251,14 @@ class FlashQuizDirective(SphinxDirective):
         return [node]
 
 
-def copy_static_assets(app, exception):
-    """Copies static assets to the build output directory."""
-    if app.builder.name == "html" and exception is None:
-        ext_static = Path(__file__).parent / "_static"
-        out_static = Path(app.outdir) / "_static"
-
-        if ext_static.exists():
-            try:
-                # Sphinx 8.1+ won't overwrite existing files unless forced,
-                # so edited CSS/JS would otherwise not update on rebuild.
-                copy_asset(str(ext_static), str(out_static), force=True)
-            except TypeError:
-                # Older Sphinx: no 'force' argument, and it always overwrites.
-                copy_asset(str(ext_static), str(out_static))
-
 # ---------------------------------------------------------------- page assets
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('class="flashquiz',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "flashquiz.js", dict()),
+    ("css", "flashquiz.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -293,11 +280,13 @@ def setup(app):
     )
     app.add_directive("flashquiz", FlashQuizDirective)
 
-    _PAGE_ASSETS.append(("js", "flashquiz.js", dict()))
-    _PAGE_ASSETS.append(("css", "flashquiz.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
-    app.connect("build-finished", copy_static_assets)
+    # Serve this extension's _static folder through Sphinx, so the files are
+    # copied before pages are written and get ?v= cache-busting hashes.
+    static_path = str(Path(__file__).parent / "_static")
+    if static_path not in app.config.html_static_path:
+        app.config.html_static_path.append(static_path)
 
     return {
         "version": "1.0",

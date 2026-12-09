@@ -14,7 +14,8 @@ Options:
     :auto-distract:  add extra wrong words to the word bank from the text
     :show-code:      show the finished code block after a 100% score
     :shuffle:, :shuffle-lines:  shuffle the lines of the text
-    :theme:          white (default) or light
+    :theme:          white (default), light, dark, auto, ocean, forest,
+                     sunset or contrast
 
 Info page with examples: docs/info/cloze.rst
 Browser files: _static/cloze.js and _static/cloze.css, added only to pages
@@ -32,8 +33,18 @@ from sphinx.directives.code import CodeBlock
 from sphinx.util.docutils import SphinxDirective
 
 
+# white and light are cloze's own; the rest are the theme set shared with
+# flashcards, flashquiz, guessword and the other newer extensions.
+THEMES = ("white", "light", "dark", "auto", "ocean", "forest", "sunset", "contrast")
+
+
 class cloze_node(nodes.General, nodes.Element):
     pass
+
+
+def skip_node(self, node):
+    """Leave this interactive block out of non-HTML builds (PDF, text)."""
+    raise nodes.SkipNode
 
 
 def visit_cloze_html(self, node):
@@ -51,7 +62,7 @@ class ClozeDirective(SphinxDirective):
 
     option_spec = {
         'auto-distract': directives.flag,
-        'theme': lambda argument: directives.choice(argument, ('white', 'light')),
+        'theme': lambda argument: directives.choice(argument, THEMES),
         'show-code': directives.flag,
         'instructions': directives.unchanged,
         'shuffle-lines': directives.flag,     # Flag to enable line shuffling
@@ -81,9 +92,6 @@ class ClozeDirective(SphinxDirective):
         show_code = 'show-code' in self.options
         instructions = self.options.get('instructions', '').strip()
         should_shuffle_lines = 'shuffle-lines' in self.options or 'shuffle' in self.options
-
-        if not hasattr(self.env, 'cloze_gap_counter'):
-            self.env.cloze_gap_counter = 0
 
         gap_pattern = re.compile(r'@@([^@]+)@@')
 
@@ -133,12 +141,11 @@ class ClozeDirective(SphinxDirective):
         html_gap_pattern = re.compile(r'\*\[\s*(.*?)\s*\]\*')
 
         def replace_gap(match):
-            self.env.cloze_gap_counter += 1
             # The line was already html-escaped; unescape so we escape exactly once
             final_correct = html.unescape(match.group(1).strip())
             return (
                 f'<span class="cloze-wrapper">'
-                f'<span class="cloze-dropzone" data-gap-id="{self.env.cloze_gap_counter}" data-correct="{html.escape(final_correct, quote=True)}">Drop here</span>'
+                f'<span class="cloze-dropzone" data-correct="{html.escape(final_correct, quote=True)}">Drop here</span>'
                 f'<span class="cloze-inline-feedback"></span>'
                 f'</span>'
             )
@@ -213,7 +220,6 @@ class ClozeDirective(SphinxDirective):
             completed_container = nodes.container(
                 classes=['cloze-completed-code']
             )
-            completed_container['style'] = 'display: none;'
 
             heading = nodes.rubric(
                 text="Complete code for copying", classes=['cloze-code-heading']
@@ -229,7 +235,10 @@ class ClozeDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('cloze-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", "cloze.js", dict()),
+    ("css", "cloze.css", dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -243,15 +252,13 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.add_node(cloze_node, html=(visit_cloze_html, depart_cloze_html))
+    app.add_node(cloze_node, html=(visit_cloze_html, depart_cloze_html), latex=(skip_node, None), text=(skip_node, None))
     app.add_directive("cloze", ClozeDirective)
 
     static_path = Path(__file__).parent / "_static"
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", "cloze.js", dict()))
-    _PAGE_ASSETS.append(("css", "cloze.css", dict()))
     app.connect("html-page-context", _add_page_assets)
 
     return {

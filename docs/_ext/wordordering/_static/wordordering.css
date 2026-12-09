@@ -25,6 +25,35 @@
   --wor-tier-mid-bg: #fef08a;
   --wor-tier-mid-border: #eab308;
   --wor-tier-mid-text: #713f12;
+
+  /* Canvas, chips, buttons and tool buttons (themes change these) */
+  --wor-bg: var(--wor-default-bg);
+  --wor-border: var(--wor-default-border);
+  --wor-text: var(--wor-default-text);
+  --wor-runway: var(--wor-default-runway);
+  --wor-runway-border: #cbd5e1;
+  --wor-row-bg: var(--wor-default-row-bg);
+  --wor-row-border: var(--wor-default-row-border);
+  --wor-row-hover-border: #94a3b8;
+  --wor-handle: #94a3b8;
+  --wor-drag-border: #3b82f6;
+  --wor-drag-bg: #eff6ff;
+  --wor-score-bg: #2563eb;
+  --wor-score-text: #ffffff;
+  --wor-score-hover: #1d4ed8;
+  --wor-reset-bg: #ffffff;
+  --wor-reset-text: #475569;
+  --wor-reset-border: #cbd5e1;
+  --wor-reset-hover-bg: #f8fafc;
+  --wor-solution-bg: #0d9488;
+  --wor-solution-text: #ffffff;
+  --wor-solution-hover: #0f766e;
+  --wor-hint: #64748b;
+  --wor-tool-bg: #ffffff;
+  --wor-tool-text: #334155;
+  --wor-tool-border: #cbd5e1;
+  --wor-tool-hover-bg: #f8fafc;
+  --wor-tool-hover-border: #94a3b8;
 }
 
 /* ==========================================================================
@@ -32,8 +61,8 @@
    ========================================================================== */
 .wordordering-block,
 .ordering-block {
-  background-color: var(--wor-default-bg);
-  border: 1px solid var(--wor-default-border);
+  background-color: var(--wor-bg);
+  border: 1px solid var(--wor-border);
   border-radius: var(--wor-radius-lg);
   padding: 0.8rem;
   margin-bottom: 0.8rem;
@@ -44,7 +73,7 @@
   font-weight: 600;
   margin-bottom: 0.8rem;
   font-size: 1rem;
-  color: var(--wor-default-text);
+  color: var(--wor-text);
 }
 
 .ordering-container.sentence-inline-container {
@@ -56,16 +85,16 @@
   padding: 0.8rem;
   border-radius: var(--wor-radius-md);
   min-height: 60px;
-  background-color: var(--wor-default-runway);
-  border: 1px solid #cbd5e1;
+  background-color: var(--wor-runway);
+  border: 1px solid var(--wor-runway-border);
 }
 
 .ordering-line.sentence-chip {
   display: inline-flex !important;
   align-items: center;
   padding: 0.4rem 0.75rem !important;
-  background-color: var(--wor-default-row-bg);
-  border: 1px solid var(--wor-default-row-border);
+  background-color: var(--wor-row-bg);
+  border: 1px solid var(--wor-row-border);
   border-radius: var(--wor-radius-md);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   cursor: grab;
@@ -80,12 +109,12 @@
 }
 
 .ordering-line.sentence-chip:hover {
-  border-color: #94a3b8;
+  border-color: var(--wor-row-hover-border);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
 .ordering-line.sentence-chip .ordering-handle {
-  color: #94a3b8;
+  color: var(--wor-handle);
   margin-right: 0.4rem;
   font-size: 0.85rem;
   font-weight: bold;
@@ -99,13 +128,250 @@
 
 .ordering-line.dragging {
   opacity: 0.5;
-  border: 2px dashed #3b82f6 !important;
-  background-color: #eff6ff !important;
+  border: 2px dashed var(--wor-drag-border) !important;
+  background-color: var(--wor-drag-bg) !important;
 }
 
 .ordering-line.disabled {
   cursor: not-allowed;
   pointer-events: none;
+}
+
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as cloze, flashcards, flashquiz,
+   guessword and the other newer extensions, using their colours.
+   Right and wrong stay green and red in every theme. */
+
+/* Light: soft slate canvas (the same as ordering's light theme) */
+.wordordering-block:has(.theme-light) {
+  --wor-bg: #f8fafc;
+  --wor-border: #cbd5e1;
+  --wor-runway: #f1f5f9;
+}
+
+/* Dark: the same navy as the other extensions' dark theme */
+.wordordering-block:has(.theme-dark) {
+  color-scheme: dark;
+  color: var(--wor-text);
+  --wor-bg: #0f1b2d;
+  --wor-border: #2a3f5f;
+  --wor-text: #e2e8f0;
+  --wor-runway: #13233a;
+  --wor-runway-border: #3b5272;
+  --wor-row-bg: #1b2e4a;
+  --wor-row-border: #3b5272;
+  --wor-row-hover-border: #60a5fa;
+  --wor-handle: #9fb3c8;
+  --wor-drag-border: #60a5fa;
+  --wor-drag-bg: #1e3a5f;
+  --wor-correct-bg: #0f3324;
+  --wor-correct-border: #34c27a;
+  --wor-correct-text: #4ade80;
+  --wor-incorrect-bg: #3b1418;
+  --wor-incorrect-border: #ef5d5d;
+  --wor-incorrect-text: #f87171;
+  --wor-tier-mid-bg: #3a2a0c;
+  --wor-tier-mid-border: #f5a524;
+  --wor-tier-mid-text: #fcd34d;
+  --wor-score-bg: #ffc93c;
+  --wor-score-text: #0f1b2d;
+  --wor-score-hover: #ffd65e;
+  --wor-reset-bg: rgba(255, 255, 255, 0.06);
+  --wor-reset-text: #ffffff;
+  --wor-reset-border: rgba(255, 255, 255, 0.18);
+  --wor-reset-hover-bg: rgba(255, 255, 255, 0.16);
+  --wor-solution-bg: #2dd4bf;
+  --wor-solution-text: #0f1b2d;
+  --wor-solution-hover: #5eead4;
+  --wor-hint: #9fb3c8;
+  --wor-tool-bg: rgba(255, 255, 255, 0.06);
+  --wor-tool-text: #ffffff;
+  --wor-tool-border: rgba(255, 255, 255, 0.18);
+  --wor-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --wor-tool-hover-border: rgba(255, 255, 255, 0.35);
+}
+
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .wordordering-block:has(.theme-auto) {
+    color-scheme: dark;
+    color: var(--wor-text);
+    --wor-bg: #0f1b2d;
+    --wor-border: #2a3f5f;
+    --wor-text: #e2e8f0;
+    --wor-runway: #13233a;
+    --wor-runway-border: #3b5272;
+    --wor-row-bg: #1b2e4a;
+    --wor-row-border: #3b5272;
+    --wor-row-hover-border: #60a5fa;
+    --wor-handle: #9fb3c8;
+    --wor-drag-border: #60a5fa;
+    --wor-drag-bg: #1e3a5f;
+    --wor-correct-bg: #0f3324;
+    --wor-correct-border: #34c27a;
+    --wor-correct-text: #4ade80;
+    --wor-incorrect-bg: #3b1418;
+    --wor-incorrect-border: #ef5d5d;
+    --wor-incorrect-text: #f87171;
+    --wor-tier-mid-bg: #3a2a0c;
+    --wor-tier-mid-border: #f5a524;
+    --wor-tier-mid-text: #fcd34d;
+    --wor-score-bg: #ffc93c;
+    --wor-score-text: #0f1b2d;
+    --wor-score-hover: #ffd65e;
+    --wor-reset-bg: rgba(255, 255, 255, 0.06);
+    --wor-reset-text: #ffffff;
+    --wor-reset-border: rgba(255, 255, 255, 0.18);
+    --wor-reset-hover-bg: rgba(255, 255, 255, 0.16);
+    --wor-solution-bg: #2dd4bf;
+    --wor-solution-text: #0f1b2d;
+    --wor-solution-hover: #5eead4;
+    --wor-hint: #9fb3c8;
+    --wor-tool-bg: rgba(255, 255, 255, 0.06);
+    --wor-tool-text: #ffffff;
+    --wor-tool-border: rgba(255, 255, 255, 0.18);
+    --wor-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --wor-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Ocean: a light canvas tinted teal */
+.wordordering-block:has(.theme-ocean) {
+  --wor-bg: #f4fbfb;
+  --wor-border: #a3e4d7;
+  --wor-runway: #e8f6f3;
+  --wor-runway-border: #a3e4d7;
+  --wor-row-border: #a3e4d7;
+  --wor-row-hover-border: #138d90;
+  --wor-handle: #117864;
+  --wor-drag-border: #138d90;
+  --wor-drag-bg: #d1f2eb;
+  --wor-score-bg: #138d90;
+  --wor-score-hover: #0f7a7d;
+  --wor-reset-bg: #e8f6f3;
+  --wor-reset-border: #a3e4d7;
+  --wor-hint: #117864;
+}
+
+/* Forest: a light canvas tinted green */
+.wordordering-block:has(.theme-forest) {
+  --wor-bg: #f6faf2;
+  --wor-border: #c5e1a5;
+  --wor-runway: #eef3e6;
+  --wor-runway-border: #c5e1a5;
+  --wor-row-border: #c5e1a5;
+  --wor-row-hover-border: #2e7d32;
+  --wor-handle: #33691e;
+  --wor-drag-border: #2e7d32;
+  --wor-drag-bg: #dcedc8;
+  --wor-score-bg: #2e7d32;
+  --wor-score-hover: #256628;
+  --wor-reset-bg: #eef3e6;
+  --wor-reset-border: #c5e1a5;
+  --wor-hint: #33691e;
+}
+
+/* Sunset: a light canvas tinted orange */
+.wordordering-block:has(.theme-sunset) {
+  --wor-bg: #fffaf5;
+  --wor-border: #f9c9a5;
+  --wor-runway: #fbeee4;
+  --wor-runway-border: #f9c9a5;
+  --wor-row-border: #f9c9a5;
+  --wor-row-hover-border: #c0510a;
+  --wor-handle: #a24408;
+  --wor-drag-border: #c0510a;
+  --wor-drag-bg: #fde3cf;
+  --wor-score-bg: #c0510a;
+  --wor-score-hover: #a24408;
+  --wor-reset-bg: #fbeee4;
+  --wor-reset-border: #f9c9a5;
+  --wor-hint: #a24408;
+}
+
+/* High contrast: black and white with strong colours, for projectors */
+.wordordering-block:has(.theme-contrast) {
+  color: var(--wor-text);
+  --wor-bg: #ffffff;
+  --wor-border: #000000;
+  --wor-text: #000000;
+  --wor-runway: #ffffff;
+  --wor-runway-border: #000000;
+  --wor-row-bg: #ffffff;
+  --wor-row-border: #000000;
+  --wor-row-hover-border: #0033cc;
+  --wor-handle: #000000;
+  --wor-drag-border: #0033cc;
+  --wor-drag-bg: #e6ecff;
+  --wor-correct-bg: #e6f4ea;
+  --wor-correct-border: #006b2e;
+  --wor-correct-text: #006b2e;
+  --wor-incorrect-bg: #fde8e8;
+  --wor-incorrect-border: #c00000;
+  --wor-incorrect-text: #c00000;
+  --wor-tier-mid-text: #000000;
+  --wor-score-bg: #ffd400;
+  --wor-score-text: #000000;
+  --wor-score-hover: #ffe24d;
+  --wor-reset-bg: #ffffff;
+  --wor-reset-text: #000000;
+  --wor-reset-border: #000000;
+  --wor-solution-bg: #000000;
+  --wor-solution-text: #ffffff;
+  --wor-solution-hover: #333333;
+  --wor-hint: #000000;
+  --wor-tool-text: #000000;
+  --wor-tool-border: #000000;
+}
+.wordordering-block:has(.theme-contrast) .ordering-line.sentence-chip { border-width: 2px; }
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .wordordering-block:has(.theme-dark),
+  .wordordering-block:has(.theme-auto) {
+    color-scheme: light;
+    color: inherit;
+    --wor-bg: var(--wor-default-bg);
+    --wor-border: var(--wor-default-border);
+    --wor-text: var(--wor-default-text);
+    --wor-runway: var(--wor-default-runway);
+    --wor-runway-border: #cbd5e1;
+    --wor-row-bg: var(--wor-default-row-bg);
+    --wor-row-border: var(--wor-default-row-border);
+    --wor-row-hover-border: #94a3b8;
+    --wor-handle: #94a3b8;
+    --wor-drag-border: #3b82f6;
+    --wor-drag-bg: #eff6ff;
+    --wor-correct-bg: #dcfce7;
+    --wor-correct-border: #22c55e;
+    --wor-correct-text: #14532d;
+    --wor-incorrect-bg: #fee2e2;
+    --wor-incorrect-border: #ef4444;
+    --wor-incorrect-text: #7f1d1d;
+    --wor-tier-mid-bg: #fef08a;
+    --wor-tier-mid-border: #eab308;
+    --wor-tier-mid-text: #713f12;
+    --wor-score-bg: #2563eb;
+    --wor-score-text: #ffffff;
+    --wor-score-hover: #1d4ed8;
+    --wor-reset-bg: #ffffff;
+    --wor-reset-text: #475569;
+    --wor-reset-border: #cbd5e1;
+    --wor-reset-hover-bg: #f8fafc;
+    --wor-solution-bg: #0d9488;
+    --wor-solution-text: #ffffff;
+    --wor-solution-hover: #0f766e;
+    --wor-hint: #64748b;
+    --wor-tool-bg: #ffffff;
+    --wor-tool-text: #334155;
+    --wor-tool-border: #cbd5e1;
+    --wor-tool-hover-bg: #f8fafc;
+    --wor-tool-hover-border: #94a3b8;
+  }
 }
 
 /* ==========================================================================
@@ -135,23 +401,23 @@
 }
 
 .ordering-btn-score {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: var(--wor-score-bg);
+  color: var(--wor-score-text);
 }
-.ordering-btn-score:hover { background-color: #1d4ed8; }
+.ordering-btn-score:hover { background-color: var(--wor-score-hover); }
 
 .ordering-btn-reset {
-  background-color: #ffffff;
-  color: #475569;
-  border: 1px solid #cbd5e1 !important;
+  background-color: var(--wor-reset-bg);
+  color: var(--wor-reset-text);
+  border: 1px solid var(--wor-reset-border) !important;
 }
-.ordering-btn-reset:hover { background-color: #f8fafc; }
+.ordering-btn-reset:hover { background-color: var(--wor-reset-hover-bg); }
 
 .ordering-btn-solution {
-  background-color: #0d9488;
-  color: #ffffff !important;
+  background-color: var(--wor-solution-bg);
+  color: var(--wor-solution-text) !important;
 }
-.ordering-btn-solution:hover { background-color: #0f766e; }
+.ordering-btn-solution:hover { background-color: var(--wor-solution-hover); }
 
 /* Validation States */
 .ordering-container .ordering-line.correct-line {
@@ -211,16 +477,16 @@
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--wor-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--wor-tool-bg, #ffffff);
+  color: var(--wor-tool-text, #334155);
   cursor: pointer;
 }
 
 .wordordering-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--wor-tool-hover-bg, #f8fafc);
+  border-color: var(--wor-tool-hover-border, #94a3b8);
 }
 
 .wordordering-fs-btn:disabled {
@@ -249,7 +515,7 @@
 
 /* the block fills the screen and scrolls itself */
 .wordordering-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--wor-bg, #ffffff);
 }
 
 .wordordering-is-fullscreen.wordordering-is-fullscreen {
@@ -301,7 +567,7 @@ html.rtd-fs-lock body {
 }
 
 /* ---------- tap, keyboard and touch moving ---------- */
-.ordering-tap-hint { font-size: 0.85rem; color: #64748b; margin: 0 0 0.4rem; }
+.ordering-tap-hint { font-size: 0.85rem; color: var(--wor-hint); margin: 0 0 0.4rem; }
 .ordering-line.ordering-picked {
   outline: 3px solid #f59e0b;
   outline-offset: 1px;
@@ -320,13 +586,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--wor-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--wor-tool-bg, #ffffff);
+  color: var(--wor-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--wor-tool-hover-bg, #f8fafc);
+  border-color: var(--wor-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.wordordering-printing > *:not(.wordordering-print-host) { display: none !important; }

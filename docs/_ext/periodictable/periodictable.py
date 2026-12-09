@@ -234,7 +234,10 @@ class PeriodicTableDirective(SphinxDirective):
 # This extension's JavaScript and CSS are added only to pages that use it
 # (pages whose HTML contains one of these markers), so other pages stay light.
 _PAGE_MARKERS = ('ptable-block',)
-_PAGE_ASSETS = []
+_PAGE_ASSETS = (
+    ("js", 'periodictable.js', dict()),
+    ("css", 'periodictable.css', dict()),
+)
 
 
 def _add_page_assets(app, pagename, templatename, context, doctree):
@@ -254,8 +257,6 @@ def setup(app):
     if str(static_path) not in app.config.html_static_path:
         app.config.html_static_path.append(str(static_path))
 
-    _PAGE_ASSETS.append(("js", 'periodictable.js', dict()))
-    _PAGE_ASSETS.append(("css", 'periodictable.css', dict()))
     app.connect("html-page-context", _add_page_assets)
     return {
         'version': '1.0',

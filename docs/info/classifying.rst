@@ -52,7 +52,9 @@ Options for the classifying directive
      - string
      - ``white``
      - | Sets the visual theme wrapper.
-       | Options are ``white`` (default) or ``light``.
+       | Options are ``white`` (default), ``light``, ``dark``, ``auto`` (matches
+       | the computer's dark or light setting), ``ocean``, ``forest``, ``sunset``
+       | or ``contrast`` (black and white with strong colours, for projectors).
    * - ``:sort:``
      - string / boolean
      - *Shuffled*
@@ -261,3 +263,29 @@ Example 6: Solution and custom instructions
     crust: Thing
     at the subduction zone: Qualifier
 
+----
+
+Colour themes
+-------------
+
+| Besides ``white`` and ``light``, ``:theme:`` accepts ``dark``, ``auto``, ``ocean``,
+| ``forest``, ``sunset`` and ``contrast``: the same colour themes as cloze, flashcards,
+| flashquiz and the other newer activities. With ``auto`` the activity is white, or dark
+| when the computer is set to dark mode. A dark activity always prints in white.
+| The ``dark`` theme:
+
+.. code-block:: rst
+
+    .. classifying::
+        :theme: dark
+
+        Iron: Element
+        Water: Compound
+        Air: Mixture
+
+.. classifying::
+    :theme: dark
+
+    Iron: Element
+    Water: Compound
+    Air: Mixture

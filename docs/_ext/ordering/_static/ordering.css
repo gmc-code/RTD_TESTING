@@ -40,14 +40,50 @@
   --or-fixed-bg: #ede9fe;
   --or-fixed-border: #a78bfa;
   --or-fixed-text: #4c1d95;
+
+  /* Canvas, lines, buttons and tool buttons (themes change these) */
+  --or-bg: var(--or-default-bg);
+  --or-border: var(--or-default-border);
+  --or-text: var(--or-default-text);
+  --or-runway: var(--or-default-runway);
+  --or-runway-border: #cbd5e1;
+  --or-row-bg: var(--or-default-row-bg);
+  --or-row-border: var(--or-default-row-border);
+  --or-row-hover-border: #94a3b8;
+  --or-code: var(--or-default-code);
+  --or-handle: #94a3b8;
+  --or-indent-bg: #f1f5f9;
+  --or-indent-text: #475569;
+  --or-indent-border: #cbd5e1;
+  --or-indent-hover-bg: #e2e8f0;
+  --or-indent-hover-text: #0f172a;
+  --or-drag-border: #3b82f6;
+  --or-drag-bg: #eff6ff;
+  --or-score-bg: #2563eb;
+  --or-score-text: #ffffff;
+  --or-score-hover: #1d4ed8;
+  --or-reset-bg: #ffffff;
+  --or-reset-text: #475569;
+  --or-reset-border: #cbd5e1;
+  --or-reset-hover-bg: #f8fafc;
+  --or-reset-hover-text: #0f172a;
+  --or-solution-bg: #0d9488;
+  --or-solution-text: #ffffff;
+  --or-solution-hover: #0f766e;
+  --or-hint: #64748b;
+  --or-tool-bg: #ffffff;
+  --or-tool-text: #334155;
+  --or-tool-border: #cbd5e1;
+  --or-tool-hover-bg: #f8fafc;
+  --or-tool-hover-border: #94a3b8;
 }
 
 /* ==========================================================================
    2. Component Base Structural Architecture (Default: White Theme)
    ========================================================================== */
 .ordering-block {
-  background-color: var(--or-default-bg);
-  border: 1px solid var(--or-default-border);
+  background-color: var(--or-bg);
+  border: 1px solid var(--or-border);
   border-radius: var(--or-radius-lg);
   padding: 0.8rem;
   margin-bottom: 0.8rem;
@@ -59,7 +95,7 @@
   font-weight: 600;
   margin-bottom: 1rem;
   font-size: 1rem;
-  color: var(--or-default-text);
+  color: var(--or-text);
   transition: var(--or-transition);
 }
 
@@ -70,8 +106,8 @@
   padding: 0.6rem;
   border-radius: var(--or-radius-md);
   min-height: 100px;
-  background-color: var(--or-default-runway);
-  border: 1px solid #cbd5e1;
+  background-color: var(--or-runway);
+  border: 1px solid var(--or-runway-border);
   transition: var(--or-transition);
 }
 
@@ -79,8 +115,8 @@
   display: flex;
   align-items: center;
   padding: 0.6rem 0.6rem;
-  background-color: var(--or-default-row-bg);
-  border: 1px solid var(--or-default-row-border);
+  background-color: var(--or-row-bg);
+  border: 1px solid var(--or-row-border);
   border-radius: var(--or-radius-md);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   cursor: grab;
@@ -94,12 +130,12 @@
 }
 
 .ordering-line:hover {
-  border-color: #94a3b8;
+  border-color: var(--or-row-hover-border);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .ordering-handle {
-  color: #94a3b8;
+  color: var(--or-handle);
   margin-right: 1rem;
   font-weight: bold;
 }
@@ -110,7 +146,7 @@
   font-size: 1.1rem;
   flex-grow: 1;
   white-space: pre;
-  color: var(--or-default-code);
+  color: var(--or-code);
 }
 
 .ordering-indent-controls {
@@ -120,9 +156,9 @@
 }
 
 .indent-btn {
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  background-color: var(--or-indent-bg);
+  color: var(--or-indent-text);
+  border: 1px solid var(--or-indent-border);
   border-radius: var(--or-radius-sm);
   padding: 0.25rem 0.6rem;
   font-size: 0.9rem;
@@ -132,14 +168,14 @@
 }
 
 .indent-btn:hover {
-  background-color: #e2e8f0;
-  color: #0f172a;
+  background-color: var(--or-indent-hover-bg);
+  color: var(--or-indent-hover-text);
 }
 
 .ordering-line.dragging {
   opacity: 0.5;
-  border: 2px dashed #3b82f6;
-  background-color: #eff6ff;
+  border: 2px dashed var(--or-drag-border);
+  background-color: var(--or-drag-bg);
   box-shadow: none;
 }
 
@@ -149,15 +185,290 @@
 .ordering-block.light,
 .ordering-block.theme-light,
 .ordering-block:has(.theme-light) {
-  background-color: var(--or-light-bg) !important;
-  border-color: var(--or-light-border) !important;
+  --or-bg: var(--or-light-bg);
+  --or-border: var(--or-light-border);
+  --or-runway: var(--or-light-runway);
+  --or-runway-border: var(--or-light-border);
+  --or-row-bg: var(--or-light-row-bg);
 }
 
-.ordering-block.light .ordering-container,
-.ordering-block.theme-light .ordering-container,
-.ordering-block .ordering-container.theme-light {
-  background-color: var(--or-light-runway) !important;
-  border-color: var(--or-light-border) !important;
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as cloze, flashcards, flashquiz,
+   guessword and the other newer extensions, using their colours.
+   Right and wrong stay green and red in every theme. */
+
+/* Dark: the same navy as the other extensions' dark theme */
+.ordering-block:has(.theme-dark) {
+  color-scheme: dark;
+  color: var(--or-text);
+  --or-bg: #0f1b2d;
+  --or-border: #2a3f5f;
+  --or-text: #e2e8f0;
+  --or-runway: #13233a;
+  --or-runway-border: #3b5272;
+  --or-row-bg: #1b2e4a;
+  --or-row-border: #3b5272;
+  --or-row-hover-border: #60a5fa;
+  --or-code: #ffffff;
+  --or-handle: #9fb3c8;
+  --or-indent-bg: #22405f;
+  --or-indent-text: #e2e8f0;
+  --or-indent-border: #3b5272;
+  --or-indent-hover-bg: #1e3a5f;
+  --or-indent-hover-text: #ffffff;
+  --or-drag-border: #60a5fa;
+  --or-drag-bg: #1e3a5f;
+  --or-correct-bg: #0f3324;
+  --or-correct-border: #34c27a;
+  --or-correct-text: #4ade80;
+  --or-incorrect-bg: #3b1418;
+  --or-incorrect-border: #ef5d5d;
+  --or-incorrect-text: #f87171;
+  --or-tier-mid-bg: #3a2a0c;
+  --or-tier-mid-border: #f5a524;
+  --or-tier-mid-text: #fcd34d;
+  --or-fixed-bg: #2a1f4a;
+  --or-fixed-border: #8b5cf6;
+  --or-fixed-text: #c4b5fd;
+  --or-score-bg: #ffc93c;
+  --or-score-text: #0f1b2d;
+  --or-score-hover: #ffd65e;
+  --or-reset-bg: rgba(255, 255, 255, 0.06);
+  --or-reset-text: #ffffff;
+  --or-reset-border: rgba(255, 255, 255, 0.18);
+  --or-reset-hover-bg: rgba(255, 255, 255, 0.16);
+  --or-reset-hover-text: #ffffff;
+  --or-solution-bg: #2dd4bf;
+  --or-solution-text: #0f1b2d;
+  --or-solution-hover: #5eead4;
+  --or-hint: #9fb3c8;
+  --or-tool-bg: rgba(255, 255, 255, 0.06);
+  --or-tool-text: #ffffff;
+  --or-tool-border: rgba(255, 255, 255, 0.18);
+  --or-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --or-tool-hover-border: rgba(255, 255, 255, 0.35);
+}
+
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .ordering-block:has(.theme-auto) {
+    color-scheme: dark;
+    color: var(--or-text);
+    --or-bg: #0f1b2d;
+    --or-border: #2a3f5f;
+    --or-text: #e2e8f0;
+    --or-runway: #13233a;
+    --or-runway-border: #3b5272;
+    --or-row-bg: #1b2e4a;
+    --or-row-border: #3b5272;
+    --or-row-hover-border: #60a5fa;
+    --or-code: #ffffff;
+    --or-handle: #9fb3c8;
+    --or-indent-bg: #22405f;
+    --or-indent-text: #e2e8f0;
+    --or-indent-border: #3b5272;
+    --or-indent-hover-bg: #1e3a5f;
+    --or-indent-hover-text: #ffffff;
+    --or-drag-border: #60a5fa;
+    --or-drag-bg: #1e3a5f;
+    --or-correct-bg: #0f3324;
+    --or-correct-border: #34c27a;
+    --or-correct-text: #4ade80;
+    --or-incorrect-bg: #3b1418;
+    --or-incorrect-border: #ef5d5d;
+    --or-incorrect-text: #f87171;
+    --or-tier-mid-bg: #3a2a0c;
+    --or-tier-mid-border: #f5a524;
+    --or-tier-mid-text: #fcd34d;
+    --or-fixed-bg: #2a1f4a;
+    --or-fixed-border: #8b5cf6;
+    --or-fixed-text: #c4b5fd;
+    --or-score-bg: #ffc93c;
+    --or-score-text: #0f1b2d;
+    --or-score-hover: #ffd65e;
+    --or-reset-bg: rgba(255, 255, 255, 0.06);
+    --or-reset-text: #ffffff;
+    --or-reset-border: rgba(255, 255, 255, 0.18);
+    --or-reset-hover-bg: rgba(255, 255, 255, 0.16);
+    --or-reset-hover-text: #ffffff;
+    --or-solution-bg: #2dd4bf;
+    --or-solution-text: #0f1b2d;
+    --or-solution-hover: #5eead4;
+    --or-hint: #9fb3c8;
+    --or-tool-bg: rgba(255, 255, 255, 0.06);
+    --or-tool-text: #ffffff;
+    --or-tool-border: rgba(255, 255, 255, 0.18);
+    --or-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --or-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Ocean: a light canvas tinted teal */
+.ordering-block:has(.theme-ocean) {
+  --or-bg: #f4fbfb;
+  --or-border: #a3e4d7;
+  --or-runway: #e8f6f3;
+  --or-runway-border: #a3e4d7;
+  --or-row-border: #a3e4d7;
+  --or-row-hover-border: #138d90;
+  --or-handle: #117864;
+  --or-indent-bg: #e8f6f3;
+  --or-indent-border: #a3e4d7;
+  --or-indent-hover-bg: #d1f2eb;
+  --or-drag-border: #138d90;
+  --or-drag-bg: #d1f2eb;
+  --or-score-bg: #138d90;
+  --or-score-hover: #0f7a7d;
+  --or-reset-bg: #e8f6f3;
+  --or-reset-border: #a3e4d7;
+  --or-hint: #117864;
+}
+
+/* Forest: a light canvas tinted green */
+.ordering-block:has(.theme-forest) {
+  --or-bg: #f6faf2;
+  --or-border: #c5e1a5;
+  --or-runway: #eef3e6;
+  --or-runway-border: #c5e1a5;
+  --or-row-border: #c5e1a5;
+  --or-row-hover-border: #2e7d32;
+  --or-handle: #33691e;
+  --or-indent-bg: #eef3e6;
+  --or-indent-border: #c5e1a5;
+  --or-indent-hover-bg: #dcedc8;
+  --or-drag-border: #2e7d32;
+  --or-drag-bg: #dcedc8;
+  --or-score-bg: #2e7d32;
+  --or-score-hover: #256628;
+  --or-reset-bg: #eef3e6;
+  --or-reset-border: #c5e1a5;
+  --or-hint: #33691e;
+}
+
+/* Sunset: a light canvas tinted orange */
+.ordering-block:has(.theme-sunset) {
+  --or-bg: #fffaf5;
+  --or-border: #f9c9a5;
+  --or-runway: #fbeee4;
+  --or-runway-border: #f9c9a5;
+  --or-row-border: #f9c9a5;
+  --or-row-hover-border: #c0510a;
+  --or-handle: #a24408;
+  --or-indent-bg: #fbeee4;
+  --or-indent-border: #f9c9a5;
+  --or-indent-hover-bg: #fde3cf;
+  --or-drag-border: #c0510a;
+  --or-drag-bg: #fde3cf;
+  --or-score-bg: #c0510a;
+  --or-score-hover: #a24408;
+  --or-reset-bg: #fbeee4;
+  --or-reset-border: #f9c9a5;
+  --or-hint: #a24408;
+}
+
+/* High contrast: black and white with strong colours, for projectors */
+.ordering-block:has(.theme-contrast) {
+  color: var(--or-text);
+  --or-bg: #ffffff;
+  --or-border: #000000;
+  --or-text: #000000;
+  --or-runway: #ffffff;
+  --or-runway-border: #000000;
+  --or-row-bg: #ffffff;
+  --or-row-border: #000000;
+  --or-row-hover-border: #0033cc;
+  --or-code: #000000;
+  --or-handle: #000000;
+  --or-indent-bg: #e0e0e0;
+  --or-indent-text: #000000;
+  --or-indent-border: #000000;
+  --or-indent-hover-bg: #ffd400;
+  --or-indent-hover-text: #000000;
+  --or-drag-border: #0033cc;
+  --or-drag-bg: #e6ecff;
+  --or-correct-bg: #e6f4ea;
+  --or-correct-border: #006b2e;
+  --or-correct-text: #006b2e;
+  --or-incorrect-bg: #fde8e8;
+  --or-incorrect-border: #c00000;
+  --or-incorrect-text: #c00000;
+  --or-tier-mid-text: #000000;
+  --or-fixed-bg: #f0e6ff;
+  --or-fixed-border: #5b21b6;
+  --or-fixed-text: #5b21b6;
+  --or-score-bg: #ffd400;
+  --or-score-text: #000000;
+  --or-score-hover: #ffe24d;
+  --or-reset-bg: #ffffff;
+  --or-reset-text: #000000;
+  --or-reset-border: #000000;
+  --or-reset-hover-text: #000000;
+  --or-solution-bg: #000000;
+  --or-solution-text: #ffffff;
+  --or-solution-hover: #333333;
+  --or-hint: #000000;
+  --or-tool-text: #000000;
+  --or-tool-border: #000000;
+}
+.ordering-block:has(.theme-contrast) .ordering-line { border-width: 2px; }
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .ordering-block:has(.theme-dark),
+  .ordering-block:has(.theme-auto) {
+    color-scheme: light;
+    color: inherit;
+    --or-bg: var(--or-default-bg);
+    --or-border: var(--or-default-border);
+    --or-text: var(--or-default-text);
+    --or-runway: var(--or-default-runway);
+    --or-runway-border: #cbd5e1;
+    --or-row-bg: var(--or-default-row-bg);
+    --or-row-border: var(--or-default-row-border);
+    --or-row-hover-border: #94a3b8;
+    --or-code: var(--or-default-code);
+    --or-handle: #94a3b8;
+    --or-indent-bg: #f1f5f9;
+    --or-indent-text: #475569;
+    --or-indent-border: #cbd5e1;
+    --or-indent-hover-bg: #e2e8f0;
+    --or-indent-hover-text: #0f172a;
+    --or-drag-border: #3b82f6;
+    --or-drag-bg: #eff6ff;
+    --or-correct-bg: #dcfce7;
+    --or-correct-border: #22c55e;
+    --or-correct-text: #14532d;
+    --or-incorrect-bg: #fee2e2;
+    --or-incorrect-border: #ef4444;
+    --or-incorrect-text: #7f1d1d;
+    --or-tier-mid-bg: #fef08a;
+    --or-tier-mid-border: #eab308;
+    --or-tier-mid-text: #713f12;
+    --or-fixed-bg: #ede9fe;
+    --or-fixed-border: #a78bfa;
+    --or-fixed-text: #4c1d95;
+    --or-score-bg: #2563eb;
+    --or-score-text: #ffffff;
+    --or-score-hover: #1d4ed8;
+    --or-reset-bg: #ffffff;
+    --or-reset-text: #475569;
+    --or-reset-border: #cbd5e1;
+    --or-reset-hover-bg: #f8fafc;
+    --or-reset-hover-text: #0f172a;
+    --or-solution-bg: #0d9488;
+    --or-solution-text: #ffffff;
+    --or-solution-hover: #0f766e;
+    --or-hint: #64748b;
+    --or-tool-bg: #ffffff;
+    --or-tool-text: #334155;
+    --or-tool-border: #cbd5e1;
+    --or-tool-hover-bg: #f8fafc;
+    --or-tool-hover-border: #94a3b8;
+  }
 }
 
 /* ==========================================================================
@@ -240,31 +551,31 @@
 
 /* Primary Action: Check Button */
 .ordering-btn-score {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: var(--or-score-bg);
+  color: var(--or-score-text);
 }
 .ordering-btn-score:hover {
-  background-color: #1d4ed8;
+  background-color: var(--or-score-hover);
 }
 
 /* Secondary Action: Reset Button Layout Rules */
 .ordering-btn-reset {
-  background-color: #ffffff;
-  color: #475569;
-  border: 1px solid #cbd5e1 !important;
+  background-color: var(--or-reset-bg);
+  color: var(--or-reset-text);
+  border: 1px solid var(--or-reset-border) !important;
 }
 .ordering-btn-reset:hover {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--or-reset-hover-bg);
+  color: var(--or-reset-hover-text);
 }
 
 /* Tertiary Action: Solution View Button Styling */
 .ordering-btn-solution {
-  background-color: #0d9488;
-  color: #ffffff !important;
+  background-color: var(--or-solution-bg);
+  color: var(--or-solution-text) !important;
 }
 .ordering-btn-solution:hover {
-  background-color: #0f766e;
+  background-color: var(--or-solution-hover);
 }
 
 /* ==========================================================================
@@ -409,16 +720,16 @@
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--or-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--or-tool-bg, #ffffff);
+  color: var(--or-tool-text, #334155);
   cursor: pointer;
 }
 
 .ordering-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--or-tool-hover-bg, #f8fafc);
+  border-color: var(--or-tool-hover-border, #94a3b8);
 }
 
 .ordering-fs-btn:disabled {
@@ -447,7 +758,7 @@
 
 /* the block fills the screen and scrolls itself */
 .ordering-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--or-bg, #ffffff);
 }
 
 .ordering-is-fullscreen.ordering-is-fullscreen {
@@ -493,7 +804,7 @@ html.rtd-fs-lock body {
 }
 
 /* ---------- tap, keyboard and touch moving ---------- */
-.ordering-tap-hint { font-size: 0.85rem; color: #64748b; margin: 0 0 0.4rem; }
+.ordering-tap-hint { font-size: 0.85rem; color: var(--or-hint); margin: 0 0 0.4rem; }
 .ordering-line.ordering-picked {
   outline: 3px solid #f59e0b;
   outline-offset: 1px;
@@ -517,13 +828,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--or-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--or-tool-bg, #ffffff);
+  color: var(--or-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--or-tool-hover-bg, #f8fafc);
+  border-color: var(--or-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.ordering-printing > *:not(.ordering-print-host) { display: none !important; }

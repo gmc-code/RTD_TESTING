@@ -62,7 +62,9 @@ Options for the wordjumble directive
      - string
      - ``white``
      - | Visual background theme.
-       | Options are ``white`` or ``light``.
+       | Options are ``white`` (default), ``light``, ``dark``, ``auto`` (matches
+       | the computer's dark or light setting), ``ocean``, ``forest``, ``sunset``
+       | or ``contrast`` (black and white with strong colours, for projectors).
    * - ``:color:``
      - string
      - ``blue``
@@ -102,6 +104,7 @@ Options for the wordjumble directive
        | Students can still switch it off.
 
 | Minimum Scramble Rule: A minimum of 2 letters will always be jumbled per word.
+| New Jumble Each Time: The words are jumbled again each time the page is opened and each time "Reset" is pressed, so students get a different jumble on each attempt. (Without JavaScript, and when printed, the jumble made when the site was built is shown.)
 | Anti-Identity Guarantee: If a shuffle, using specified options produces the original word, it automatically retries. If it fails repeatedly, it falls back to a shuffle to ensure the word is never displayed unshuffled.
 | Dynamic Input Box Sizing: Text boxes automatically size themselves based on the character length of the target word.
 | Answer Verification: Click the "Check" button to validate entries. Incorrect entries reveal the correct spelling in green.
@@ -322,7 +325,7 @@ Example 8: Letter Tiles (:tiles:)
 
 | Uses ``:tiles:`` to show each word as a row of coloured letter tiles instead of a text box. Each letter has its own colour, which moves with it.
 | Click one tile, then another tile in the same word, to swap them. Or drag a tile to a new position (works with a mouse or a finger on a touch screen).
-| Click "Check" to mark each word: correct words get a green border and a tick, incorrect words show the right spelling. "Reset" puts the tiles back in their starting order.
+| Click "Check" to mark each word: correct words get a green border and a tick, incorrect words show the right spelling. "Reset" clears the marking and gives every word a new jumble.
 
 .. code-block:: rst
 
@@ -537,3 +540,26 @@ Example 12: Auto Feedback (:auto-feedback:)
     :auto-feedback:
 
     mitochondria nucleus
+
+----
+
+Colour themes
+-------------
+
+| Besides ``white`` and ``light``, ``:theme:`` accepts ``dark``, ``auto``, ``ocean``,
+| ``forest``, ``sunset`` and ``contrast``: the same colour themes as cloze, flashcards,
+| flashquiz and the other newer activities. With ``auto`` the activity is white, or dark
+| when the computer is set to dark mode. A dark activity always prints in white.
+| The ``dark`` theme:
+
+.. code-block:: rst
+
+    .. wordjumble::
+        :theme: dark
+
+        glucose photosynthesis
+
+.. wordjumble::
+    :theme: dark
+
+    glucose photosynthesis

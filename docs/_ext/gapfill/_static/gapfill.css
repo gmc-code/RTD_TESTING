@@ -28,14 +28,41 @@
   --gf-incorrect-bg: #fef2f2;
   --gf-incorrect-border: #ef4444;
   --gf-incorrect-text: #b91c1c;
+
+  /* Canvas, answer boxes, buttons and tool buttons (themes change these) */
+  --gf-bg: var(--gf-white-bg);
+  --gf-border: var(--gf-white-border);
+  --gf-text: var(--gf-white-text);
+  --gf-divider: var(--gf-white-divider);
+  --gf-instructions: #475569;
+  --gf-input-bg: #f8fafc;
+  --gf-input-border: #cbd5e1;
+  --gf-input-text: #0f172a;
+  --gf-input-focus-bg: #ffffff;
+  --gf-focus: #2563eb;
+  --gf-score-bg: #2563eb;
+  --gf-score-text: white;
+  --gf-score-disabled-bg: #94a3b8;
+  --gf-score-disabled-text: #f1f5f9;
+  --gf-reset-bg: #ffffff;
+  --gf-reset-text: #4b5563;
+  --gf-reset-border: #cbd5e1;
+  --gf-mid-bg: #fff7ed;
+  --gf-mid-border: #f59e0b;
+  --gf-mid-text: #9a3412;
+  --gf-tool-bg: #ffffff;
+  --gf-tool-text: #334155;
+  --gf-tool-border: #cbd5e1;
+  --gf-tool-hover-bg: #f8fafc;
+  --gf-tool-hover-border: #94a3b8;
 }
 
 /* ==========================================================================
    2. Component Base Structural Architecture (Default White Theme)
    ========================================================================== */
 .gapfill-block {
-  background-color: var(--gf-white-bg);
-  border: 1px solid var(--gf-white-border);
+  background-color: var(--gf-bg);
+  border: 1px solid var(--gf-border);
   padding: 0.8rem;
   margin-bottom: 0.8rem;
   border-radius: var(--gf-radius-lg);
@@ -47,7 +74,7 @@
   font-family: "Consolas", "Courier New", Courier, monospace;
   font-size: 1.05em;
   line-height: 2.2;
-  color: var(--gf-white-text);
+  color: var(--gf-text);
   margin: 0 0 1.5em 0;
   white-space: pre-wrap;
 }
@@ -63,10 +90,10 @@
   display: inline-block;
   padding: 0.2em 0.4em;
   font-size: 0.95em;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gf-input-border);
   border-radius: var(--gf-radius-sm);
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--gf-input-bg);
+  color: var(--gf-input-text);
   outline: none;
   cursor: pointer;
   transition: var(--gf-transition);
@@ -105,7 +132,7 @@
 .gapfill-instructions {
   font-weight: 600;
   font-size: 1 rem;
-  color: #475569;
+  color: var(--gf-instructions);
   margin-bottom: 1rem;
 }
 
@@ -113,20 +140,205 @@
    3. Light Theme Modifiers (`:option: theme: light`)
    ========================================================================== */
 .gapfill-block.theme-light {
-  background-color: var(--gf-light-bg) !important;
-  border-color: var(--gf-light-border) !important;
+  --gf-bg: var(--gf-light-bg);
+  --gf-border: var(--gf-light-border);
+  --gf-text: var(--gf-light-text);
+  --gf-divider: var(--gf-light-divider);
+  --gf-input-bg: #ffffff;
 }
 
-.gapfill-block.theme-light .gapfill-content {
-  color: var(--gf-light-text) !important;
+/* ---------- Themes ----------
+   white (default) and light: the original two.
+   dark, auto (follows the computer's dark/light setting), ocean, forest,
+   sunset and contrast: the same set as cloze, flashcards, flashquiz,
+   guessword and the other newer extensions, using their colours.
+   Right and wrong stay green and red in every theme. */
+
+/* Dark: the same navy as the other extensions' dark theme */
+.gapfill-block.theme-dark {
+  color-scheme: dark;
+  color: var(--gf-text);
+  --gf-bg: #0f1b2d;
+  --gf-border: #2a3f5f;
+  --gf-text: #e2e8f0;
+  --gf-divider: #2a3f5f;
+  --gf-instructions: #9fb3c8;
+  --gf-input-bg: #13233a;
+  --gf-input-border: #3b5272;
+  --gf-input-text: #ffffff;
+  --gf-input-focus-bg: #1b2e4a;
+  --gf-focus: #60a5fa;
+  --gf-correct-bg: #0f3324;
+  --gf-correct-border: #34c27a;
+  --gf-correct-text: #4ade80;
+  --gf-incorrect-bg: #3b1418;
+  --gf-incorrect-border: #ef5d5d;
+  --gf-incorrect-text: #f87171;
+  --gf-mid-bg: #3a2a0c;
+  --gf-mid-border: #f5a524;
+  --gf-mid-text: #fcd34d;
+  --gf-score-bg: #ffc93c;
+  --gf-score-text: #0f1b2d;
+  --gf-score-disabled-bg: #4b5563;
+  --gf-score-disabled-text: #cbd5e1;
+  --gf-reset-bg: rgba(255, 255, 255, 0.06);
+  --gf-reset-text: #ffffff;
+  --gf-reset-border: rgba(255, 255, 255, 0.18);
+  --gf-tool-bg: rgba(255, 255, 255, 0.06);
+  --gf-tool-text: #ffffff;
+  --gf-tool-border: rgba(255, 255, 255, 0.18);
+  --gf-tool-hover-bg: rgba(255, 255, 255, 0.16);
+  --gf-tool-hover-border: rgba(255, 255, 255, 0.35);
 }
 
-.gapfill-block.theme-light .gapfill-global-panel {
-  border-top-color: var(--gf-light-divider);
+/* Auto: white normally, dark when the computer is set to dark mode.
+   (The same values as the dark theme above.) */
+@media (prefers-color-scheme: dark) {
+  .gapfill-block.theme-auto {
+    color-scheme: dark;
+    color: var(--gf-text);
+    --gf-bg: #0f1b2d;
+    --gf-border: #2a3f5f;
+    --gf-text: #e2e8f0;
+    --gf-divider: #2a3f5f;
+    --gf-instructions: #9fb3c8;
+    --gf-input-bg: #13233a;
+    --gf-input-border: #3b5272;
+    --gf-input-text: #ffffff;
+    --gf-input-focus-bg: #1b2e4a;
+    --gf-focus: #60a5fa;
+    --gf-correct-bg: #0f3324;
+    --gf-correct-border: #34c27a;
+    --gf-correct-text: #4ade80;
+    --gf-incorrect-bg: #3b1418;
+    --gf-incorrect-border: #ef5d5d;
+    --gf-incorrect-text: #f87171;
+    --gf-mid-bg: #3a2a0c;
+    --gf-mid-border: #f5a524;
+    --gf-mid-text: #fcd34d;
+    --gf-score-bg: #ffc93c;
+    --gf-score-text: #0f1b2d;
+    --gf-score-disabled-bg: #4b5563;
+    --gf-score-disabled-text: #cbd5e1;
+    --gf-reset-bg: rgba(255, 255, 255, 0.06);
+    --gf-reset-text: #ffffff;
+    --gf-reset-border: rgba(255, 255, 255, 0.18);
+    --gf-tool-bg: rgba(255, 255, 255, 0.06);
+    --gf-tool-text: #ffffff;
+    --gf-tool-border: rgba(255, 255, 255, 0.18);
+    --gf-tool-hover-bg: rgba(255, 255, 255, 0.16);
+    --gf-tool-hover-border: rgba(255, 255, 255, 0.35);
+  }
 }
 
-.gapfill-block.theme-light .gapfill-input {
-  background-color: #ffffff;
+/* Ocean: a light canvas tinted teal */
+.gapfill-block.theme-ocean {
+  --gf-bg: #f4fbfb;
+  --gf-border: #a3e4d7;
+  --gf-divider: #a3e4d7;
+  --gf-instructions: #117864;
+  --gf-input-border: #a3e4d7;
+  --gf-focus: #138d90;
+  --gf-score-bg: #138d90;
+  --gf-reset-bg: #e8f6f3;
+  --gf-reset-border: #a3e4d7;
+}
+
+/* Forest: a light canvas tinted green */
+.gapfill-block.theme-forest {
+  --gf-bg: #f6faf2;
+  --gf-border: #c5e1a5;
+  --gf-divider: #c5e1a5;
+  --gf-instructions: #33691e;
+  --gf-input-border: #c5e1a5;
+  --gf-focus: #2e7d32;
+  --gf-score-bg: #2e7d32;
+  --gf-reset-bg: #eef3e6;
+  --gf-reset-border: #c5e1a5;
+}
+
+/* Sunset: a light canvas tinted orange */
+.gapfill-block.theme-sunset {
+  --gf-bg: #fffaf5;
+  --gf-border: #f9c9a5;
+  --gf-divider: #f9c9a5;
+  --gf-instructions: #a24408;
+  --gf-input-border: #f9c9a5;
+  --gf-focus: #c0510a;
+  --gf-score-bg: #c0510a;
+  --gf-reset-bg: #fbeee4;
+  --gf-reset-border: #f9c9a5;
+}
+
+/* High contrast: black and white with strong colours, for projectors */
+.gapfill-block.theme-contrast {
+  color: var(--gf-text);
+  --gf-bg: #ffffff;
+  --gf-border: #000000;
+  --gf-text: #000000;
+  --gf-divider: #000000;
+  --gf-instructions: #000000;
+  --gf-input-bg: #ffffff;
+  --gf-input-border: #000000;
+  --gf-input-text: #000000;
+  --gf-input-focus-bg: #ffffff;
+  --gf-focus: #0033cc;
+  --gf-correct-bg: #e6f4ea;
+  --gf-correct-border: #006b2e;
+  --gf-correct-text: #006b2e;
+  --gf-incorrect-bg: #fde8e8;
+  --gf-incorrect-border: #c00000;
+  --gf-incorrect-text: #c00000;
+  --gf-mid-text: #000000;
+  --gf-score-bg: #ffd400;
+  --gf-score-text: #000000;
+  --gf-reset-bg: #ffffff;
+  --gf-reset-text: #000000;
+  --gf-reset-border: #000000;
+  --gf-tool-text: #000000;
+  --gf-tool-border: #000000;
+}
+.gapfill-block.theme-contrast .gapfill-input, .gapfill-block.theme-contrast .gapfill-btn-score { border-width: 2px; border-style: solid; }
+
+/* Paper is white: a dark or auto question prints with the white theme's
+   colours, so the page isn't covered in ink. */
+@media print {
+  .gapfill-block.theme-dark,
+  .gapfill-block.theme-auto {
+    color-scheme: light;
+    color: inherit;
+    --gf-bg: var(--gf-white-bg);
+    --gf-border: var(--gf-white-border);
+    --gf-text: var(--gf-white-text);
+    --gf-divider: var(--gf-white-divider);
+    --gf-instructions: #475569;
+    --gf-input-bg: #f8fafc;
+    --gf-input-border: #cbd5e1;
+    --gf-input-text: #0f172a;
+    --gf-input-focus-bg: #ffffff;
+    --gf-focus: #2563eb;
+    --gf-correct-bg: #f0fdf4;
+    --gf-correct-border: #22c55e;
+    --gf-correct-text: #15803d;
+    --gf-incorrect-bg: #fef2f2;
+    --gf-incorrect-border: #ef4444;
+    --gf-incorrect-text: #b91c1c;
+    --gf-mid-bg: #fff7ed;
+    --gf-mid-border: #f59e0b;
+    --gf-mid-text: #9a3412;
+    --gf-score-bg: #2563eb;
+    --gf-score-text: white;
+    --gf-score-disabled-bg: #94a3b8;
+    --gf-score-disabled-text: #f1f5f9;
+    --gf-reset-bg: #ffffff;
+    --gf-reset-text: #4b5563;
+    --gf-reset-border: #cbd5e1;
+    --gf-tool-bg: #ffffff;
+    --gf-tool-text: #334155;
+    --gf-tool-border: #cbd5e1;
+    --gf-tool-hover-bg: #f8fafc;
+    --gf-tool-hover-border: #94a3b8;
+  }
 }
 
 /* ==========================================================================
@@ -138,7 +350,7 @@
   align-items: center;
   gap: 0.8em;
   margin-top: 1em;
-  border-top: 1px solid var(--gf-white-divider);
+  border-top: 1px solid var(--gf-divider);
   padding-top: 1em;
   transition: border-color 0.15s ease;
 }
@@ -161,14 +373,14 @@
 }
 
 .gapfill-btn-score {
-  background: #2563eb;
-  color: white;
+  background: var(--gf-score-bg);
+  color: var(--gf-score-text);
 }
 
 /* Disabled styling for the scoring button */
 .gapfill-btn-score:disabled {
-  background: #94a3b8 !important;
-  color: #f1f5f9 !important;
+  background: var(--gf-score-disabled-bg) !important;
+  color: var(--gf-score-disabled-text) !important;
   cursor: not-allowed !important;
   opacity: 0.65;
   transform: none !important;
@@ -176,9 +388,9 @@
 }
 
 .gapfill-btn-reset {
-  background: #ffffff;
-  color: #4b5563;
-  border: 1px solid #cbd5e1 !important;
+  background: var(--gf-reset-bg);
+  color: var(--gf-reset-text);
+  border: 1px solid var(--gf-reset-border) !important;
 }
 
 /* Score Panel Outputs */
@@ -198,9 +410,9 @@
 }
 
 .gapfill-output.medium {
-  background: #fff7ed !important;
-  border-color: #f59e0b !important;
-  color: #9a3412 !important;
+  background: var(--gf-mid-bg) !important;
+  border-color: var(--gf-mid-border) !important;
+  color: var(--gf-mid-text) !important;
 }
 
 .gapfill-output.low {
@@ -226,16 +438,16 @@
   font-weight: 600;
   line-height: 1.2;
   padding: 0.2rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gf-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--gf-tool-bg, #ffffff);
+  color: var(--gf-tool-text, #334155);
   cursor: pointer;
 }
 
 .gapfill-fs-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: var(--gf-tool-hover-bg, #f8fafc);
+  border-color: var(--gf-tool-hover-border, #94a3b8);
 }
 
 .gapfill-fs-btn:disabled {
@@ -264,7 +476,7 @@
 
 /* the block fills the screen and scrolls itself */
 .gapfill-is-fullscreen {
-  background-color: #ffffff;
+  background-color: var(--gf-bg, #ffffff);
 }
 
 .gapfill-block.gapfill-is-fullscreen {
@@ -315,13 +527,16 @@ html.rtd-fs-lock body {
   font-size: 0.9em;
   font-weight: 600;
   padding: 0.35rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gf-tool-border, #cbd5e1);
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--gf-tool-bg, #ffffff);
+  color: var(--gf-tool-text, #334155);
   cursor: pointer;
 }
-.quiz-btn-print.quiz-btn-print:hover { background: #f8fafc; border-color: #94a3b8; }
+.quiz-btn-print.quiz-btn-print:hover {
+  background: var(--gf-tool-hover-bg, #f8fafc);
+  border-color: var(--gf-tool-hover-border, #94a3b8);
+}
 @media print {
   .quiz-btn-print { display: none !important; }
   body.gapfill-printing > *:not(.gapfill-print-host) { display: none !important; }
