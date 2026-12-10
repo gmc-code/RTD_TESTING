@@ -105,12 +105,12 @@ A. When ``make html`` runs
 
 #. ``particles.py`` and ``chemchange.py`` each ask Sphinx to load atomcore
    in their own ``setup``. Sphinx loads it only once, however many ask.
-#. atomcore's ``setup`` (``atomcore.py`` lines 40–49) makes its ``_static``
+#. atomcore's ``setup`` (``atomcore.py`` lines 51–60) makes its ``_static``
    folder part of the website. The file to add, ``atomcore.js`` with
-   priority 400, is listed near the top of the file (lines 25–27).
+   priority 400, is listed near the top of the file (lines 30–32).
 #. Both extensions' Python import ``species.py`` to check that the particles
    in each directive are ones that can be drawn.
-#. Just before each page is saved, ``_add_page_assets`` (lines 30–37) adds
+#. Just before each page is saved, ``_add_page_assets`` (lines 41–48) adds
    ``atomcore.js`` if the page has a particles or chemchange block.
 
 B. When a student opens the page
@@ -148,7 +148,7 @@ Part 1 – The Python
 
 .. literalinclude:: /_ext/atomcore/atomcore.py
    :language: python
-   :lines: 15-37
+   :lines: 20-48
    :lineno-match:
 
 .. list-table::
@@ -157,24 +157,29 @@ Part 1 – The Python
 
    * - Lines
      - What happens
-   * - 19
+   * - 24
      - The loading priority. Sphinx adds script tags in order of priority,
        lowest first, and the default is 500. So 400 means ``atomcore.js``
        always loads **before** ``particles.js`` and the chemchange files.
-   * - 24
-     - **Two markers**, because atomcore serves two extensions.
-       ``particles-block`` is the class ``particles.py`` writes, and
-       ``cc-block`` is the class ``chemchange.py`` writes. atomcore writes
-       neither class itself: it looks for the classes the **other**
-       extensions write.
-   * - 25–27
+   * - 29
+     - **Two markers to start with**. ``particles-block`` is the class
+       ``particles.py`` writes, and ``cc-block`` is the class
+       ``chemchange.py`` writes. atomcore writes neither class itself: it
+       looks for the classes the **other** extensions write. It is a list
+       (square brackets), not a tuple, so more markers can be added to it.
+   * - 30–32
      - The one file to add, with ``priority=400`` as its extra setting. When
        ``_add_page_assets`` runs, ``**kwargs`` turns this into
        ``app.add_js_file('atomcore.js', priority=400)``. The comma after the
        entry matters: it makes this a tuple with one item, not just an item
        in brackets.
-   * - 30–37
-     - For every page, just before it is saved: if **either** marker is in
+   * - 35–38
+     - ``add_page_marker`` lets another extension add its own marker to the
+       list, so atomcore does not need to know about every extension.
+       ``balanceeq.py`` calls ``add_page_marker('beq-block')`` in its
+       ``setup``. The ``if`` stops the same marker being added twice.
+   * - 41–48
+     - For every page, just before it is saved: if **any** marker is in
        the page's HTML (``any`` needs only one match), add the listed files.
        This is the same block as in every extension, explained line by line
        in :doc:`speak_role_explained` (section 1.2).
@@ -193,22 +198,27 @@ Part 1 – The Python
      - ``chemchange.py``
      - ``.. changetype::``, ``.. changeevidence::``, ``.. reactiontype::``
        or ``.. massconservation::``
+   * - ``beq-block``
+     - ``balanceeq.py`` (added with ``add_page_marker``)
+     - a ``.. balanceeq::`` block
 
 .. important::
 
-   The markers must match the class names that ``particles.py`` and
-   ``chemchange.py`` write. If either extension's outer ``<div>`` were
+   The markers must match the class names that ``particles.py``,
+   ``chemchange.py`` and ``balanceeq.py`` write. If either extension's outer ``<div>`` were
    renamed, atomcore would stop being added to those pages. Their JavaScript
    would then fail, because ``window.AtomCore`` would not exist (the console
    shows an error saying ``window.AtomCore`` is undefined). If another
-   extension starts using atomcore, its marker must be added here too.
+   extension starts using atomcore, it calls ``add_page_marker`` with its
+   own marker in its ``setup`` (as ``balanceeq.py`` does), so this file
+   does not need to change.
 
 1.2 ``atomcore.py``: ``setup``
 ------------------------------
 
 .. literalinclude:: /_ext/atomcore/atomcore.py
    :language: python
-   :lines: 40-49
+   :lines: 51-60
    :lineno-match:
 
 .. list-table::
@@ -217,24 +227,31 @@ Part 1 – The Python
 
    * - Lines
      - What happens
-   * - 41–43
+   * - 52–54
      - Find this extension's ``_static`` folder and add it to
        ``html_static_path``, so ``atomcore.js`` is copied into the website.
-   * - 44
+   * - 55
      - Connect ``_add_page_assets`` to the event Sphinx fires for every page.
-   * - 45–49
+   * - 56–60
      - Tell Sphinx the version, and that parallel building is safe.
 
 There is no ``app.add_directive``, because atomcore has no directive. It is
-also **not** listed in ``conf.py``. Instead, ``particles.py`` and
-``chemchange.py`` each load it in their own ``setup``:
+also **not** listed in ``conf.py``. Instead, ``particles.py``,
+``chemchange.py`` and ``balanceeq.py`` each load it in their own ``setup``:
 
 .. code-block:: python
 
     app.setup_extension('atomcore.atomcore')
 
 ``setup_extension`` loads another extension. If it is already loaded,
-nothing happens, so either extension works with or without the other.
+nothing happens, so each extension works with or without the others.
+``balanceeq.py`` then imports ``add_page_marker`` and adds its marker:
+
+.. code-block:: python
+
+    app.setup_extension('atomcore.atomcore')
+    from atomcore.atomcore import add_page_marker
+    add_page_marker('beq-block')
 
 1.3 ``species.py``: the shared list of particles
 ------------------------------------------------

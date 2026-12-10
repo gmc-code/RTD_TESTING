@@ -69,6 +69,11 @@ extensions = [
     "chemchange",
     "periodictable",
     "dichotomouskey",
+    "tracetable",
+    "timeline",
+    "moonseasons",
+    "balanceeq",
+    "forces",
 ]
 
 # -- General -----------------------------------------------------------------

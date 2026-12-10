@@ -52,8 +52,13 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/chemchange.rst
     info/reactiontype.rst
     info/massconservation.rst
+    info/balanceeq.rst
     info/periodictable.rst
     info/dichotomouskey.rst
+    info/tracetable.rst
+    info/timeline.rst
+    info/moonseasons.rst
+    info/forces.rst
 
 
 
@@ -107,6 +112,15 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     :caption: css roles test:
 
     info/role_tests.rst
+
+
+.. toctree::
+    :maxdepth: 1
+    :caption: Tests:
+
+    info/questions_test.rst
+    info/coding_test.rst
+    info/science_test.rst
 
 
 .. toctree::
