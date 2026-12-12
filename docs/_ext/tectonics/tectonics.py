@@ -5,11 +5,16 @@ Modes:
     explorer  Boundary Explorer: switch between divergent, oceanic-continental
               convergent, continental-continental convergent, and transform
               boundaries with a time/speed slider showing subduction, trenches,
-              volcanic arcs, fold mountains, mid-ocean ridges, and earthquake
-              depth patterns.
-    diagnose  Predict & Diagnose: given a landform or earthquake/volcano
-              pattern, students select the plate motion arrows and boundary
-              type.
+              volcanic arcs, fold mountains, mid-ocean ridges, horizontal fault
+              offsets, and earthquake depth patterns.
+    diagnose  Predict & Diagnose:
+              - task: diagnose (default) — given a mystery site's landform,
+                earthquake depth profile, and volcanic clues, select the plate
+                motion arrows and boundary type, then reveal the real-world
+                location and cross-section.
+              - task: predict — given plate motion arrows and boundary setup,
+                predict the resulting landform, earthquake depth pattern, and
+                volcanic activity.
 
 Example:
     .. tectonics:: Plate Boundary Explorer
@@ -21,6 +26,12 @@ Example:
         :mode: diagnose
 
         scenario: diagnose-four
+
+    .. tectonics:: Predict the Geological Activity
+        :mode: diagnose
+        :task: predict
+
+        scenario: predict-all
 """
 
 import base64
@@ -33,7 +44,7 @@ from docutils.parsers.rst import directives
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 
-__version__ = "1.0"
+__version__ = "1.1"
 logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).parent / "_static"
 
@@ -100,8 +111,10 @@ VOLCANO_ALIASES = {
     "stratovolcano": "explosive",
 }
 
+ALLOWED_SPEEDS = (0.5, 1.0, 2.0, 4.0)
+
 # ---------------------------------------------------------------------------
-# Built-in Diagnose Cases (key -> metadata; detailed hints live in JS too)
+# Built-in Diagnose Cases (key -> metadata; real-world location revealed on solve)
 # ---------------------------------------------------------------------------
 
 CASES = {
@@ -121,7 +134,7 @@ CASES = {
         boundary="oceanic-continental",
         quakePattern="shallow-to-deep",
         volcanoes="explosive",
-        landform="A deep ocean trench sits just off the western coast of South America, parallel to a high chain of explosive volcanoes inland.",
+        landform="A deep ocean trench sits just off the western coast of a continent, parallel to a high chain of explosive volcanoes inland.",
         quakeText="Earthquakes start shallow near the trench and get progressively deeper (down to > 400 km) further inland.",
         volcanoText="Explosive volcanic arc inland from the trench, fed by magma rising above a sinking plate.",
         hint="Notice the trench and earthquakes getting deeper inland — that diagonal pattern traces a subducting plate.",
@@ -154,14 +167,14 @@ CASES = {
         boundary="transform",
         quakePattern="shallow",
         volcanoes="none",
-        landform="Matching rock bands on opposite sides of a major fault line in New Zealand's South Island have been displaced horizontally by roughly 480 km.",
+        landform="Matching rock bands on opposite sides of a major fault line on an island have been displaced horizontally by roughly 480 km.",
         quakeText="Major shallow earthquakes occur along the fault line whenever locked rock suddenly slips.",
         volcanoText="No volcanic arc along this section of the boundary.",
         hint="Look at the huge sideways (horizontal) offset of matching rocks and the shallow earthquakes.",
         explanation="The Alpine Fault is mainly a transform boundary where the Pacific and Australian plates grind past one another sideways, producing shallow earthquakes and dramatic horizontal displacement.",
     ),
     "japan-trench": dict(
-        label="Pacific Ring of Fire Trench",
+        label="Japan Trench (Pacific Ring of Fire)",
         boundary="oceanic-continental",
         quakePattern="shallow-to-deep",
         volcanoes="explosive",
@@ -187,7 +200,7 @@ CASES = {
         boundary="divergent",
         quakePattern="shallow",
         volcanoes="fissure",
-        landform="Fresh black basalt lava flows pour out of long cracks running across the island as the two halves move apart by about 2.5 cm each year.",
+        landform="Fresh black basalt lava flows pour out of long cracks running across a volcanic island as the two halves move apart by about 2.5 cm each year.",
         quakeText="Swarms of shallow earthquakes along the central rift zone.",
         volcanoText="Frequent effusive fissure eruptions building new basaltic crust.",
         hint="Two plates are moving apart at 2.5 cm per year and magma is filling the gap with fresh basalt.",
@@ -206,8 +219,8 @@ BANK = {
     "explorer-all": dict(
         mode="explorer",
         title="Plate boundary explorer",
-        text="Switch between the four plate boundary types and scrub or play time over millions of years. "
-             "Watch how plate motion shapes landforms, volcanism, and earthquake depth patterns.",
+        text="Switch between the four plate boundary types and scrub or play time over 20 million years. "
+             "Click the numbered feature pins on the diagram to inspect what is happening.",
         boundary="oceanic-continental",
         boundaries=list(BOUNDARY_ORDER),
     ),
@@ -246,23 +259,43 @@ BANK = {
     # ---- Diagnose ----
     "diagnose-four": dict(
         mode="diagnose",
-        title="Predict & diagnose: four plate boundaries",
-        text="Examine the landform, earthquake depth pattern, and volcanic activity for each location. "
-             "Choose the matching plate motion arrows and boundary type.",
+        task="diagnose",
+        title="Diagnose: four mystery plate boundaries",
+        text="Examine the landform, volcanic activity, and earthquake depth profile at each mystery site. "
+             "Choose the matching plate motion arrows and boundary type to reveal the real-world location.",
         cases=["mid-atlantic", "andes", "himalayas", "san-andreas"],
     ),
     "diagnose-earthquakes": dict(
         mode="diagnose",
+        task="diagnose",
         title="Earthquake & volcano detectives",
         text="Use the earthquake depth profile and volcanic clues to diagnose the plate motion and boundary "
-             "type at each site.",
+             "type at each mystery site.",
         cases=["japan-trench", "alpine-fault", "iceland", "himalayas"],
     ),
     "diagnose-landforms": dict(
         mode="diagnose",
+        task="diagnose",
         title="Landform detectives",
         text="Match each major landform and geological pattern to its plate motion arrows and boundary type.",
         cases=["east-african-rift", "andes", "himalayas", "san-andreas"],
+    ),
+    # ---- Predict ----
+    "predict-all": dict(
+        mode="diagnose",
+        task="predict",
+        title="Predict the landforms & geological activity",
+        text="Look at the plate types and motion arrows for each boundary. Predict the main landform, "
+             "earthquake depth pattern, and volcanic activity it will produce.",
+        boundaries=list(BOUNDARY_ORDER),
+    ),
+    "predict-convergent": dict(
+        mode="diagnose",
+        task="predict",
+        title="Predict: two types of convergent boundary",
+        text="Both boundaries involve plates moving together, yet they produce very different landforms "
+             "and hazards. Predict what happens at each one.",
+        boundaries=["oceanic-continental", "continental-continental"],
     ),
 }
 
@@ -276,6 +309,13 @@ MODE_ALIASES = {
     "predict-diagnose": "diagnose",
     "quiz": "diagnose",
     "challenge": "diagnose",
+}
+
+TASKS = ("diagnose", "predict")
+TASK_ALIASES = {
+    "identify": "diagnose",
+    "detective": "diagnose",
+    "forecast": "predict",
 }
 
 
@@ -349,6 +389,10 @@ def _num(text):
         return None
 
 
+def _nearest_speed(val):
+    return min(ALLOWED_SPEEDS, key=lambda s: abs(s - val))
+
+
 # ---------------------------------------------------------------------------
 # Node
 # ---------------------------------------------------------------------------
@@ -390,8 +434,11 @@ class TectonicsDirective(SphinxDirective):
     option_spec = {
         "title": directives.unchanged,
         "mode": choice(MODES, MODE_ALIASES),
+        "task": choice(TASKS, TASK_ALIASES),
         "no-hints": directives.flag,
         "no-solution": directives.flag,
+        "shuffle": directives.flag,
+        "show-location": directives.flag,
         "class": directives.class_option,
     }
 
@@ -405,6 +452,8 @@ class TectonicsDirective(SphinxDirective):
     def _load_bank(self, data, key):
         entry = BANK[key]
         data["mode"] = entry["mode"]
+        if "task" in entry:
+            data["task"] = entry["task"]
         data["title"] = entry["title"]
         data["text"] = entry.get("text", "")
         if "boundary" in entry:
@@ -417,6 +466,7 @@ class TectonicsDirective(SphinxDirective):
     def _read_content(self):
         data = {
             "mode": None,
+            "task": None,
             "title": "",
             "text": "",
             "goal": "",
@@ -476,9 +526,9 @@ class TectonicsDirective(SphinxDirective):
                     data["time"] = t
                 elif key == "speed":
                     s = _num(value)
-                    if s is None or not 0.25 <= s <= 4:
-                        raise TectonicsError("speed: needs a number from 0.25 to 4")
-                    data["speed"] = s
+                    if s is None or not 0.5 <= s <= 4:
+                        raise TectonicsError("speed: choose from 0.5, 1, 2 or 4")
+                    data["speed"] = _nearest_speed(s)
                 elif key == "labels":
                     data["showLabels"] = _bool_flag(value, "labels")
                 elif key == "convection":
@@ -591,12 +641,19 @@ class TectonicsDirective(SphinxDirective):
 
     def run(self):
         data = self._read_content()
+        task = self.options.get("task") or data["task"]
         mode = self.options.get("mode") or data["mode"]
         if not mode:
-            if data["cases"] or data["customClue"]:
+            if task in TASKS or data["cases"] or data["customClue"]:
                 mode = "diagnose"
             else:
                 mode = "explorer"
+
+        if mode == "explorer" and task:
+            self._warn(":task: %s only applies to diagnose mode - ignored.", task)
+            task = None
+        if mode == "diagnose" and not task:
+            task = "diagnose"
 
         title = (
             self.arguments[0]
@@ -607,10 +664,13 @@ class TectonicsDirective(SphinxDirective):
         config = {
             "title": title,
             "mode": mode,
+            "task": task,
             "text": data["text"],
             "goal": data["goal"],
             "hints": "no-hints" not in self.options,
             "noSolution": "no-solution" in self.options,
+            "shuffle": "shuffle" in self.options,
+            "showLocation": "show-location" in self.options,
         }
 
         if mode == "explorer":
@@ -629,6 +689,11 @@ class TectonicsDirective(SphinxDirective):
                     "showConvection": data["showConvection"],
                 }
             )
+        elif task == "predict":
+            boundaries = data["boundaries"] or list(BOUNDARY_ORDER)
+            if data["boundary"] and data["boundary"] not in boundaries:
+                boundaries.insert(0, data["boundary"])
+            config["boundaries"] = boundaries
         else:
             config["cases"] = self._build_diagnose_cases(data)
 
@@ -637,11 +702,12 @@ class TectonicsDirective(SphinxDirective):
         node["config"] = config
 
         fallback = nodes.container(classes=["tc-fallback"])
-        label = (
-            "Interactive plate boundary explorer"
-            if mode == "explorer"
-            else "Interactive plate tectonics predict and diagnose activity"
-        )
+        if mode == "explorer":
+            label = "Interactive plate boundary explorer"
+        elif task == "predict":
+            label = "Interactive plate tectonics prediction activity"
+        else:
+            label = "Interactive plate tectonics diagnose activity"
         fallback += nodes.paragraph(
             text=(title + ": " if title else "")
             + (data["text"] or label)

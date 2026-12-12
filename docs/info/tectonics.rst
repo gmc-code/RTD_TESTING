@@ -2,10 +2,11 @@
 Plate Boundaries & Geological Activity
 =================================================
 
-The ``tectonics`` directive creates interactive Year 7–8 plate tectonics simulations for the Victorian Curriculum v2.0 Earth and Space Sciences content on how plate motion explains global patterns of geological activity, landforms, and continental movement. It has two modes:
+The ``tectonics`` directive creates interactive Year 7–8 plate tectonics simulations for the Victorian Curriculum v2.0 Earth and Space Sciences content on how plate motion explains global patterns of geological activity, landforms, and continental movement. It supports three classroom workflows across two modes:
 
-* **explorer** — Boundary Explorer. Switch between **divergent**, **oceanic–continental convergent**, **continental–continental convergent**, and **transform** boundaries. A time slider (0–20 Ma) and Play/Pause speed control animate subduction, ocean trenches, volcanic arcs, fold mountains, mid-ocean ridges, seafloor spreading, horizontal fault offsets, and earthquake depth patterns (shallow, intermediate, and deep Wadati–Benioff zones).
-* **diagnose** — Predict & Diagnose. Given real-world or custom landform observations, volcanic activity, and an earthquake depth profile, students select the matching **plate motion arrows** and **plate boundary type**.
+* **explorer** — Boundary Explorer. Switch between **divergent**, **oceanic–continental convergent**, **continental–continental convergent**, and **transform** boundaries. A time slider (0–20 Ma) and Play/Pause speed control animate subduction, ocean trenches, volcanic arcs, fold mountains, mid-ocean ridges, seafloor spreading, horizontal fault offsets, and earthquake depth patterns (shallow, intermediate, and deep Wadati–Benioff zones). Includes a live geological narrative, quantitative displacement readout (``Ma`` and ``~km`` moved), and clickable numbered feature pins.
+* **diagnose** (``:task: diagnose``, default) — Blind Mystery Site Diagnosis. Given landform observations, volcanic activity, and an earthquake depth cross-section profile at an anonymous mystery site (``Site A``, ``Site B``…), students select the **plate motion arrows** and **plate boundary type**. Solving a site reveals its real-world location and an illustrated cross-section.
+* **diagnose** (``:task: predict``) — Forward Prediction. Given a boundary's plate types and motion arrows, students predict the **main landform**, **earthquake depth pattern**, and **volcanic activity** before seeing the cross-section reveal.
 
 The directive comes from the ``tectonics`` extension in ``_ext/tectonics``. Adding ``"tectonics"`` to ``extensions`` in ``conf.py`` makes it available.
 
@@ -27,6 +28,14 @@ Syntax & Options
         :mode: diagnose
 
         scenario: diagnose-four
+
+.. code-block:: rst
+
+    .. tectonics:: Optional title
+        :mode: diagnose
+        :task: predict
+
+        scenario: predict-all
 
 .. code-block:: rst
 
@@ -52,7 +61,11 @@ Instead of writing individual lines, a built-in scenario can be loaded with ``sc
    * - ``:mode:``
      - ``explorer``, ``diagnose``
      - ``explorer``
-     - Chooses the mode. If omitted, ``cases:`` or ``clue:`` automatically selects ``diagnose``.
+     - Chooses the mode. If omitted, ``:task:``, ``cases:``, or ``clue:`` automatically selects ``diagnose``.
+   * - ``:task:``
+     - ``diagnose``, ``predict``
+     - ``diagnose``
+     - Applies to ``diagnose`` mode. ``diagnose`` goes from evidence → plate motion & boundary; ``predict`` goes from plate setup → landform, earthquakes & volcanoes.
    * - ``:title:``
      - text
      - directive argument
@@ -60,11 +73,19 @@ Instead of writing individual lines, a built-in scenario can be loaded with ``sc
    * - ``:no-hints:``
      - flag
      - Off
-     - Hides the Hint button in ``diagnose`` mode (useful for assessments).
+     - Hides the Hint button and the collapsible Reference key in ``diagnose``/``predict`` mode (useful for assessments).
    * - ``:no-solution:``
      - flag
      - Off
-     - Hides the Show answer button in ``diagnose`` mode.
+     - Hides the Show answer button.
+   * - ``:shuffle:``
+     - flag
+     - Off
+     - Randomizes the order of mystery sites or predict boundaries on each page load.
+   * - ``:show-location:``
+     - flag
+     - Off
+     - Shows real-world location names before solving in ``diagnose`` mode (by default sites are labelled ``Site A``, ``Site B``… and revealed on solve).
    * - ``:class:``
      - class names
      - none
@@ -93,14 +114,14 @@ Instead of writing individual lines, a built-in scenario can be loaded with ``sc
      - explorer, diagnose
      - Starting boundary in ``explorer`` mode, or correct boundary for a custom ``diagnose`` case: ``divergent``, ``oceanic-continental``, ``continental-continental``, or ``transform``.
    * - ``boundaries:``
-     - explorer
-     - Comma-separated list of boundaries to include in the tab bar (default: all four).
+     - explorer, predict
+     - Comma-separated list of boundaries to include (default: all four).
    * - ``time:``
      - explorer
      - Starting elapsed time in millions of years, ``0`` to ``20`` (default ``8``).
    * - ``speed:``
      - explorer
-     - Starting playback speed multiplier, ``0.25`` to ``4`` (default ``1``).
+     - Starting playback speed multiplier: ``0.5``, ``1``, ``2``, or ``4`` (default ``1``).
    * - ``labels:``
      - explorer
      - ``on`` or ``off`` (default ``on``).
@@ -115,7 +136,7 @@ Instead of writing individual lines, a built-in scenario can be loaded with ``sc
      - Comma-separated list of built-in case keys (up to 8).
    * - ``location:``
      - diagnose
-     - Title/location name for a custom diagnose case.
+     - Real-world location name revealed when a custom diagnose case is solved.
    * - ``clue:``
      - diagnose
      - Landform and field observation text for a custom diagnose case.
@@ -142,22 +163,22 @@ Plate Boundaries Reference
      - Earthquake depths
      - Volcanism
    * - ``divergent``
-     - Moving apart
+     - Moving apart (~3 cm/yr)
      - Mid-ocean ridge, rift valley, new oceanic crust
      - Shallow (< 70 km)
      - Effusive fissure eruptions
    * - ``oceanic-continental``
-     - Moving together
+     - Moving together (~6 cm/yr)
      - Ocean trench, subduction zone, volcanic arc
      - Shallow → intermediate → deep (Wadati–Benioff zone)
      - Explosive volcanic arc
    * - ``continental-continental``
-     - Moving together
+     - Moving together (~5 cm/yr)
      - Fold mountains, folded strata, thickened crustal root
      - Shallow to intermediate (broad belt)
      - Rare or none
    * - ``transform``
-     - Sliding past
+     - Sliding past (~4 cm/yr)
      - Linear fault valley, horizontally offset rivers & rocks
      - Shallow (< 70 km)
      - None
@@ -167,6 +188,7 @@ Built-in Scenarios & Cases
 
 * **Explorer scenarios:** ``explorer-all``, ``subduction-focus``, ``collision-focus``, ``divergent-focus``, ``transform-focus``
 * **Diagnose scenarios:** ``diagnose-four``, ``diagnose-earthquakes``, ``diagnose-landforms``
+* **Predict scenarios:** ``predict-all``, ``predict-convergent``
 * **Diagnose cases:** ``mid-atlantic``, ``andes``, ``himalayas``, ``san-andreas``, ``alpine-fault``, ``japan-trench``, ``east-african-rift``, ``iceland``
 
 ----
@@ -207,8 +229,27 @@ Example 2: Focused Explorer (subduction over 20 million years)
 
 ----
 
-Example 3: Predict & Diagnose (four plate boundaries)
------------------------------------------------------
+Example 3: Predict Landforms & Hazards
+--------------------------------------
+
+.. code-block:: rst
+
+    .. tectonics::
+        :mode: diagnose
+        :task: predict
+
+        scenario: predict-all
+
+.. tectonics::
+    :mode: diagnose
+    :task: predict
+
+    scenario: predict-all
+
+----
+
+Example 4: Diagnose Mystery Sites (blind reveal + cross-section)
+----------------------------------------------------------------
 
 .. code-block:: rst
 
@@ -224,25 +265,31 @@ Example 3: Predict & Diagnose (four plate boundaries)
 
 ----
 
-Example 4: Predict & Diagnose (earthquake & volcano detectives)
----------------------------------------------------------------
+Example 5: Assessment Mode (shuffled, no hints or solution)
+-----------------------------------------------------------
 
 .. code-block:: rst
 
-    .. tectonics::
+    .. tectonics:: Earthquake & Volcano Assessment
         :mode: diagnose
+        :shuffle:
+        :no-hints:
+        :no-solution:
 
         scenario: diagnose-earthquakes
 
-.. tectonics::
+.. tectonics:: Earthquake & Volcano Assessment
     :mode: diagnose
+    :shuffle:
+    :no-hints:
+    :no-solution:
 
     scenario: diagnose-earthquakes
 
 ----
 
-Example 5: Custom Field Site (assessment mode)
-----------------------------------------------
+Example 6: Custom Field Site
+----------------------------
 
 .. code-block:: rst
 
@@ -275,4 +322,22 @@ Example 5: Custom Field Site (assessment mode)
 Use with activitygroup
 ----------------------
 
-Each widget fires the ``activitygroup:complete`` event when finished, so it can unlock follow-up questions inside an ``activitygroup``. In ``explorer`` mode the event fires once all enabled boundaries have been visited (or time passes 10 Ma in a single-boundary explorer); in ``diagnose`` mode it fires once all cases have been solved.
+Each widget fires the ``activitygroup:complete`` event when finished, so it can unlock follow-up questions inside an ``activitygroup``. In ``explorer`` mode the event fires once all enabled boundaries have been visited (or time passes 10 Ma in a single-boundary explorer); in ``diagnose`` and ``predict`` tasks it fires once all sites/boundaries have been solved.
+
+.. code-block:: rst
+
+    .. activitygroup::
+
+        .. tectonics::
+            :mode: diagnose
+
+            scenario: diagnose-four
+
+        .. multichoice::
+            :answer: 2
+
+            Which boundary produces deep earthquakes (> 300 km) along a Wadati–Benioff zone?
+
+            * Divergent
+            * Convergent (oceanic–continental)
+            * Transform

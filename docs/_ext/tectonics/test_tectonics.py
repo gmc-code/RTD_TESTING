@@ -43,6 +43,8 @@ class TectonicsTests(unittest.TestCase):
         for name, entry in tc.BANK.items():
             with self.subTest(scenario=name):
                 self.assertIn(entry["mode"], tc.MODES)
+                if "task" in entry:
+                    self.assertIn(entry["task"], tc.TASKS)
                 if "boundary" in entry:
                     self.assertIn(entry["boundary"], tc.BOUNDARIES)
                 if "boundaries" in entry:
@@ -58,6 +60,12 @@ class TectonicsTests(unittest.TestCase):
         self.assertEqual(tc.boundary_key("fold-mountains"), "continental-continental")
         self.assertEqual(tc.boundary_key("mid-ocean-ridge"), "divergent")
         self.assertEqual(tc.boundary_key("strike-slip"), "transform")
+
+    def test_nearest_speed(self):
+        self.assertEqual(tc._nearest_speed(0.5), 0.5)
+        self.assertEqual(tc._nearest_speed(1.2), 1.0)
+        self.assertEqual(tc._nearest_speed(2.4), 2.0)
+        self.assertEqual(tc._nearest_speed(3.8), 4.0)
 
 
 if __name__ == "__main__":
