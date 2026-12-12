@@ -76,6 +76,7 @@ extensions = [
     "forces",
     "energy",
     "rockcycle",
+    "tectonics",
 ]
 
 # -- General -----------------------------------------------------------------

@@ -267,6 +267,8 @@ def parse_start(text):
     key = rock_key(" ".join(rest), allow_states=True)
     if key in ROCKS:
         comp = ROCKS[key][2]
+    elif key == "sediment":
+        comp = "felsic"
     return key, comp or "felsic"
 
 
@@ -485,7 +487,9 @@ class RockCycleDirective(SphinxDirective):
                     self._warn("goal task needs a target: line (e.g. target: marble) - using explore.")
                     task = "explore"
                 elif target == data["start"]:
-                    self._warn("target: is the same as start: - choose a different rock.")
+                    self._warn("target: is the same as start: - using explore.")
+                    task = "explore"
+                    target = None
                 elif target in MAFIC_ROCKS and data["startComp"] == "felsic":
                     self._warn(
                         "target %s is a mafic rock, which can only form from mafic magma; it "
@@ -564,6 +568,8 @@ class RockCycleDirective(SphinxDirective):
 
 # ---------------------------------------------------------------------------
 # Page assets (added only on pages that use .. rockcycle::)
+# Sphinx (3.5+) restores its CSS/JS list after each page, so adding the files in
+# html-page-context affects that page only, including in parallel builds.
 # ---------------------------------------------------------------------------
 
 _PAGE_MARKERS = ("rc-block",)

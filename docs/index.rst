@@ -61,6 +61,7 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/forces.rst
     info/energy.rst
     info/rockcycle.rst
+    info/tectonics.rst
 
 
 

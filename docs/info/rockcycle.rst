@@ -8,7 +8,7 @@ The ``rockcycle`` directive creates interactive Year 7–9 geology simulations f
 * **cooling** — Magma Cooling Lab. A slider sets the cooling rate, from lava chilled in the sea to magma in a chamber kilometres underground. A magnified view shows crystals nucleating and growing live, giving glassy, fine-grained (extrusive) or coarse-grained (intrusive) rock. Kept samples are plotted on a cooling time vs crystal size graph. Supports **explore** and **goal** tasks.
 * **rockid** — Virtual Rock ID Lab. Unknown samples are inspected and tested (hand lens, layers, fossils, Mohs scratch test, dilute acid, float test) and then classified. Supports **type** (igneous, sedimentary or metamorphic) and **name** tasks.
 
-The directive comes from the ``rockcycle`` extension in ``_ext\rockcycle``. Adding ``"rockcycle"`` to ``extensions`` in ``conf.py`` makes it available.
+The directive comes from the ``rockcycle`` extension in ``_ext/rockcycle``. Adding ``"rockcycle"`` to ``extensions`` in ``conf.py`` makes it available.
 
 ----
 
@@ -63,10 +63,14 @@ Instead of writing the lines, a built-in scenario can be loaded with ``scenario:
      - ``explore``, ``goal`` (sandbox, cooling); ``type``, ``name`` (rockid)
      - ``goal`` if a ``target:`` is given, otherwise ``explore``; ``type`` for rockid
      - ``explore`` is free play. ``goal`` asks for a target rock to be made. ``type`` asks for igneous, sedimentary or metamorphic; ``name`` also asks for the rock's name.
+   * - ``:title:``
+     - text
+     - directive argument
+     - Alternative way to set the widget title (overrides a ``scenario:`` title).
    * - ``:no-hints:``
      - flag
      - Off
-     - Hides the Hint button (e.g. for assessments).
+     - Hides the Hint button (and the Rock ID key in ``rockid`` mode; useful for assessments).
    * - ``:no-solution:``
      - flag
      - Off
@@ -86,6 +90,9 @@ Instead of writing the lines, a built-in scenario can be loaded with ``scenario:
    * - ``scenario:``
      - all
      - Loads a built-in scenario.
+   * - ``title:``
+     - all
+     - Sets or replaces the widget title.
    * - ``text:``
      - all
      - Introduction shown under the title.
@@ -126,10 +133,10 @@ Rocks
      - Notes
    * - Igneous
      - ``granite``, ``microgranite``, ``rhyolite``, ``obsidian``, ``pumice`` (felsic); ``gabbro``, ``dolerite``, ``basalt``, ``scoria`` (mafic)
-     - Felsic = light, silica-rich. Mafic = dark, iron- and magnesium-rich.
+     - Felsic = light, silica-rich. Mafic = dark, iron- and magnesium-rich. Aliases: ``diabase`` (dolerite), ``volcanic-glass`` (obsidian).
    * - Sedimentary
      - ``sandstone``, ``shale``, ``conglomerate``, ``limestone``
-     - ``mudstone`` is accepted for ``shale``.
+     - ``mudstone`` and ``claystone`` are accepted for ``shale``.
    * - Metamorphic
      - ``slate``, ``schist``, ``gneiss``, ``marble``, ``quartzite``
      - Shale → slate → schist → gneiss with increasing heat & pressure.
@@ -167,12 +174,12 @@ Rock Cycle Sandbox
      - Sandstone → quartzite, shale → slate → schist → gneiss, limestone → marble, granite → gneiss, basalt → schist.
    * - Melting
      - any solid rock
-     - Magma. Basalt, gabbro, dolerite and scoria give mafic magma; all other rocks give felsic magma.
+     - Magma. Mafic igneous rocks (basalt, gabbro, dolerite, scoria) — and metamorphic rocks formed from them — give mafic magma; all other rocks give felsic magma.
    * - Cooling & crystallising
      - magma
      - A choice of setting, from chilled lava (obsidian, pumice) to a deep magma chamber (granite, gabbro).
 
-Because melted crust gives felsic magma, mafic rocks such as basalt can only be made from a mafic start. A build warning appears if a sandbox ``target:`` cannot be reached from its ``start:``. The Check button reports whether the pathway used was the shortest possible, and Show answer animates one shortest pathway.
+Because melted continental/sedimentary crust gives felsic magma, mafic rocks such as basalt can only be made from a mafic start (a mafic rock or mafic magma). Hovering a process button highlights the matching arrow on the diagram, and clicking a valid arrow applies that process. A build warning appears if a sandbox ``target:`` cannot be reached from its ``start:``. The Check button reports whether the pathway used was the shortest possible, and Show answer animates one shortest pathway.
 
 Magma Cooling Lab
 ^^^^^^^^^^^^^^^^^
@@ -187,27 +194,27 @@ Magma Cooling Lab
      - Felsic / mafic rock
    * - 0–7
      - Lava chilled almost instantly
-     - minutes
+     - about 1 to 35 minutes
      - obsidian / glassy basalt
    * - 8–44
      - Lava flow at the surface (extrusive)
-     - hours to weeks
+     - about 1 hour to 7 years
      - rhyolite / basalt (pumice / scoria with gas)
    * - 45–67
      - Dyke or sill a few hundred metres down
-     - hundreds to thousands of years
+     - about 10 to 7,000 years
      - microgranite / dolerite
    * - 68–100
      - Magma chamber kilometres down (intrusive)
-     - thousands to a million years
+     - about 10,000 to 1 million years
      - granite / gabbro
 
-The magnified view is 20 mm across. Nuclei appear and grow until the crystals meet: fast cooling gives many tiny crystals (or no time for crystals at all — glass), while slow cooling gives a few large crystals. Gas bubbles only form near the surface, where the pressure is low.
+The magnified view is 20 mm across. Nuclei appear and grow until the crystals meet: fast cooling gives many tiny crystals (or no time for crystals at all — glass), while slow cooling gives a few large crystals. Gas bubbles only form near the surface, where the pressure is low. Up to 6 samples can be kept, clicked to reload their settings, or removed individually with ``×``.
 
 Virtual Rock ID Lab
 ^^^^^^^^^^^^^^^^^^^
 
-The scratch test uses a fingernail (2.5), a copper coin (3.5) and a steel nail (5.5) on the Mohs scale. Values are typical for each rock as a whole. Pairs that are hard to tell apart (limestone/marble, sandstone/quartzite, shale/slate, granite/gneiss, basalt/slate) can each be separated by at least one test.
+The scratch test uses a fingernail (2.5), a copper coin (3.5) and a steel nail (5.5) on the Mohs scale. Values are typical for each rock as a whole. Pairs that are hard to tell apart (limestone/marble, sandstone/quartzite, shale/slate, granite/gneiss, basalt/slate) can each be separated by at least one test. Students can toggle a **Rock ID key** (hidden when ``:no-hints:`` is set; in the ``name`` task it gives clues only, without rock names) and use **Compare** to view two samples and their observations side by side.
 
 ----
 

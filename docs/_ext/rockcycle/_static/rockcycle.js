@@ -46,6 +46,7 @@
   }
 
   function addFullscreen(root, bar) {
+    if (!document.fullscreenEnabled || !root.requestFullscreen) return;
     const fsBtn = btn("⛶ Full screen", "rc-btn-ghost");
     fsBtn.addEventListener("click", () => {
       if (document.fullscreenElement === root) {
@@ -63,9 +64,21 @@
   }
 
   function setFeedback(el, kind, text) {
+    if (!el.hasAttribute("role")) {
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+    }
     el.className = "rc-feedback" + (kind ? " rc-fb-" + kind : "");
     el.textContent = text || "";
     el.style.display = text ? "" : "none";
+  }
+
+  function debounce(fn, wait) {
+    let t = null;
+    return function () {
+      if (t) clearTimeout(t);
+      t = setTimeout(() => { t = null; fn(); }, wait);
+    };
   }
 
   function header(root, config) {
@@ -774,17 +787,17 @@
 
   const COOL_CHOICES = {
     felsic: [
-      { id: "glass", label: "Lava is chilled almost instantly (seconds to hours)", rock: "obsidian", time: "seconds to hours" },
-      { id: "gas", label: "Gas-rich lava froths up and is chilled almost instantly", rock: "pumice", time: "seconds to minutes" },
-      { id: "surface", label: "Lava cools quickly at the surface (days to weeks)", rock: "rhyolite", time: "days to weeks" },
-      { id: "shallow", label: "Magma cools in a dyke or sill a few hundred metres down", rock: "microgranite", time: "hundreds to thousands of years" },
-      { id: "deep", label: "Magma cools very slowly in a chamber kilometres underground", rock: "granite", time: "tens of thousands to millions of years" },
+      { id: "glass", label: "Lava is chilled almost instantly (minutes)", rock: "obsidian", time: "minutes to an hour" },
+      { id: "gas", label: "Gas-rich lava froths up and is chilled almost instantly", rock: "pumice", time: "minutes to an hour" },
+      { id: "surface", label: "Lava cools quickly at the surface (hours to years)", rock: "rhyolite", time: "hours to a few years" },
+      { id: "shallow", label: "Magma cools in a dyke or sill a few hundred metres down", rock: "microgranite", time: "tens to thousands of years" },
+      { id: "deep", label: "Magma cools very slowly in a chamber kilometres underground", rock: "granite", time: "tens of thousands to a million years" },
     ],
     mafic: [
-      { id: "gas", label: "Gas-rich lava cools quickly at the surface, trapping bubbles", rock: "scoria", time: "minutes to days" },
-      { id: "surface", label: "Lava cools quickly at the surface (days to weeks)", rock: "basalt", time: "days to weeks" },
-      { id: "shallow", label: "Magma cools in a dyke or sill a few hundred metres down", rock: "dolerite", time: "hundreds to thousands of years" },
-      { id: "deep", label: "Magma cools very slowly in a chamber kilometres underground", rock: "gabbro", time: "tens of thousands to millions of years" },
+      { id: "gas", label: "Gas-rich lava cools quickly at the surface, trapping bubbles", rock: "scoria", time: "hours to days" },
+      { id: "surface", label: "Lava cools quickly at the surface (hours to years)", rock: "basalt", time: "hours to a few years" },
+      { id: "shallow", label: "Magma cools in a dyke or sill a few hundred metres down", rock: "dolerite", time: "tens to thousands of years" },
+      { id: "deep", label: "Magma cools very slowly in a chamber kilometres underground", rock: "gabbro", time: "tens of thousands to a million years" },
     ],
   };
 
@@ -967,6 +980,12 @@
     }
 
     let state = { cur: start, steps: [], showAll: false, answered: false, busy: false };
+    let ansTimer = null;
+    let hoverProc = null;
+    function cancelAns() {
+      if (ansTimer) { clearTimeout(ansTimer); ansTimer = null; }
+      state.busy = false;
+    }
 
     // --- Diagram
     const diagWrap = htmlEl("div", "rc-stage-wrap rc-sb-diagram");
@@ -988,13 +1007,18 @@
     EDGES.forEach(e => {
       const g = edgeGeometry(e);
       const path = svgEl("path", { d: g.d, class: "rc-edge", fill: "none" }, edgeLayer);
-      const title = svgEl("title", {}, path);
+      svgEl("title", {}, path).textContent = EDGE_LABEL[e.proc];
+      const hit = svgEl("path", { d: g.d, class: "rc-edge-hit", fill: "none" }, edgeLayer);
+      const title = svgEl("title", {}, hit);
       title.textContent = EDGE_LABEL[e.proc];
+      hit.addEventListener("click", () => {
+        if (NODE_CODE[typeOf(state.cur.key)] === e.from) doProcess(e.proc);
+      });
       const lg = svgEl("g", { class: "rc-edge-label" }, labelLayer);
       const txt = svgEl("text", { x: g.lx, y: g.ly, "text-anchor": "middle", "dominant-baseline": "middle" }, lg);
       txt.textContent = EDGE_LABEL[e.proc];
       const badge = svgEl("text", { x: g.lx, y: g.ly + 14, "text-anchor": "middle", class: "rc-edge-steps" }, lg);
-      edgeEls[e.id] = { e, path, lg, txt, badge };
+      edgeEls[e.id] = { e, path, hit, lg, txt, badge };
     });
 
     const nodeEls = {};
@@ -1038,6 +1062,10 @@
       b.style.setProperty("--rc-proc", p.colour);
       b.append(htmlEl("span", "rc-proc-icon", p.icon), document.createTextNode(p.label));
       b.addEventListener("click", () => doProcess(p.id));
+      b.addEventListener("mouseenter", () => { hoverProc = p.id; renderEdges(); });
+      b.addEventListener("mouseleave", () => { if (hoverProc === p.id) { hoverProc = null; renderEdges(); } });
+      b.addEventListener("focus", () => { hoverProc = p.id; renderEdges(); });
+      b.addEventListener("blur", () => { if (hoverProc === p.id) { hoverProc = null; renderEdges(); } });
       procBtns[p.id] = b;
       procBar.appendChild(b);
     });
@@ -1046,7 +1074,8 @@
     layout.appendChild(logWrap);
     const logHead = htmlEl("div", "rc-log-head", "Pathway");
     const logList = htmlEl("ol", "rc-log");
-    logWrap.append(logHead, logList);
+    const logSummary = htmlEl("div", "rc-log-summary");
+    logWrap.append(logHead, logList, logSummary);
 
     // --- Controls
     const controls = htmlEl("div", "rc-controls");
@@ -1073,24 +1102,32 @@
       return set;
     }
 
-    function render() {
-      const cur = state.cur;
-      const curCode = NODE_CODE[typeOf(cur.key)];
+    function renderEdges() {
+      const curCode = NODE_CODE[typeOf(state.cur.key)];
       const lastEdge = state.steps.length ? state.steps[state.steps.length - 1].edge : null;
-      // Edges
       Object.values(edgeEls).forEach(el => {
         const nums = [];
         state.steps.forEach((s, i) => { if (s.edge === el.e.id) nums.push(i + 1); });
         const used = nums.length > 0;
+        const canClick = el.e.from === curCode && !state.busy;
+        const isHover = canClick && hoverProc === el.e.proc;
         const p = PROC[el.e.proc];
-        el.path.setAttribute("class", "rc-edge" + (used ? " rc-edge-used" : "") + (el.e.id === lastEdge ? " rc-edge-last" : ""));
-        el.path.setAttribute("stroke", used ? p.colour : "#cbd5e1");
-        el.path.setAttribute("marker-end", "url(#" + (used ? arrowIds[p.id] : arrowIds.idle) + ")");
-        el.lg.style.display = used || state.showAll ? "" : "none";
-        el.txt.setAttribute("fill", used ? p.colour : "#64748b");
+        el.path.setAttribute("class", "rc-edge" + (used ? " rc-edge-used" : "") + (el.e.id === lastEdge ? " rc-edge-last" : "") + (isHover ? " rc-edge-hover" : ""));
+        el.path.setAttribute("stroke", used || isHover ? p.colour : "#cbd5e1");
+        el.path.setAttribute("marker-end", "url(#" + (used || isHover ? arrowIds[p.id] : arrowIds.idle) + ")");
+        el.hit.style.cursor = canClick ? "pointer" : "default";
+        el.hit.style.pointerEvents = canClick ? "stroke" : "none";
+        el.lg.style.display = used || state.showAll || isHover ? "" : "none";
+        el.txt.setAttribute("fill", used || isHover ? p.colour : "#64748b");
         el.badge.textContent = used ? "step " + nums.join(", ") : "";
         el.badge.setAttribute("fill", p.colour);
       });
+    }
+
+    function render() {
+      const cur = state.cur;
+      const curCode = NODE_CODE[typeOf(cur.key)];
+      renderEdges();
       // Nodes
       Object.keys(nodeEls).forEach(code => {
         const el = nodeEls[code];
@@ -1113,6 +1150,11 @@
       if (ROCKS[cur.key] && ROCKS[cur.key].setting) {
         specType.appendChild(htmlEl("span", "rc-spec-setting", ROCKS[cur.key].setting));
       }
+      const curType = typeOf(cur.key);
+      if (curType === "igneous" || curType === "magma" || (curType === "metamorphic" && cur.comp === "mafic")) {
+        const compVal = curType === "igneous" ? ROCKS[cur.key].comp : cur.comp;
+        specType.appendChild(htmlEl("span", "rc-spec-comp rc-comp-" + compVal, compVal));
+      }
       if (cur.key === "magma") {
         specDesc.textContent = "Molten rock deep underground. " + (cur.comp === "mafic"
           ? "Mafic magma is runny, very hot (about 1200 °C) and rich in iron and magnesium."
@@ -1128,7 +1170,7 @@
       // Log
       logList.textContent = "";
       if (!state.steps.length) {
-        const li = htmlEl("li", "rc-log-empty", "Start: " + stateName(start) + ". Choose a process below.");
+        const li = htmlEl("li", "rc-log-empty", "Start: " + stateName(start) + ". Choose a process above.");
         logList.appendChild(li);
       }
       state.steps.forEach(s => {
@@ -1144,11 +1186,11 @@
         logList.appendChild(li);
       });
       const vt = visitedTypes();
-      const sum = htmlEl("div", "rc-log-summary");
-      sum.textContent = "Steps: " + state.steps.length + "  ·  Rock types visited: " +
+      logSummary.textContent = "Steps: " + state.steps.length + "  ·  Rock types visited: " +
         TYPE_ORDER.map(t => (vt.has(t) ? "✓ " : "○ ") + TYPE_INFO[t].label).join("   ");
-      logList.appendChild(sum);
       btnUndo.disabled = !state.steps.length || state.busy;
+      if (btnCheck) btnCheck.disabled = state.busy;
+      if (btnAns) btnAns.disabled = state.busy;
       btnLabels.textContent = state.showAll ? "Hide unused processes" : "Show all processes";
       Object.values(procBtns).forEach(b => { b.disabled = state.busy; });
     }
@@ -1211,6 +1253,7 @@
     }
 
     btnUndo.addEventListener("click", () => {
+      cancelAns();
       if (!state.steps.length) return;
       const last = state.steps.pop();
       state.cur = last.prev;
@@ -1219,6 +1262,7 @@
       render();
     });
     btnReset.addEventListener("click", () => {
+      cancelAns();
       state = { cur: start, steps: [], showAll: state.showAll, answered: false, busy: false };
       hideChoices();
       root.classList.remove("rc-right", "rc-wrong", "rc-answered");
@@ -1263,13 +1307,16 @@
     }
     if (btnAns) {
       btnAns.addEventListener("click", () => {
+        if (state.busy) return;
         const path = shortestPath(start, target);
         if (!path) return;
+        cancelAns();
         state = { cur: start, steps: [], showAll: state.showAll, answered: true, busy: true };
         hideChoices();
         render();
         let i = 0;
         const next = () => {
+          ansTimer = null;
           if (i >= path.length) {
             state.busy = false;
             render();
@@ -1283,14 +1330,14 @@
           state.busy = true;
           render();
           i++;
-          setTimeout(next, 700);
+          ansTimer = setTimeout(next, 700);
         };
-        setTimeout(next, 300);
+        ansTimer = setTimeout(next, 300);
       });
     }
 
     render();
-    window.addEventListener("resize", () => { if (!state.busy) render(); });
+    window.addEventListener("resize", debounce(() => { if (!state.busy) render(); }, 150));
   }
 
   /* =====================================================================
@@ -1314,7 +1361,18 @@
     ],
   };
 
-  function coolYears(s) { return Math.pow(10, -5.7 + (s / 100) * 11.7); }
+  // Slider position -> cooling time (years). Piecewise on a log scale so each
+  // band has a realistic time range:
+  //   0 = 1 minute, 8 = 1 hour (chilled lava ends), 45 = 10 years (lava flows end),
+  //   68 = 10 000 years (dykes and sills end), 100 = 1 million years (magma chamber).
+  const COOL_KNOTS = [[0, Math.log10(1 / 525960)], [8, Math.log10(1 / 8766)], [45, 1], [68, 4], [100, 6]];
+  function coolYears(s) {
+    for (let i = 1; i < COOL_KNOTS.length; i++) {
+      const a = COOL_KNOTS[i - 1], b = COOL_KNOTS[i];
+      if (s <= b[0]) return Math.pow(10, a[1] + ((s - a[0]) / (b[0] - a[0])) * (b[1] - a[1]));
+    }
+    return 1e6;
+  }
 
   function fmtTime(y) {
     const round = v => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString("en-AU");
@@ -1325,7 +1383,7 @@
     const days = hrs / 24;
     if (days < 60) return "about " + round(days) + " days";
     if (y < 1) return "about " + round(y * 12) + " months";
-    if (y < 1e6) return "about " + Math.round(y).toLocaleString("en-AU") + " years";
+    if (y < 1e6) return "about " + Number(y.toPrecision(2)).toLocaleString("en-AU") + " years";
     return "about " + round(y / 1e6) + " million years";
   }
 
@@ -1447,7 +1505,7 @@
         if ((owner[i + 1] >= 0 && owner[i + 1] !== o) || (owner[i + W] >= 0 && owner[i + W] !== o)) edge[i] = 1;
       }
     }
-    return { owner, arrival, seeds, edge, sizeMm, glassFrac: glass / solid, crystals: nC, useGas };
+    return { owner, arrival, seeds, edge, sizeMm, glassFrac: glass / Math.max(1, solid), crystals: nC, useGas };
   }
 
   function mountCooling(root, config) {
@@ -1468,7 +1526,7 @@
     const xsWrap = htmlEl("div", "rc-stage-wrap rc-cl-xs");
     layout.appendChild(xsWrap);
     xsWrap.appendChild(htmlEl("div", "rc-panel-head", "Where the magma cools"));
-    const xs = svgEl("svg", { viewBox: "0 0 360 300", class: "rc-svg" }, xsWrap);
+    const xs = svgEl("svg", { viewBox: "0 0 360 300", class: "rc-svg", role: "img", "aria-label": "Volcanic cross-section showing magma cooling depth" }, xsWrap);
     svgEl("rect", { x: 0, y: 0, width: 360, height: 300, fill: "#a8875f" }, xs);
     svgEl("rect", { x: 0, y: 0, width: 360, height: 96, fill: "#dbeafe" }, xs);
     svgEl("path", { d: "M 300 96 L 360 96 L 360 120 L 312 120 Z", fill: "#60a5fa" }, xs);
@@ -1491,7 +1549,7 @@
     const marker = svgEl("g", {}, xs);
     svgEl("circle", { r: 13, fill: "rgba(255,255,255,0.35)", class: "rc-xs-pulse" }, marker);
     svgEl("circle", { r: 7, fill: "#fde047", stroke: "#111827", "stroke-width": 2 }, marker);
-    const PATH = [[0, 328, 104], [8, 300, 96], [25, 250, 92], [42, 165, 56], [50, 150, 110], [56, 200, 152], [64, 245, 151], [70, 150, 200], [85, 150, 245], [100, 150, 262]];
+    const PATH = [[0, 328, 104], [8, 300, 96], [25, 250, 92], [42, 165, 56], [48, 150, 110], [54, 150, 152], [61, 235, 151], [67, 150, 155], [75, 150, 210], [88, 150, 245], [100, 150, 262]];
     function markerPos(s) {
       for (let i = 1; i < PATH.length; i++) {
         if (s <= PATH[i][0]) {
@@ -1586,9 +1644,9 @@
     const graphWrap = htmlEl("div", "rc-stage-wrap rc-cl-graph");
     trayWrap.append(tray, graphWrap);
     graphWrap.appendChild(htmlEl("div", "rc-panel-head", "Cooling time vs crystal size (kept samples)"));
-    const graph = svgEl("svg", { viewBox: "0 0 380 220", class: "rc-svg" }, graphWrap);
+    const graph = svgEl("svg", { viewBox: "0 0 380 220", class: "rc-svg", role: "img", "aria-label": "Graph of cooling time versus crystal size" }, graphWrap);
 
-    const GX0 = 52, GX1 = 368, GY0 = 182, GY1 = 14, LOGMIN = -5.7, LOGMAX = 6, YMAX = 6;
+    const GX0 = 52, GX1 = 368, GY0 = 182, GY1 = 14, LOGMIN = -5.75, LOGMAX = 6, YMAX = 8;
     const gx = lg => GX0 + ((lg - LOGMIN) / (LOGMAX - LOGMIN)) * (GX1 - GX0);
     const gy = mm => GY0 - (Math.min(mm, YMAX) / YMAX) * (GY0 - GY1);
     function drawGraph() {
@@ -1611,7 +1669,9 @@
       kept.forEach((k, i) => {
         const x = gx(Math.log10(coolYears(k.s))), y = gy(k.sizeMm);
         svgEl("circle", { cx: x, cy: y, r: 6, fill: k.comp === "mafic" ? "#334155" : "#f9a8d4", stroke: "#111827", "stroke-width": 1.5 }, graph);
-        const t = svgEl("text", { x: x, y: i % 2 ? y + 18 : y - 10, class: "rc-g-pt", "text-anchor": "middle" }, graph);
+        const labelY = y > GY0 - 20 ? y - 10 : (y < GY1 + 20 ? y + 18 : (i % 2 ? y + 18 : y - 10));
+        const labelX = Math.max(GX0 + 28, Math.min(GX1 - 28, x));
+        const t = svgEl("text", { x: labelX, y: labelY, class: "rc-g-pt", "text-anchor": "middle" }, graph);
         t.textContent = (i + 1) + ". " + ROCKS[k.rock].name;
       });
       if (!kept.length) {
@@ -1625,11 +1685,30 @@
       tray.appendChild(htmlEl("div", "rc-panel-head", "Kept samples (" + kept.length + "/6)"));
       kept.forEach((k, i) => {
         const card = htmlEl("div", "rc-cl-card");
+        card.title = "Click to reload these settings";
+        const rm = btn("×", "rc-cl-rm");
+        rm.setAttribute("aria-label", "Remove sample " + (i + 1));
+        rm.addEventListener("click", ev => {
+          ev.stopPropagation();
+          kept.splice(i, 1);
+          btnKeep.disabled = !result || result.kept || kept.length >= 6;
+          renderTray();
+          drawGraph();
+        });
         const c = htmlEl("canvas");
         c.width = 120;
         c.height = 78;
         c.getContext("2d").drawImage(k.canvas, 0, 0, 120, 78);
-        card.append(c, htmlEl("div", "rc-cl-card-name", (i + 1) + ". " + ROCKS[k.rock].name),
+        card.addEventListener("click", () => {
+          if (config.composition === "choose" || !config.composition) comp = k.comp;
+          if (config.gas !== "off" && config.gas !== "on") {
+            gas = k.gas;
+            if (gasBox) gasBox.checked = gas;
+          }
+          sl.value = String(k.s);
+          changed();
+        });
+        card.append(rm, c, htmlEl("div", "rc-cl-card-name", (i + 1) + ". " + ROCKS[k.rock].name),
           htmlEl("div", "rc-cl-card-sub", k.sizeMm < 0.05 ? "glassy" : "≈ " + k.sizeMm.toFixed(k.sizeMm < 1 ? 2 : 1) + " mm crystals"));
         tray.appendChild(card);
       });
@@ -1679,12 +1758,21 @@
         it.append(sw, document.createTextNode(m.name));
         legend.appendChild(it);
       });
-      const it = htmlEl("span", "rc-legend-item");
-      const sw = htmlEl("span", "rc-swatch");
-      const g = glassRgb();
-      sw.style.background = "rgb(" + g.join(",") + ")";
-      it.append(sw, document.createTextNode("glass"));
-      legend.appendChild(it);
+      if (sVal < 45 || (sim && sim.glassFrac > 0.02)) {
+        const it = htmlEl("span", "rc-legend-item");
+        const sw = htmlEl("span", "rc-swatch");
+        const g = glassRgb();
+        sw.style.background = "rgb(" + g.join(",") + ")";
+        it.append(sw, document.createTextNode("glass"));
+        legend.appendChild(it);
+      }
+      if ((sim && sim.useGas) || (!sim && gas && sVal < 45)) {
+        const it = htmlEl("span", "rc-legend-item");
+        const sw = htmlEl("span", "rc-swatch");
+        sw.style.background = comp === "mafic" ? "rgb(14,8,6)" : "rgb(96,90,84)";
+        it.append(sw, document.createTextNode("gas holes"));
+        legend.appendChild(it);
+      }
     }
 
     function rowItem(label, value, cls) {
@@ -1704,10 +1792,13 @@
       );
       if (result && progress === 1) {
         const r = ROCKS[result.rock];
+        const rockLabel = result.rock === "basalt" && result.s < 8
+          ? "Glassy basalt (extrusive igneous)"
+          : r.name + " (" + r.setting + " igneous)";
         readout.append(
           rowItem("Average crystal size", result.sizeMm < 0.05 ? "no crystals (glass)" : "≈ " + result.sizeMm.toFixed(result.sizeMm < 1 ? 2 : 1) + " mm"),
           rowItem("Texture", textureName(sVal, gas, comp)),
-          rowItem("Rock formed", r.name + " (" + r.setting + " igneous)", "rc-ro-strong"),
+          rowItem("Rock formed", rockLabel, "rc-ro-strong"),
         );
       } else {
         readout.append(rowItem("Rock formed", progress === null ? "Press ▶ Cool the magma" : "Crystallising…"));
@@ -1726,9 +1817,14 @@
       if (btnFel) {
         btnFel.classList.toggle("rc-toggle-on", comp === "felsic");
         btnMaf.classList.toggle("rc-toggle-on", comp === "mafic");
+        btnFel.setAttribute("aria-pressed", String(comp === "felsic"));
+        btnMaf.setAttribute("aria-pressed", String(comp === "mafic"));
       }
       sim = null;
       result = null;
+      btnCool.disabled = false;
+      if (btnAns) btnAns.disabled = false;
+      if (btnCheck) btnCheck.disabled = false;
       updateLegend();
       paintField(0);
       renderReadout(null);
@@ -1743,6 +1839,8 @@
       updateLegend();
       const t0 = performance.now(), DUR = 2600;
       btnCool.disabled = true;
+      if (btnAns) btnAns.disabled = true;
+      if (btnCheck) btnCheck.disabled = true;
       const step = now => {
         const p = Math.min(1, (now - t0) / DUR);
         paintField(p * 1.0001);
@@ -1751,6 +1849,8 @@
         else {
           anim = null;
           btnCool.disabled = false;
+          if (btnAns) btnAns.disabled = false;
+          if (btnCheck) btnCheck.disabled = false;
           btnKeep.disabled = kept.length >= 6;
           if (done) done();
         }
@@ -1761,12 +1861,13 @@
     sl.addEventListener("input", changed);
     btnCool.addEventListener("click", () => run());
     btnKeep.addEventListener("click", () => {
-      if (!result || kept.length >= 6) return;
+      if (!result || result.kept || kept.length >= 6) return;
+      result.kept = true;
       const c = document.createElement("canvas");
       c.width = FIELD_W;
       c.height = FIELD_H;
       c.getContext("2d").drawImage(cv, 0, 0);
-      kept.push(Object.assign({ canvas: c }, result));
+      kept.push(Object.assign({}, result, { canvas: c }));
       btnKeep.disabled = true;
       renderTray();
       drawGraph();
@@ -1801,6 +1902,11 @@
           return;
         }
         const r = ROCKS[result.rock], t = ROCKS[target];
+        if (target === "basalt" && result.rock === "basalt" && result.s < 8) {
+          setFeedback(feedback, "err", "That cooled too fast and formed glassy basalt with no crystals. Move the slider right so fine crystals have time to grow.");
+          root.classList.add("rc-wrong");
+          return;
+        }
         if (result.rock === target) {
           setFeedback(feedback, "ok", "Correct! " + t.name + ": " + t.formed + " " + textureName(sVal, gas, comp) + ".");
           root.classList.remove("rc-wrong");
@@ -1879,11 +1985,11 @@
       key: k, label: "Sample " + letters[i], seed: hashStr(k + "#" + i), obs: {}, scratches: {},
       ansType: null, ansName: "", mark: null,
     }));
-    let sel = 0, effect = null, effectAnim = null, answered = false;
+    let sel = 0, effect = null, effectAnim = null, answered = false, compareIdx = null, showKey = false;
 
-    root.appendChild(htmlEl("div", "rc-goal", task === "name"
+    root.appendChild(htmlEl("div", "rc-goal", config.goal || (task === "name"
       ? "Goal: test each sample, then classify it as igneous, sedimentary or metamorphic, and name the rock."
-      : "Goal: test each sample, then classify it as igneous, sedimentary or metamorphic."));
+      : "Goal: test each sample, then classify it as igneous, sedimentary or metamorphic.")));
 
     const tray = htmlEl("div", "rc-id-tray");
     root.appendChild(tray);
@@ -1891,7 +1997,13 @@
       const card = btn("", "rc-id-card");
       const c = htmlEl("canvas");
       card.append(c, htmlEl("div", "rc-id-card-label", smp.label), htmlEl("div", "rc-id-card-mark"));
-      card.addEventListener("click", () => { sel = i; effect = null; render(); });
+      card.addEventListener("click", () => {
+        if (effectAnim) { cancelAnimationFrame(effectAnim); effectAnim = null; }
+        sel = i;
+        effect = null;
+        if (compareIdx === sel) compareIdx = samples.length > 1 ? (sel === 0 ? 1 : 0) : null;
+        render();
+      });
       tray.appendChild(card);
       const ctx = hiCanvas(c, 110, 78);
       drawSpecimen(ctx, smp.key, 110, 78, smp.seed);
@@ -1915,9 +2027,11 @@
     const scratchRow = htmlEl("div", "rc-id-scratch-row");
     scratchRow.style.display = "none";
     panel.appendChild(scratchRow);
+    const testBtns = {};
     tests.forEach(t => {
       const b = btn(TEST_INFO[t].label, "rc-test-btn");
       b.addEventListener("click", () => runTest(t));
+      testBtns[t] = b;
       testGrid.appendChild(b);
     });
     SCRATCH_TOOLS.forEach(tool => {
@@ -1963,12 +2077,48 @@
       });
     }
 
+    const compareWrap = htmlEl("div", "rc-id-compare");
+    compareWrap.style.display = "none";
+    root.appendChild(compareWrap);
+
+    const keyWrap = htmlEl("div", "rc-id-key");
+    keyWrap.style.display = "none";
+    root.appendChild(keyWrap);
+    if (config.hints) {
+      keyWrap.appendChild(htmlEl("div", "rc-panel-head", "Rock identification key"));
+      const tbl = htmlEl("table", "rc-key-table");
+      // In the name task the key gives clues only, so it is not an answer key.
+      const rows = task === "name" ? [
+        ["Igneous", "Interlocking crystals or volcanic glass; no layers or fossils. Crystal size shows how fast it cooled: large = slowly underground, tiny = quickly at the surface, glass = almost instantly. Light colour = felsic magma, dark colour = mafic magma. Gas holes = frothy lava (does it float?)."],
+        ["Sedimentary", "Rounded grains, pebbles, layers (beds) or fossils; often soft enough to scratch with a nail or coin. The size of the pieces (pebbles, sand or mud) tells you where it settled. Fossils that fizz with acid = made from shells."],
+        ["Metamorphic", "Changed by heat and pressure, so any layers are squashed: flat smooth sheets (cleavage), shiny wavy layers (foliation) or light and dark bands. Some have sparkling interlocking crystals and no layers – the acid test and hardness tell calcite rocks from quartz rocks."],
+      ] : [
+        ["Igneous", "Interlocking crystals or volcanic glass, no layers or fossils. Large crystals = slow cooling (granite = light, gabbro = dark); medium = microgranite / dolerite; tiny = rhyolite (light) / basalt (dark); glassy = obsidian; gas holes = pumice (floats, light) / scoria (sinks, dark)."],
+        ["Sedimentary", "Rounded grains, pebbles, beds/layers or fossils; often softer. Sand grains = sandstone (H 4); thin crumbling layers = shale (H 3); rounded pebbles = conglomerate (H 4); fossils & fizzes with acid = limestone (H 3)."],
+        ["Metamorphic", "Changed by heat & pressure: slaty cleavage = slate (H 4); wavy shiny mica foliation = schist (H 4); light/dark bands = gneiss (H 6); sparkling crystals & fizzes, no fossils = marble (H 3); very hard interlocking quartz = quartzite (H 7)."],
+      ];
+      rows.forEach(r => {
+        const tr = htmlEl("tr");
+        tr.append(htmlEl("th", null, r[0]), htmlEl("td", null, r[1]));
+        tbl.appendChild(tr);
+      });
+      keyWrap.appendChild(tbl);
+    }
+
     const controls = htmlEl("div", "rc-controls");
     root.appendChild(controls);
     const btnCheck = btn("✓ Check all", "rc-btn-primary");
     controls.appendChild(btnCheck);
-    let btnHint = null, btnAns = null;
-    if (config.hints) { btnHint = btn("💡 Hint"); controls.appendChild(btnHint); }
+    let btnHint = null, btnKey = null, btnCompare = null, btnAns = null;
+    if (config.hints) {
+      btnHint = btn("💡 Hint");
+      btnKey = btn("📖 Rock ID key");
+      controls.append(btnHint, btnKey);
+    }
+    if (samples.length >= 2) {
+      btnCompare = btn("⇄ Compare");
+      controls.appendChild(btnCompare);
+    }
     if (!config.noSolution) { btnAns = btn("Show answers"); controls.appendChild(btnAns); }
     const btnReset = btn("↺ Reset");
     controls.appendChild(btnReset);
@@ -1988,7 +2138,7 @@
         if (h < 2.5) txt += "Hardness less than 2.5.";
         else if (h < 3.5) txt += "Hardness between 2.5 and 3.5 (soft).";
         else if (h < 5.5) txt += "Hardness between 3.5 and 5.5.";
-        else txt += "Hardness greater than 5.5 (hard).";
+        else txt += "Hardness 5.5 or greater (hard).";
       }
       return txt;
     }
@@ -2070,12 +2220,18 @@
       const R = rng(smp.seed + 99);
       const bubbles = [];
       if (effectAnim) cancelAnimationFrame(effectAnim);
+      drawView();
+      const baseCanvas = document.createElement("canvas");
+      baseCanvas.width = view.width;
+      baseCanvas.height = view.height;
+      baseCanvas.getContext("2d").drawImage(view, 0, 0);
       const step = now => {
         if (effect !== "acid") return;
-        drawView();
         const ctx = view.getContext("2d");
         const w = parseFloat(view.style.width), h = parseFloat(view.style.height);
         const dpr = view.width / w;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(baseCanvas, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const cx = w * 0.5, cy = h * 0.42, el = (now - t0) / 1000;
         ctx.fillStyle = "rgba(186,230,253,0.55)";
@@ -2144,14 +2300,72 @@
       render();
     }
 
+    function renderCompare() {
+      if (compareIdx === null || samples.length < 2) {
+        compareWrap.style.display = "none";
+        return;
+      }
+      compareWrap.style.display = "";
+      compareWrap.textContent = "";
+      const head = htmlEl("div", "rc-compare-head");
+      head.appendChild(htmlEl("span", "rc-panel-head", "Side-by-side comparison"));
+      const pickWrap = htmlEl("span", "rc-compare-pick");
+      pickWrap.appendChild(htmlEl("span", "rc-opt-label", "Compare " + samples[sel].label + " with:"));
+      const selEl = htmlEl("select", "rc-select rc-compare-select");
+      selEl.setAttribute("aria-label", "Sample to compare with");
+      samples.forEach((s, i) => {
+        if (i === sel) return;
+        const o = htmlEl("option", null, s.label + (answered ? " – " + ROCKS[s.key].name : ""));
+        o.value = String(i);
+        selEl.appendChild(o);
+      });
+      selEl.value = String(compareIdx);
+      selEl.addEventListener("change", () => { compareIdx = parseInt(selEl.value, 10); renderCompare(); });
+      const closeBtn = btn("✕ Close", "rc-btn-ghost-sm");
+      closeBtn.addEventListener("click", () => { compareIdx = null; renderCompare(); if (btnCompare) btnCompare.classList.remove("rc-toggle-on"); });
+      pickWrap.append(selEl, closeBtn);
+      head.appendChild(pickWrap);
+      compareWrap.appendChild(head);
+
+      const grid = htmlEl("div", "rc-compare-grid");
+      [samples[sel], samples[compareIdx]].forEach(s => {
+        const col = htmlEl("div", "rc-compare-col");
+        const c = htmlEl("canvas", "rc-compare-canvas");
+        const ctx = hiCanvas(c, 190, 125);
+        c.style.width = "190px";
+        c.style.height = "125px";
+        drawSpecimen(ctx, s.key, 190, 125, s.seed);
+        col.append(c, htmlEl("div", "rc-compare-label", s.label + (answered ? " – " + ROCKS[s.key].name : "")));
+        const obsList = htmlEl("ul", "rc-compare-obs");
+        const order = ["lens", "layers", "fossils", "scratch", "acid", "float"];
+        let anyObs = false;
+        order.forEach(k => {
+          if (!s.obs[k]) return;
+          anyObs = true;
+          const li = htmlEl("li");
+          li.append(htmlEl("b", null, TEST_INFO[k].label.replace(/^\S+\s/, "") + ": "), document.createTextNode(s.obs[k]));
+          obsList.appendChild(li);
+        });
+        if (!anyObs) obsList.appendChild(htmlEl("li", "rc-obs-empty", "No tests done yet."));
+        col.appendChild(obsList);
+        grid.appendChild(col);
+      });
+      compareWrap.appendChild(grid);
+    }
+
     function render() {
       const smp = samples[sel];
       cards.forEach((c, i) => {
         const s = samples[i];
         c.classList.toggle("rc-id-card-sel", i === sel);
+        c.setAttribute("aria-pressed", String(i === sel));
         const mark = c.querySelector(".rc-id-card-mark");
         mark.textContent = s.mark === true ? "✓" : s.mark === false ? "✗" : (s.ansType ? TYPE_INFO[s.ansType].label + (s.ansName ? ": " + ROCKS[s.ansName].name : "") : "");
         mark.className = "rc-id-card-mark" + (s.mark === true ? " rc-mark-ok" : s.mark === false ? " rc-mark-err" : "");
+      });
+      tests.forEach(t => {
+        const done = t === "scratch" ? Object.keys(smp.scratches).length > 0 : !!smp.obs[t];
+        testBtns[t].classList.toggle("rc-test-done", done);
       });
       viewCap.textContent = smp.label + (answered ? " – " + ROCKS[smp.key].name : "") +
         (effect === "lens" ? " (through a hand lens)" : effect === "float" ? " (in a beaker of water)" : effect === "acid" ? " (a drop of dilute hydrochloric acid)" : "");
@@ -2173,7 +2387,10 @@
         tr.appendChild(td);
         obsTable.appendChild(tr);
       }
-      TYPE_ORDER.forEach(t => typeBtns[t].classList.toggle("rc-toggle-on", smp.ansType === t));
+      TYPE_ORDER.forEach(t => {
+        typeBtns[t].classList.toggle("rc-toggle-on", smp.ansType === t);
+        typeBtns[t].setAttribute("aria-pressed", String(smp.ansType === t));
+      });
       if (nameSel) {
         nameSel.textContent = "";
         const o0 = htmlEl("option", null, smp.ansType ? "Name the " + TYPE_INFO[smp.ansType].label.toLowerCase() + " rock…" : "Name the rock…");
@@ -2189,6 +2406,8 @@
         nameSel.value = smp.ansName || "";
         nameSel.disabled = answered;
       }
+      btnCheck.disabled = answered;
+      renderCompare();
     }
 
     btnCheck.addEventListener("click", () => {
@@ -2225,6 +2444,22 @@
         }
       });
     }
+    if (btnKey) {
+      btnKey.addEventListener("click", () => {
+        showKey = !showKey;
+        keyWrap.style.display = showKey ? "" : "none";
+        btnKey.classList.toggle("rc-toggle-on", showKey);
+        btnKey.setAttribute("aria-pressed", String(showKey));
+      });
+    }
+    if (btnCompare) {
+      btnCompare.addEventListener("click", () => {
+        compareIdx = compareIdx === null ? (sel === 0 ? 1 : 0) : null;
+        btnCompare.classList.toggle("rc-toggle-on", compareIdx !== null);
+        btnCompare.setAttribute("aria-pressed", String(compareIdx !== null));
+        renderCompare();
+      });
+    }
     if (btnAns) {
       btnAns.addEventListener("click", () => {
         answered = true;
@@ -2240,10 +2475,13 @@
       });
     }
     btnReset.addEventListener("click", () => {
+      if (effectAnim) { cancelAnimationFrame(effectAnim); effectAnim = null; }
       answered = false;
       samples.forEach(s => { s.obs = {}; s.scratches = {}; s.ansType = null; s.ansName = ""; s.mark = null; });
       sel = 0;
       effect = null;
+      compareIdx = null;
+      if (btnCompare) { btnCompare.classList.remove("rc-toggle-on"); btnCompare.setAttribute("aria-pressed", "false"); }
       scratchRow.style.display = "none";
       root.classList.remove("rc-right", "rc-wrong", "rc-answered");
       setFeedback(feedback, null, "");
@@ -2255,7 +2493,7 @@
       return;
     }
     render();
-    window.addEventListener("resize", () => { if (effect !== "acid") drawView(); });
+    window.addEventListener("resize", debounce(() => { if (effect !== "acid") drawView(); }, 150));
   }
 
   /* =====================================================================
