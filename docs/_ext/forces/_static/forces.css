@@ -18,7 +18,7 @@
   margin-bottom: 1.2rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
   color: var(--frc-text);
-  max-width: 900px;
+  max-width: 1170px;
 }
 .frc-block.frc-right { border-color: var(--frc-right); }
 .frc-block.frc-wrong { border-color: #fca5a5; }
@@ -83,7 +83,7 @@
   overflow: hidden;
   background: #ffffff;
 }
-.frc-block svg.frc-svg { display: block; width: 100%; height: auto; max-height: 560px; touch-action: none; }
+.frc-block svg.frc-svg { display: block; width: 100%; height: auto; max-height: 720px; touch-action: none; }
 .frc-handle { cursor: grab; }
 .frc-dragging, .frc-dragging .frc-handle { cursor: grabbing; }
 .frc-handle:hover .frc-handle-dot { stroke-width: 4; }
@@ -462,4 +462,47 @@ html.rtd-fs-lock, html.rtd-fs-lock body { overflow: hidden; }
 }
 @media print {
   .frc-c-body { color: #111827; background: none; border: 1px solid #475569; }
+}
+
+/* ---------- contact / non-contact marks after Check ---------- */
+.frc-c-contact.frc-cell-right { box-shadow: inset 0 0 0 2px #86efac; border-radius: 6px; background: #f0fdf4; }
+.frc-c-contact.frc-cell-wrong { background: #fef2f2; }
+.frc-c-mark { font-weight: 700; font-size: 1.05rem; margin-left: 0.15rem; vertical-align: middle; }
+.frc-c-mark-right { color: var(--frc-right); }
+.frc-c-mark-wrong { color: var(--frc-wrong); }
+@media print {
+  .frc-c-contact.frc-cell-right, .frc-c-contact.frc-cell-wrong { box-shadow: none; background: none; }
+  .frc-c-mark { display: none; }
+}
+
+/* ---------- contact column: side by side, stacked only when the block is narrow ---------- */
+.frc-block { container-type: inline-size; }
+.frc-c-contact .frc-btn.frc-pill-small {
+  font-size: 0.7rem;
+  padding: 0.08rem 0.4rem;
+  margin: 0 0.1rem 0 0;
+  line-height: 1.3;
+}
+.frc-c-contact .frc-c-mark { margin-left: 0.1rem; }
+.frc-table td { padding: 0.2rem 0.25rem; }
+.frc-value { width: 3.8rem; margin: 0 0.15rem; }
+.frc-btn.frc-step { width: 1.45rem; height: 1.45rem; }
+.frc-unit { margin-right: 0.15rem; }
+@container (max-width: 520px) {
+  .frc-table td.frc-c-contact {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 0.25rem;
+    row-gap: 0.15rem;
+    padding: 0.15rem 0.3rem;
+  }
+  .frc-c-contact .frc-btn.frc-pill-small { font-size: 0.7rem; padding: 0.05rem 0.45rem; margin: 0; text-align: center; }
+  .frc-c-contact .frc-c-mark { grid-row: 1 / span 2; margin-left: 0; }
+}
+@media print {
+  .frc-block { container-type: normal; }
+  .frc-table td.frc-c-contact { display: table-cell; }
 }

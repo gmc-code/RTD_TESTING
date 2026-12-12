@@ -59,6 +59,8 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/timeline.rst
     info/moonseasons.rst
     info/forces.rst
+    info/energy.rst
+    info/rockcycle.rst
 
 
 
@@ -146,3 +148,12 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     food_webs/arctic_tundra_food_web.rst
     food_webs/antarctic_ocean_food_web.rst
 
+
+.. toctree::
+    :maxdepth: 2
+    :caption: Lessons:
+
+    lesson/year7_contact_forces.rst
+    lesson/year7_noncontact_forces.rst
+    lesson/year7_combined_forces.rst
+    lesson/year10_forces.rst

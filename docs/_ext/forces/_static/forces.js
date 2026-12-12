@@ -28,7 +28,7 @@
   const FONT = "Arial, Helvetica, sans-serif";
   const MAX_LEN = 140;            // length of an arrow for the biggest force (:max:)
   const MIN_LEN = 28;             // shortest arrow drawn for a force that is not 0 (head + a bit of shaft)
-  const HEAD = 15;                // arrow head length
+  const HEAD = 11;                // arrow head length
   const WORLD_DIRS = ["up", "down", "left", "right"];
   const SLOPE_DIRS = ["up-slope", "down-slope", "away", "into"];
   const ARROW = { up: "↑", down: "↓", left: "←", right: "→",
@@ -172,7 +172,7 @@
       },
     },
     skydiver: {
-      box: [-40, -42, 80, 80], env: "sky",
+      box: [-34, -40, 68, 52], extent: [-40, -42, 40, 40], env: "sky",
       draw(g) {
         const p = svgEl("g", { stroke: "#4338ca", "stroke-width": 7, "stroke-linecap": "round",
           fill: "none" }, g);
@@ -181,7 +181,7 @@
       },
     },
     parachutist: {
-      box: [-62, -102, 124, 142], env: "sky",
+      box: [-60, -100, 120, 118], extent: [-62, -102, 62, 42], env: "sky",
       draw(g) {
         svgEl("path", { d: "M-60,-70 Q0,-130 60,-70 Q45,-78 30,-72 Q15,-80 0,-72 Q-15,-80 -30,-72 " +
           "Q-45,-78 -60,-70 Z", fill: "#facc15", stroke: INK, "stroke-width": 2 }, g);
@@ -257,7 +257,7 @@
       },
     },
     plane: {
-      box: [-92, -38, 184, 66], env: "sky",
+      box: [-90, -15, 180, 30], extent: [-95, -40, 95, 32], env: "sky",
       draw(g) {
         svgEl("path", { d: "M-78,-6 L-92,-38 L-72,-38 L-54,-8 Z", fill: "#94a3b8", stroke: INK,
           "stroke-width": 2 }, g);
@@ -273,11 +273,13 @@
     },
     hanging: {
       box: [-35, -28, 70, 56], env: "ceiling",
-      draw(g) {
+      draw(g, config) {
         svgEl("rect", { x: -35, y: -28, width: 70, height: 56, rx: 4, fill: "#9ca3af",
           stroke: "#374151", "stroke-width": 2.5 }, g);
+        const kg = bodyMass(config, "main");
         svgEl("text", { x: 0, y: 6, "text-anchor": "middle", "font-family": FONT,
-          "font-weight": 700, "font-size": 16, fill: "#1f2937" }, g).textContent = "kg";
+          "font-weight": 700, "font-size": kg && kg >= 100 ? 15 : 17, fill: "#1f2937" }, g).textContent =
+          kg ? kg + " kg" : "kg";
         svgEl("path", { d: "M-8,-28 Q0,-40 8,-28", stroke: "#374151", "stroke-width": 3,
           fill: "none" }, g);
       },
@@ -290,21 +292,27 @@
      (where each object is, its rotation, its box and its picture), any
      ropes and the parts that do not move (drawStatic). */
 
-  function crate(g, hw, hh) {
+  function crate(g, hw, hh, kg, labelX) {
     svgEl("rect", { x: -hw, y: -hh, width: hw * 2, height: hh * 2, rx: 3, fill: "#e0b07a",
       stroke: "#8a5a2b", "stroke-width": 2.5 }, g);
     [-hh / 3, hh / 3].forEach(y => svgEl("line", { x1: -hw, y1: y, x2: hw, y2: y, stroke: "#b07f4a",
       "stroke-width": 2 }, g));
+    if (kg) {
+      svgEl("text", { x: labelX || 0, y: 6, "text-anchor": "middle", "font-family": FONT,
+        "font-weight": 700, "font-size": 16, fill: "#451a03", stroke: "#e0b07a", "stroke-width": 3.5,
+        "paint-order": "stroke", "stroke-linejoin": "round" }, g).textContent = kg + " kg";
+    }
   }
 
-  function massBlock(g, letter, hw, hh, kg) {
+  function massBlock(g, letter, hw, hh, kg, labelX) {
+    const lx = labelX || 0;
     svgEl("rect", { x: -hw, y: -hh, width: hw * 2, height: hh * 2, rx: 4, fill: "#9ca3af",
       stroke: "#374151", "stroke-width": 2.5 }, g);
-    svgEl("text", { x: 0, y: kg ? -2 : 7, "text-anchor": "middle", "font-family": FONT,
+    svgEl("text", { x: lx, y: kg ? -6 : 7, "text-anchor": "middle", "font-family": FONT,
       "font-weight": 700, "font-size": 20, fill: "#111827" }, g).textContent = letter;
     if (kg) {
-      svgEl("text", { x: 0, y: 17, "text-anchor": "middle", "font-family": FONT,
-        "font-weight": 600, "font-size": 12, fill: "#1f2937" }, g).textContent = kg + " kg";
+      svgEl("text", { x: lx, y: 17, "text-anchor": "middle", "font-family": FONT,
+        "font-weight": 700, "font-size": 16, fill: "#1f2937" }, g).textContent = kg + " kg";
     }
   }
 
@@ -322,14 +330,15 @@
   SCENES.ramp = {
     build(config) {
       const th = config.angle || 30;
-      const hw = 50, hh = 32;
+      const hw = 56, hh = 34;
       const geo = rampGeometry(th, hh, 170);
       return {
         env: "plain", surface: "ramp",
         bodies: [{ id: "main", at: [0, 0], rot: th, box: [-hw, -hh, hw * 2, hh * 2], onSurface: true,
-          surface: "ramp", draw: g => crate(g, hw, hh) }],
+          surface: "ramp", draw: g => crate(g, hw, hh, bodyMass(config, "main"), -hw * 0.5) }],
         ropes: [],
-        drawStatic(bg, vb) { drawRamp(bg, vb, geo, th); },
+        rampPoly: [geo.bottom, geo.top, [geo.top[0], geo.gy]], floorY: geo.gy,
+        drawStatic(bg, vb, s) { drawRamp(bg, vb, geo, th, s); },
       };
     },
   };
@@ -374,8 +383,9 @@
         ],
         ropes: [{ from: [wheel[0], wheel[1] - wr], body: "A", attach: [ahw, 0] },
           { from: [wheel[0] + wr, wheel[1]], body: "B", attach: [0, -bh] }],
-        drawStatic(bg, vb) {
+        drawStatic(bg, vb, s) {
           const floor = vb[1] + vb[3] - 22;
+          if (s && s.baselines) s.baselines.push(floor, 0);
           svgEl("rect", { x: vb[0], y: floor, width: vb[2], height: 22, fill: "#f1f5f9" }, bg);
           svgEl("line", { x1: vb[0], y1: floor, x2: vb[0] + vb[2], y2: floor, stroke: "#64748b",
             "stroke-width": 3 }, bg);
@@ -403,23 +413,26 @@
       top: [P[0] + e[0] * s2, P[1] + e[1] * s2] };
   }
 
-  function drawRamp(bg, vb, geo, th) {
+  function drawRamp(bg, vb, geo, th, s) {
     const { gy, bottom, top, t } = geo;
+    if (s && s.baselines) s.baselines.push(gy);
     const right = vb[0] + vb[2];
     svgEl("rect", { x: vb[0], y: gy, width: vb[2], height: vb[1] + vb[3] - gy, fill: "#f1f5f9" }, bg);
     svgEl("line", { x1: vb[0], y1: gy, x2: right, y2: gy, stroke: "#64748b", "stroke-width": 3 }, bg);
     svgEl("path", { d: "M" + bottom.join(",") + " L" + top.join(",") + " L" + top[0] + "," + gy + " Z",
-      fill: "#d6b48a", stroke: "#8a5a2b", "stroke-width": 2.5, "stroke-linejoin": "round" }, bg);
-    const r = 46;
+      fill: "#ecd9b9", stroke: "#8a5a2b", "stroke-width": 2.5, "stroke-linejoin": "round" }, bg);
+    const r = Math.min(44, Math.max(22, (geo.P[0] - bottom[0]) * 0.38));
     if (bottom[0] > vb[0]) {
       svgEl("path", { d: "M" + (bottom[0] + r) + "," + gy + " A" + r + "," + r + " 0 0 0 " +
         (bottom[0] + r * Math.cos(t)) + "," + (gy - r * Math.sin(t)), fill: "none",
         stroke: "#8a5a2b", "stroke-width": 1.5 }, bg);
-      svgEl("text", { x: bottom[0] + r + 8, y: gy - 8, "font-family": FONT, "font-size": 14,
+      const tight = bottom[0] + r + 76 > geo.P[0];
+      svgEl("text", { x: tight ? bottom[0] - 8 : bottom[0] + r + 8, y: gy - 8,
+        "text-anchor": tight ? "end" : "start", "font-family": FONT, "font-size": 15,
         "font-weight": 700, fill: "#78350f" }, bg).textContent = fmt(th) + "°";
     } else {
-      svgEl("text", { x: top[0] - 70, y: gy - 12, "font-family": FONT, "font-size": 14,
-        "font-weight": 700, fill: "#78350f" }, bg).textContent = "slope " + fmt(th) + "°";
+      svgEl("text", { x: top[0] - 12, y: gy - 12, "text-anchor": "end", "font-family": FONT,
+        "font-size": 15, "font-weight": 700, fill: "#78350f" }, bg).textContent = "slope " + fmt(th) + "°";
     }
   }
 
@@ -428,7 +441,7 @@
   SCENES["ramp-pulley"] = {
     build(config) {
       const th = config.angle || 30;
-      const hw = 46, hh = 30, bh = 28, wr = 26;
+      const hw = 56, hh = 34, bh = 30, wr = 26;
       const geo = rampGeometry(th, hh, 150);
       const n = [-Math.sin(geo.t), -Math.cos(geo.t)];        // out of the slope (screen)
       // the wheel, on a bracket just past the top of the ramp; the string from
@@ -440,13 +453,15 @@
         env: "plain", surface: "ramp", extent: [geo.top[0] - 40, W[1] - wr - 30, W[0] + wr + 60, geo.gy],
         bodies: [
           { id: "A", at: [0, 0], rot: th, box: [-hw, -hh, hw * 2, hh * 2], onSurface: true, surface: "ramp",
-            draw: g => massBlock(g, "A", hw, hh, bodyMass(config, "A")) },
+            draw: g => massBlock(g, "A", hw, hh, bodyMass(config, "A"), -hw * 0.52) },
           { id: "B", at: [T2[0], W[1] + 150], rot: 0, box: [-bh, -bh, bh * 2, bh * 2], onSurface: false,
             draw: g => massBlock(g, "B", bh, bh, bodyMass(config, "B")) },
         ],
         ropes: [{ from: T1, body: "A", attach: [hw, 0] }, { from: T2, body: "B", attach: [0, -bh] }],
-        drawStatic(bg, vb) {
-          drawRamp(bg, vb, geo, th);
+        rampPoly: [geo.bottom, geo.top, [geo.top[0], geo.gy]], floorY: geo.gy,
+        obstacles: [[W[0] - wr - 4, W[1] - wr - 4, W[0] + wr + 4, W[1] + wr + 4]],
+        drawStatic(bg, vb, s) {
+          drawRamp(bg, vb, geo, th, s);
           svgEl("path", { d: "M" + geo.top.join(",") + " L" + W.join(","), stroke: "#64748b",
             "stroke-width": 6, "stroke-linecap": "round" }, bg);
           svgEl("path", { d: "M" + T1.join(",") + " A" + wr + "," + wr + " 0 0 1 " + T2.join(","),
@@ -538,23 +553,259 @@
     },
   };
 
+  /* ---------- non-contact scenes: magnets, electromagnets, electrostatics ---------- */
+
+  function barMagnet(g, x, y, w, h, leftPole) {
+    const hw = w / 2;
+    const lc = leftPole === "N" ? "#dc2626" : "#2563eb";
+    const rc = leftPole === "N" ? "#2563eb" : "#dc2626";
+    const rp = leftPole === "N" ? "S" : "N";
+    svgEl("rect", { x: x, y: y, width: hw, height: h, fill: lc, stroke: INK, "stroke-width": 2 }, g);
+    svgEl("rect", { x: x + hw, y: y, width: hw, height: h, fill: rc, stroke: INK, "stroke-width": 2 }, g);
+    svgEl("text", { x: x + hw / 2, y: y + h / 2 + 6, "text-anchor": "middle", "font-family": FONT,
+      "font-weight": 700, "font-size": 16, fill: "#ffffff" }, g).textContent = leftPole;
+    svgEl("text", { x: x + hw * 1.5, y: y + h / 2 + 6, "text-anchor": "middle", "font-family": FONT,
+      "font-weight": 700, "font-size": 16, fill: "#ffffff" }, g).textContent = rp;
+  }
+
+  SCENES.electromagnet = {
+    build() {
+      const hw = 44, hh = 26;
+      return {
+        env: "plain", extent: [-140, -245, 140, 120],
+        bodies: [{ id: "main", at: [0, 0], rot: 0, box: [-hw, -hh, hw * 2, hh * 2], onSurface: false,
+          draw: g => {
+            svgEl("rect", { x: -hw, y: -hh, width: hw * 2, height: hh * 2, rx: 4, fill: "#94a3b8",
+              stroke: "#334155", "stroke-width": 2.5 }, g);
+            svgEl("line", { x1: -hw + 8, y1: -hh + 7, x2: hw - 8, y2: -hh + 7, stroke: "#e2e8f0",
+              "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+            svgEl("text", { x: 0, y: 6, "text-anchor": "middle", "font-family": FONT,
+              "font-weight": 700, "font-size": 14, fill: "#0f172a" }, g).textContent = "Steel";
+          } }],
+        ropes: [],
+        drawStatic(bg, vb) {
+          svgEl("rect", { x: vb[0], y: vb[1], width: vb[2], height: 14, fill: "#cbd5e1" }, bg);
+          svgEl("line", { x1: vb[0], y1: vb[1] + 14, x2: vb[0] + vb[2], y2: vb[1] + 14,
+            stroke: "#64748b", "stroke-width": 3 }, bg);
+          svgEl("line", { x1: 0, y1: vb[1] + 14, x2: 0, y2: -215, stroke: "#64748b",
+            "stroke-width": 6 }, bg);
+          // iron core
+          svgEl("rect", { x: -34, y: -215, width: 68, height: 46, rx: 4, fill: "#475569",
+            stroke: INK, "stroke-width": 2 }, bg);
+          // copper coil windings
+          for (let y = -209; y <= -179; y += 7) {
+            svgEl("rect", { x: -42, y: y, width: 84, height: 5, rx: 2.5, fill: "#d97706",
+              stroke: "#92400e", "stroke-width": 1 }, bg);
+          }
+          // pole face
+          svgEl("rect", { x: -38, y: -171, width: 76, height: 8, rx: 2, fill: "#dc2626",
+            stroke: INK, "stroke-width": 1.5 }, bg);
+          // subtle magnetic field arcs
+          [-24, 0, 24].forEach(x => {
+            svgEl("path", { d: "M" + x + ",-161 Q" + (x * 1.15) + ",-144 " + x + ",-130",
+              fill: "none", stroke: "#db2777", "stroke-width": 1.5, "stroke-dasharray": "4,4",
+              opacity: 0.45 }, bg);
+          });
+          svgEl("text", { x: 52, y: -188, "font-family": FONT, "font-size": 13,
+            "font-weight": 600, fill: "#475569" }, bg).textContent = "Electromagnet";
+        },
+      };
+    },
+  };
+
+  SCENES["van-de-graaff"] = {
+    build() {
+      const hw = 38, hh = 14;
+      return {
+        env: "plain", extent: [-140, -155, 140, 295],
+        bodies: [{ id: "main", at: [0, -10], rot: 0, box: [-hw, -hh, hw * 2, hh * 2], onSurface: false,
+          draw: g => {
+            svgEl("path", { d: "M-38,-8 L38,-8 L30,10 L-30,10 Z", fill: "#e2e8f0",
+              stroke: "#475569", "stroke-width": 2, "stroke-linejoin": "round" }, g);
+            svgEl("line", { x1: -41, y1: -8, x2: 41, y2: -8, stroke: "#64748b",
+              "stroke-width": 3, "stroke-linecap": "round" }, g);
+            [-20, 0, 20].forEach(x => {
+              svgEl("text", { x: x, y: 5, "text-anchor": "middle", "font-family": FONT,
+                "font-weight": 700, "font-size": 13, fill: "#ca8a04" }, g).textContent = "+";
+            });
+          } }],
+        ropes: [],
+        drawStatic(bg) {
+          const cy = 196, r = 44;
+          // base and insulating column
+          svgEl("rect", { x: -16, y: cy + r - 6, width: 32, height: 44, fill: "#e2e8f0",
+            stroke: "#64748b", "stroke-width": 2 }, bg);
+          svgEl("rect", { x: -54, y: cy + r + 34, width: 108, height: 18, rx: 4, fill: "#475569",
+            stroke: INK, "stroke-width": 2 }, bg);
+          // metallic dome
+          svgEl("circle", { cx: 0, cy: cy, r: r, fill: "#cbd5e1", stroke: "#334155",
+            "stroke-width": 2.5 }, bg);
+          svgEl("ellipse", { cx: -14, cy: cy - 16, rx: 12, ry: 7, fill: "#f8fafc",
+            opacity: 0.85, transform: "rotate(-28 -14 " + (cy - 16) + ")" }, bg);
+          // + charges on dome
+          [[-24, -18], [0, -28], [24, -18], [-28, 8], [28, 8]].forEach(([dx, dy]) => {
+            svgEl("text", { x: dx, y: cy + dy + 5, "text-anchor": "middle", "font-family": FONT,
+              "font-weight": 700, "font-size": 15, fill: "#ca8a04" }, bg).textContent = "+";
+          });
+          // subtle electric field lines
+          [-26, 0, 26].forEach(x => {
+            svgEl("path", { d: "M" + x + "," + (cy - r - 4) + " L" + (x * 1.15) + "," + (cy - r - 28),
+              stroke: "#ca8a04", "stroke-width": 1.5, "stroke-dasharray": "4,4",
+              opacity: 0.45 }, bg);
+          });
+          svgEl("text", { x: 56, y: cy + 4, "font-family": FONT, "font-size": 13,
+            "font-weight": 600, fill: "#475569" }, bg).textContent = "Van de Graaff (+)";
+        },
+      };
+    },
+  };
+
+  SCENES["charged-rod"] = {
+    build() {
+      const r = 24;
+      return {
+        env: "plain", extent: [-150, -230, 150, 120],
+        bodies: [{ id: "main", at: [0, 0], rot: 0, box: [-r, -r, r * 2, r * 2], onSurface: false,
+          draw: g => {
+            svgEl("circle", { cx: 0, cy: 0, r: r, fill: "#fef9c3", stroke: "#a16207",
+              "stroke-width": 2.5 }, g);
+            svgEl("text", { x: 0, y: 7, "text-anchor": "middle", "font-family": FONT,
+              "font-weight": 700, "font-size": 20, fill: "#ca8a04" }, g).textContent = "+";
+          } }],
+        ropes: [],
+        drawStatic(bg) {
+          svgEl("rect", { x: -105, y: -198, width: 210, height: 22, rx: 11, fill: "#312e81",
+            stroke: INK, "stroke-width": 2 }, bg);
+          [-72, -36, 0, 36, 72].forEach(x => {
+            svgEl("text", { x: x, y: -182, "text-anchor": "middle", "font-family": FONT,
+              "font-weight": 700, "font-size": 17, fill: "#fde047" }, bg).textContent = "−";
+          });
+          [-24, 0, 24].forEach(x => {
+            svgEl("path", { d: "M" + x + ",-173 L" + x + ",-144", stroke: "#ca8a04",
+              "stroke-width": 1.5, "stroke-dasharray": "4,4", opacity: 0.45 }, bg);
+          });
+          svgEl("text", { x: 0, y: -208, "text-anchor": "middle", "font-family": FONT,
+            "font-size": 13, "font-weight": 600, fill: "#475569" }, bg).textContent = "Charged rod (−)";
+        },
+      };
+    },
+  };
+
+  SCENES.maglev = {
+    build() {
+      const hw = 86, hh = 26;
+      return {
+        env: "plain", extent: [-160, -150, 160, 130],
+        bodies: [{ id: "main", at: [0, 0], rot: 0, box: [-hw, -hh, hw * 2, hh * 2], onSurface: false,
+          draw: g => {
+            svgEl("path", { d: "M-86,18 L-86,-14 Q-86,-26 -72,-26 L44,-26 Q76,-26 86,6 L86,18 Z",
+              fill: "#f8fafc", stroke: INK, "stroke-width": 2.5, "stroke-linejoin": "round" }, g);
+            svgEl("path", { d: "M42,-20 L62,-20 Q74,-12 78,0 L42,0 Z", fill: "#7dd3fc",
+              stroke: INK, "stroke-width": 1.5 }, g);
+            [-68, -42, -16, 10].forEach(x => {
+              svgEl("rect", { x: x, y: -16, width: 18, height: 12, rx: 2, fill: "#bae6fd",
+                stroke: INK, "stroke-width": 1.2 }, g);
+            });
+            svgEl("line", { x1: -84, y1: 6, x2: 84, y2: 6, stroke: "#2563eb", "stroke-width": 3 }, g);
+            // underside N magnet strip
+            svgEl("rect", { x: -66, y: 18, width: 132, height: 8, rx: 2, fill: "#dc2626",
+              stroke: INK, "stroke-width": 1.5 }, g);
+            [-42, 0, 42].forEach(x => {
+              svgEl("text", { x: x, y: 25, "text-anchor": "middle", "font-family": FONT,
+                "font-weight": 700, "font-size": 8, fill: "#ffffff" }, g).textContent = "N";
+            });
+          } }],
+        ropes: [],
+        drawStatic(bg, vb) {
+          const ty = 64;
+          // guideway track
+          svgEl("rect", { x: vb[0], y: ty + 10, width: vb[2], height: 22, fill: "#cbd5e1",
+            stroke: "#64748b", "stroke-width": 2 }, bg);
+          svgEl("rect", { x: vb[0], y: ty, width: vb[2], height: 10, fill: "#dc2626",
+            stroke: INK, "stroke-width": 1.5 }, bg);
+          for (let x = -220; x <= 220; x += 60) {
+            svgEl("text", { x: x, y: ty + 8, "text-anchor": "middle", "font-family": FONT,
+              "font-weight": 700, "font-size": 9, fill: "#ffffff" }, bg).textContent = "N";
+          }
+          // subtle repulsion arcs in air gap
+          [-48, 0, 48].forEach(x => {
+            svgEl("path", { d: "M" + (x - 10) + ",42 Q" + x + ",34 " + (x + 10) + ",42 " +
+              "M" + (x - 10) + ",52 Q" + x + ",60 " + (x + 10) + ",52", fill: "none",
+              stroke: "#db2777", "stroke-width": 1.5, opacity: 0.5 }, bg);
+          });
+          svgEl("text", { x: vb[0] + vb[2] - 16, y: ty + 26, "text-anchor": "end", "font-family": FONT,
+            "font-size": 12, "font-weight": 600, fill: "#475569" }, bg).textContent = "Magnetic track (N)";
+        },
+      };
+    },
+  };
+
+  SCENES["bar-magnets"] = {
+    build(config) {
+      const hw = 58, hh = 22;
+      const mag = (config.forces || []).find(f => f.group === "magnetic");
+      const repel = config.poles ? config.poles === "repel" : (!mag || mag.dir === "right");
+      return {
+        env: "floor", ground: hh, surface: "table", extent: [-310, -145, 240, 130],
+        bodies: [{ id: "main", at: [80, 0], rot: 0, box: [-hw, -hh, hw * 2, hh * 2], onSurface: true,
+          surface: "table", draw: g => barMagnet(g, -hw, -hh, hw * 2, hh * 2, "N") }],
+        ropes: [],
+        drawStatic(bg) {
+          const fx = -285, fw = 116;
+          barMagnet(bg, fx, -hh, fw, hh * 2, repel ? "S" : "N");
+          // clamp holding the fixed magnet
+          svgEl("rect", { x: fx - 12, y: -hh - 6, width: 12, height: hh * 2 + 6, rx: 2,
+            fill: "#64748b", stroke: INK, "stroke-width": 1.5 }, bg);
+          svgEl("text", { x: fx + fw / 2, y: -hh - 10, "text-anchor": "middle", "font-family": FONT,
+            "font-size": 13, "font-weight": 600, fill: "#475569" }, bg).textContent = "Fixed magnet";
+        },
+      };
+    },
+  };
+
   // the layout of a scene: the single-object scenes are made into one body
   function buildScene(config) {
     const s = SCENES[config.scene] || SCENES.box;
-    if (s.build) return s.build(config);
-    return {
+    const layout = s.build ? s.build(config) : {
       env: s.env, ground: s.ground, surface: s.surface, water: s.water, extent: s.extent,
       bodies: [{ id: "main", at: [0, 0], rot: 0, box: s.box, onSurface: s.ground !== undefined,
         surface: s.surface, draw: g => s.draw(g, config) }],
       ropes: [],
     };
+    if (config.env) {
+      layout.env = config.env;
+      const onFloor = config.env === "floor" || config.env === "table";
+      if (onFloor) {
+        if (layout.ground === undefined && layout.bodies.length === 1) {
+          const b = layout.bodies[0];
+          layout.ground = b.at[1] + b.box[1] + b.box[3];
+        }
+        layout.surface = config.env === "table" ? "table" : "floor";
+      } else {
+        layout.ground = undefined;
+        layout.surface = config.env === "water" || config.env === "underwater" ? "water" : undefined;
+      }
+      layout.bodies.forEach(b => {
+        b.onSurface = onFloor;
+        b.surface = layout.surface;
+      });
+    }
+    return layout;
   }
 
   function drawEnvironment(bg, fg, s, vb) {
     const [vx, vy, vw, vh] = vb;
     const right = vx + vw, bottom = vy + vh;
-    svgEl("rect", { x: vx, y: vy, width: vw, height: vh,
-      fill: s.env === "sky" ? "#eff6ff" : "#ffffff" }, bg);
+    s.baselines = [];
+    const bgFill = s.env === "sky" ? "#eff6ff" : s.env === "space" ? "#e0e7ff" : "#ffffff";
+    svgEl("rect", { x: vx, y: vy, width: vw, height: vh, fill: bgFill }, bg);
+    if (s.env === "space") {
+      [[0.12, 0.16], [0.28, 0.09], [0.46, 0.2], [0.72, 0.12], [0.88, 0.22],
+        [0.16, 0.78], [0.34, 0.86], [0.68, 0.82], [0.86, 0.74], [0.92, 0.48]].forEach(([fx, fy], i) => {
+        svgEl("circle", { cx: vx + vw * fx, cy: vy + vh * fy, r: i % 3 === 0 ? 2.6 : 1.7,
+          fill: "#6366f1", opacity: 0.45 }, bg);
+      });
+    }
     if (s.env === "sky") {
       [[vx + vw * 0.15, vy + 50], [right - vw * 0.18, vy + 90], [vx + vw * 0.22, bottom - 70]].forEach(([x, y]) => {
         const c = svgEl("g", { fill: "#ffffff", opacity: 0.95 }, bg);
@@ -564,6 +815,8 @@
     }
     if (s.env === "floor" || s.env === "table") {
       const gy = s.env === "floor" ? s.ground : bottom - 24;
+      s.baselines.push(gy);
+      if (s.env === "table") s.baselines.push(14);
       svgEl("rect", { x: vx, y: gy, width: vw, height: bottom - gy, fill: "#f1f5f9" }, bg);
       svgEl("line", { x1: vx, y1: gy, x2: right, y2: gy, stroke: "#64748b", "stroke-width": 3 }, bg);
       for (let x = vx + 6; x < right; x += 18) {
@@ -595,7 +848,7 @@
       svgEl("line", { x1: vx, y1: vy + 14, x2: right, y2: vy + 14, stroke: "#64748b", "stroke-width": 3 }, bg);
       svgEl("line", { x1: 0, y1: vy + 14, x2: 0, y2: -36, stroke: "#78350f", "stroke-width": 3 }, bg);
     }
-    if (s.drawStatic) s.drawStatic(bg, vb);
+    if (s.drawStatic) s.drawStatic(bg, vb, s);
   }
 
   function wave(x0, x1, y) {
@@ -641,19 +894,19 @@
 
   // the stage round all the bodies
   function viewBoxFor(s) {
-    let x0 = -330, x1 = 330, y0 = Infinity, y1 = -Infinity;
+    let x0 = -270, x1 = 270, y0 = Infinity, y1 = -Infinity;
     s.bodies.forEach(b => {
       const c = boxCentre(b), e = screenExtent(b);
-      x0 = Math.min(x0, c[0] - e[0] - MAX_LEN - 175);
-      x1 = Math.max(x1, c[0] + e[0] + MAX_LEN + 175);
-      y0 = Math.min(y0, c[1] - e[1] - MAX_LEN - 46);
-      y1 = Math.max(y1, c[1] + e[1] + MAX_LEN + 46);
+      x0 = Math.min(x0, c[0] - e[0] - MAX_LEN - 135);
+      x1 = Math.max(x1, c[0] + e[0] + MAX_LEN + 135);
+      y0 = Math.min(y0, c[1] - e[1] - MAX_LEN - 52);
+      y1 = Math.max(y1, c[1] + e[1] + MAX_LEN + 52);
     });
     if (s.extent) {
-      x0 = Math.min(x0, s.extent[0] - 40);
-      y0 = Math.min(y0, s.extent[1] - 30);
-      x1 = Math.max(x1, s.extent[2] + 40);
-      y1 = Math.max(y1, s.extent[3] + 30);
+      x0 = Math.min(x0, s.extent[0] - 28);
+      y0 = Math.min(y0, s.extent[1] - 24);
+      x1 = Math.max(x1, s.extent[2] + 28);
+      y1 = Math.max(y1, s.extent[3] + 24);
     }
     return [x0, y0, x1 - x0, y1 - y0];
   }
@@ -976,14 +1229,14 @@
     }
 
     function startingArrows() {
-      if (mode === "analyse") return answerForces.map(f => makeArrow(f, true));
+      if (mode === "analyse" || mode === "show") return answerForces.map(f => makeArrow(f, true));
       if (mode === "missing") return answerForces.filter(f => !f.missing).map(f => makeArrow(f, true));
       return answerForces.filter(f => f.given).map(f => makeArrow(f, true))
         .concat((config.start || []).map(f => makeArrow(f, false)));
     }
 
     function answerArrows() {
-      if (mode === "analyse") return startingArrows();
+      if (mode === "analyse" || mode === "show") return startingArrows();
       if (mode === "missing") return answerForces.map(f => makeArrow(f, !f.missing));
       return answerForces.map(f => makeArrow(f, !!f.given));
     }
@@ -1063,6 +1316,7 @@
       analyse: "The forces are drawn for you. Work out the net (resultant) force and what happens to " +
         "the motion.",
       missing: "Some forces are drawn. Add the missing force so that it does what the goal says.",
+      show: "All the forces are drawn. Press ▶ Test to see what they do.",
     }[mode];
     if (isRamp && mode === "build") {
       instructions.textContent += " On the ramp, the slanted buttons point along the slope and at right " +
@@ -1072,7 +1326,7 @@
 
     // palette
     const palette = htmlEl("div", "frc-palette frc-noprint");
-    if (mode !== "analyse") {
+    if (mode === "build" || mode === "missing") {
       palette.appendChild(htmlEl("span", "frc-palette-label", "Add a force:"));
       (config.palette || []).forEach(p => {
         const chip = button("", "frc-chip");
@@ -1104,6 +1358,7 @@
       b.draw(g);
       b.arrowMove = svgEl("g", { class: "frc-move" }, arrowLayer);
       b.arrowsG = svgEl("g", {}, b.arrowMove);
+      b.labelsG = svgEl("g", { class: "frc-labels" }, b.arrowMove);
     });
     const ropes = (spec.ropes || []).map(r => {
       const b = bodyById[r.body];
@@ -1227,10 +1482,12 @@
     });
     printWrap.append(btnPrint, printMenu);
     const btnPng = button("Save PNG");
-    controls.appendChild(btnCheck);
-    if (config.hints) controls.appendChild(btnHint);
-    if (!config.noSolution) controls.appendChild(btnAnswer);
-    controls.appendChild(btnReset);
+    if (mode !== "show") {
+      controls.appendChild(btnCheck);
+      if (config.hints) controls.appendChild(btnHint);
+      if (!config.noSolution) controls.appendChild(btnAnswer);
+      controls.appendChild(btnReset);
+    }
     if (config.testMotion) controls.appendChild(btnTest);
     if (config.components === "button") controls.appendChild(btnComp);
     controls.appendChild(printWrap);
@@ -1347,20 +1604,49 @@
           const room = 2 * (Math.abs(lp[0]) * hw + Math.abs(lp[1]) * hh) - 16;
           const n = list.length;
           const alongSurface = Math.abs(lu[1]) < 0.3;
+          // friction goes at the end of the group nearest the surface: offsets grow along
+          // p, so if p points away from the surface (e.g. for arrows to the left) flip the order
+          if (dot(p, ey) < 0) list.reverse();
+          const hasFriction = list.some(x => x.group === "friction");
           list.forEach((a, k) => {
             let off = 0;
-            if (n > 1) {
+            if (b.frame !== "slope" && hasFriction && b.onSurface && alongSurface && Math.abs(lp[1]) > 0.3) {
+              // anchor friction just above the ground/road, stacking air resistance etc. cleanly above it
+              const rank = lp[1] < 0 ? k : (n - 1 - k);
+              const stepY = n > 1 ? Math.min(28, (2 * hh - 16) / (n - 1)) : 0;
+              off = (hh - 7 - rank * stepY) / lp[1];
+            } else if (n > 1) {
               const span = Math.min(room, 32 * (n - 1));
               off = -span / 2 + k * span / (n - 1);
-            } else if (a.group === "friction" && b.onSurface && alongSurface && Math.abs(lp[1]) > 0.3) {
-              off = (hh - 7) / lp[1];
             }
-            const sl = [lp[0] * off, lp[1] * off];
-            const t = exitDistance(b, sl, lu);
-            const x0 = c[0] + ex[0] * sl[0] + ey[0] * sl[1] + u[0] * t;
-            const y0 = c[1] + ex[1] * sl[0] + ey[1] * sl[1] + u[1] * t;
+            let x0, y0;
+            if (b.frame === "slope" && a.group === "tension" && alongSurface) {
+              // a string along the slope pulls on the face it is tied to, in line with the string
+              const sl = [lp[0] * off, lp[1] * off];
+              const t = exitDistance(b, sl, lu);
+              x0 = c[0] + ex[0] * sl[0] + ey[0] * sl[1] + u[0] * t;
+              y0 = c[1] + ex[1] * sl[0] + ey[1] * sl[1] + u[1] * t;
+            } else if (b.frame === "slope" && a.group === "friction") {
+              // friction sits just above the slope, so the dashed "along" part of the
+              // weight (drawn along the surface) can still be seen
+              x0 = c[0] + ey[0] * (hh - 6) + p[0] * off;
+              y0 = c[1] + ey[1] * (hh - 6) + p[1] * off;
+            } else if (b.frame === "slope") {
+              // on an inclined plane, arrows start at the middle of the bottom edge of the box
+              x0 = c[0] + ey[0] * hh + p[0] * off;
+              y0 = c[1] + ey[1] * hh + p[1] * off;
+            } else {
+              const sl = [lp[0] * off, lp[1] * off];
+              const t = exitDistance(b, sl, lu);
+              x0 = c[0] + ex[0] * sl[0] + ey[0] * sl[1] + u[0] * t;
+              y0 = c[1] + ex[1] * sl[0] + ey[1] * sl[1] + u[1] * t;
+            }
             const len = a.value <= 0 ? 0 : Math.max(MIN_LEN, a.value / scaleOf(dir) * MAX_LEN);
+            // where the arrow sits across the group on the screen (for placing labels)
+            const span = n > 1 ? Math.min(room, 32 * (n - 1)) : 0;
+            const sx = p[0] * off, ends = [p[0] * -span / 2, p[0] * span / 2];
             out.push({ a: a, b: b, x0: x0, y0: y0, u: u, len: len, off: off, n: n, k: k,
+              sx: sx, sxMin: Math.min(...ends), sxMax: Math.max(...ends),
               same: list.every(z => z.type === list[0].type) });
           });
         });
@@ -1371,18 +1657,16 @@
     function arrowShape(g, x0, y0, u, len, colour, dashed) {
       const x1 = x0 + u[0] * len, y1 = y0 + u[1] * len;
       const lx = x1 - u[0] * (HEAD - 2), ly = y1 - u[1] * (HEAD - 2);
-      if (!dashed) {
-        svgEl("line", { x1: x0, y1: y0, x2: lx, y2: ly, stroke: "#ffffff", "stroke-width": 9,
-          "stroke-linecap": "round" }, g);
-      }
-      svgEl("line", { x1: x0, y1: y0, x2: lx, y2: ly, stroke: colour, "stroke-width": dashed ? 3 : 5.5,
-        "stroke-linecap": dashed ? "butt" : "round", "stroke-dasharray": dashed ? "7 5" : "none",
+      svgEl("line", { x1: x0, y1: y0, x2: lx, y2: ly, stroke: "#ffffff", "stroke-width": dashed ? 4.6 : 5.5,
+        "stroke-linecap": "round" }, g);
+      svgEl("line", { x1: x0, y1: y0, x2: lx, y2: ly, stroke: colour, "stroke-width": dashed ? 1.8 : 2.8,
+        "stroke-linecap": dashed ? "butt" : "round", "stroke-dasharray": dashed ? "6 4" : "none",
         opacity: dashed ? 0.85 : 1 }, g);
       const px = -u[1], py = u[0];
       const hx = x1 - u[0] * HEAD, hy = y1 - u[1] * HEAD;
-      const w = dashed ? 6 : 9;
+      const w = dashed ? 4 : 5.5;
       svgEl("polygon", { points: [x1, y1, hx + px * w, hy + py * w, hx - px * w, hy - py * w].join(","),
-        fill: colour, stroke: "#ffffff", "stroke-width": dashed ? 1 : 1.5, "stroke-linejoin": "round",
+        fill: colour, stroke: "#ffffff", "stroke-width": dashed ? 0.8 : 1, "stroke-linejoin": "round",
         opacity: dashed ? 0.85 : 1 }, g);
       return [x1, y1];
     }
@@ -1390,66 +1674,198 @@
     function labelAt(g, it, x1, y1, gap, text, colour, size) {
       const u = it.u;
       let tx, ty, anchor;
-      if (Math.abs(u[0]) < 0.35 && it.n > 2 && it.k > 0 && it.k < it.n - 1) {
+      const sx = it.sx || 0, sxMin = it.sxMin || 0, sxMax = it.sxMax || 0;
+      if (Math.abs(u[0]) < 0.35 && it.n > 2 && sx > sxMin + 1e-6 && sx < sxMax - 1e-6) {
         // a middle arrow of 3 or more: its label goes above (or below) its tip,
         // staggered, so it does not run into the arrows on either side
         anchor = "middle";
         tx = x1;
         const row = (it.k - 1) % 2;
-        ty = u[1] < 0 ? y1 - 10 - gap - row * 15 : y1 + 20 + gap + row * 15;
+        ty = u[1] < 0 ? y1 - 14 - gap - row * 18 : y1 + 24 + gap + row * 18;
       } else if (Math.abs(u[0]) < 0.35 && it.n > 1) {
         // the outside arrows: the left one labelled on the left, the right one on the right
-        const left = it.n > 2 ? it.k === 0 : it.off < 0;
+        const left = sx < (sxMin + sxMax) / 2;
         anchor = left ? "end" : "start";
-        tx = x1 + (left ? -11 : 11);
-        ty = y1 + (u[1] < 0 ? 10 : 2);
+        tx = x1 + (left ? -16 : 16);
+        ty = y1 + (u[1] < 0 ? 10 : 4);
       } else {
-        tx = x1 + u[0] * (gap + 8);
-        ty = y1 + u[1] * (gap + 8);
+        tx = x1 + u[0] * (gap + 15);
+        ty = y1 + u[1] * (gap + 15);
         anchor = u[0] > 0.35 ? "start" : u[0] < -0.35 ? "end" : "middle";
         if (Math.abs(u[1]) <= 0.35) ty += 5;
-        else if (u[1] < 0) ty -= 2;
-        else ty += 12;
+        else if (u[1] < 0) ty -= 3;
+        else {
+          ty += 14;
+          // avoid placing a downward label directly over a table/floor/ramp baseline
+          const hit = (spec.baselines || []).find(by => ty - 16 <= by && by <= ty + 6);
+          if (hit !== undefined && anchor === "middle") {
+            tx = x1 + 16;
+            anchor = "start";
+            ty = hit - 10;
+          }
+        }
       }
-      const label = svgEl("text", { x: tx, y: ty, "text-anchor": anchor, "font-size": size || 14,
-        "font-weight": 700, fill: colour, stroke: "#ffffff", "stroke-width": 4,
-        "paint-order": "stroke", "stroke-linejoin": "round", class: "frc-label" }, g);
+      const label = svgEl("text", { x: tx, y: ty, "text-anchor": anchor, "font-size": size || 17,
+        "font-weight": 700, fill: colour, class: "frc-label" }, g);
       label.textContent = text;
       return label;
+    }
+
+    /* ---------- labels placed round obstacles ----------
+       Friction on a slope and the "along the slope" part of the weight are labelled
+       last.  Positions round the arrow tip are tried, nearest first, and the first
+       one that misses the boxes, the ramp, the floor, the arrows, the ropes and the
+       other labels is used; a thin leader line joins a label that ends up further away. */
+    let deferredLabels = [], extraSegs = [];
+
+    function pointInPoly(pt, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    }
+
+    function inRect(pt, r) {
+      return pt[0] >= r[0] && pt[0] <= r[2] && pt[1] >= r[1] && pt[1] <= r[3];
+    }
+
+    function segHitsRect(a, b, r) {
+      const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));
+      for (let i = 0; i <= n; i++) {
+        if (inRect([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n], r)) return true;
+      }
+      return false;
+    }
+
+    function rectHitsPoly(r, poly) {
+      for (let i = 0; i <= 6; i++) {
+        for (let j = 0; j <= 3; j++) {
+          if (pointInPoly([r[0] + (r[2] - r[0]) * i / 6, r[1] + (r[3] - r[1]) * j / 3], poly)) return true;
+        }
+      }
+      return poly.some((p, i) => segHitsRect(p, poly[(i + 1) % poly.length], r));
+    }
+
+    function placeDeferred(items) {
+      if (!deferredLabels.length) return;
+      const polys = bodies.map(b => {
+        const c = boxCentre(b), [ex, ey] = bodyAxes(b), hw = b.box[2] / 2 + 3, hh = b.box[3] / 2 + 3;
+        return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) =>
+          [c[0] + ex[0] * hw * i + ey[0] * hh * j, c[1] + ex[1] * hw * i + ey[1] * hh * j]);
+      });
+      if (spec.rampPoly) polys.push(spec.rampPoly);
+      const rects = [];
+      if (spec.floorY !== undefined) rects.push([vb[0], spec.floorY - 2, vb[0] + vb[2], vb[1] + vb[3]]);
+      (spec.obstacles || []).forEach(r => rects.push(r));
+      bodies.forEach(b => b.labelsG.querySelectorAll("text").forEach(t => {
+        try {
+          const bb = t.getBBox();
+          if (bb.width) rects.push([bb.x - 3, bb.y - 2, bb.x + bb.width + 3, bb.y + bb.height + 2]);
+        } catch (e) { /* not drawn yet */ }
+      }));
+      const segs = items.filter(it => it.len > 0)
+        .map(it => [[it.x0, it.y0], [it.x0 + it.u[0] * it.len, it.y0 + it.u[1] * it.len]]).concat(extraSegs);
+      ropes.forEach(r => segs.push([[+r.el.getAttribute("x1"), +r.el.getAttribute("y1")],
+        [+r.el.getAttribute("x2"), +r.el.getAttribute("y2")]]));
+
+      deferredLabels.forEach(d => {
+        const W = d.text.length * d.size * 0.6, H = d.size;
+        const pref = Math.atan2(d.pref[1], d.pref[0]);
+        let chosen = null, first = null;
+        for (const r of [10, 18, 28, 40, 54, 70, 88, 108, 130, 155]) {
+          for (let k = 0; k < 24 && !chosen; k++) {
+            const ang = pref + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 12;
+            const ux = Math.cos(ang), uy = Math.sin(ang);
+            const off = r + Math.abs(ux) * W / 2 + Math.abs(uy) * H / 2;
+            const cx = d.x + ux * off, cy = d.y + uy * off;
+            const rect = [cx - W / 2 - 3, cy - H / 2 - 3, cx + W / 2 + 3, cy + H / 2 + 3];
+            if (!first) first = { cx: cx, cy: cy, r: r, rect: rect };
+            if (rect[0] < vb[0] + 2 || rect[2] > vb[0] + vb[2] - 2 || rect[1] < vb[1] + 2 ||
+              rect[3] > vb[1] + vb[3] - 2) continue;
+            if (polys.some(p => rectHitsPoly(rect, p))) continue;
+            if (rects.some(q => rect[0] < q[2] && rect[2] > q[0] && rect[1] < q[3] && rect[3] > q[1])) continue;
+            if (segs.some(sg => segHitsRect(sg[0], sg[1], rect))) continue;
+            chosen = { cx: cx, cy: cy, r: r, rect: rect };
+          }
+          if (chosen) break;
+        }
+        const pos = chosen || first;
+        rects.push(pos.rect);
+        if (pos.r >= 28) {
+          // a thin leader line from the arrow tip to the nearest edge of the label
+          const ex = Math.max(pos.rect[0] + 3, Math.min(d.x, pos.rect[2] - 3));
+          const ey = Math.max(pos.rect[1] + 3, Math.min(d.y, pos.rect[3] - 3));
+          svgEl("line", { x1: d.x, y1: d.y, x2: ex, y2: ey, stroke: d.colour, "stroke-width": 1.2,
+            opacity: 0.7, class: "frc-leader" }, d.g);
+        }
+        const t = svgEl("text", { x: pos.cx, y: pos.cy + H * 0.35, "text-anchor": "middle", "font-size": d.size,
+          "font-weight": 700, fill: d.colour, class: "frc-label" }, d.g);
+        t.textContent = d.text;
+      });
     }
 
     function drawComponents(it) {
       // only on a ramp, and only for forces that are not along the slope axes
       if (it.b.frame !== "slope" || axisOf(it.a.dir, "slope") || it.a.value <= 0) return;
       const g = svgEl("g", { class: "frc-components", "pointer-events": "none" }, it.b.arrowsG);
+      const lg = svgEl("g", { class: "frc-components", "pointer-events": "none" }, it.b.labelsG);
       const [cx, cy] = comps(it.a.dir, it.a.value, "slope");
       [["x", cx, "∥"], ["y", cy, "⊥"]].forEach(([axis, v]) => {
         if (Math.abs(v) < 1e-6) return;
         const d = axisDirName("slope", axis, v);
         const u = unitS(d);
         const len = Math.max(MIN_LEN, Math.abs(v) / scaleOf(d) * MAX_LEN);
-        const [x1, y1] = arrowShape(g, it.x0, it.y0, u, len, it.a.colour, true);
-        labelAt(g, { u: u, n: 1, off: 0 }, x1, y1, 0, (axis === "x" ? "along " : "⊥ ") + fmt(Math.abs(v)) + " N",
-          it.a.colour, 12);
+        arrowShape(g, it.x0, it.y0, u, len, it.a.colour, true);
+        extraSegs.push([[it.x0, it.y0], [it.x0 + u[0] * len, it.y0 + u[1] * len]]);
+        // the label goes beside the middle of the dashed arrow, on the side away from
+        // the force itself, so it does not land on the labels at the arrow tips
+        let px = -u[1], py = u[0];
+        let mx, my, anchor;
+        if (axis === "x") {
+          // the part along the slope: placed later, clear of everything (see placeDeferred)
+          const away = unitS("away");
+          deferredLabels.push({ g: lg, text: "along " + String(Math.round(Math.abs(v) * 10) / 10) + " N",
+            colour: it.a.colour, size: 15, x: it.x0 + u[0] * len, y: it.y0 + u[1] * len,
+            pref: [u[0] + away[0] * 0.9, u[1] + away[1] * 0.9] });
+          return;
+        } else {
+          if (px * it.u[0] + py * it.u[1] > 0) { px = -px; py = -py; }
+          mx = it.x0 + u[0] * len / 2 + px * 22;
+          my = it.y0 + u[1] * len / 2 + py * 22;
+          anchor = px > 0.35 ? "start" : px < -0.35 ? "end" : "middle";
+        }
+        const lab = svgEl("text", { x: mx, y: my + 5, "text-anchor": anchor,
+          "font-size": 15, "font-weight": 700, fill: it.a.colour, class: "frc-label" }, lg);
+        lab.textContent = (axis === "x" ? "along " : "⊥ ") + String(Math.round(Math.abs(v) * 10) / 10) + " N";
       });
     }
 
     function drawArrows() {
-      bodies.forEach(b => { b.arrowsG.textContent = ""; });
+      deferredLabels = [];
+      extraSegs = [];
+      bodies.forEach(b => {
+        b.arrowsG.textContent = "";
+        b.labelsG.textContent = "";
+      });
       const items = layoutArrows(state.arrows);
       const wrongIds = state.marks ? state.marks.wrongIds : [];
       items.forEach(it => {
         const a = it.a;
         const u = it.u;
-        const g = svgEl("g", { class: "frc-arrow" + (wrongIds.includes(a.id) ? " frc-arrow-wrong" : ""),
+        const wrong = wrongIds.includes(a.id);
+        const g = svgEl("g", { class: "frc-arrow" + (wrong ? " frc-arrow-wrong" : ""),
           "data-id": a.id }, it.b.arrowsG);
+        const lg = svgEl("g", { class: "frc-arrow" + (wrong ? " frc-arrow-wrong" : ""),
+          "data-id": a.id }, it.b.labelsG);
         let x1 = it.x0, y1 = it.y0;
         if (it.len <= 0) {
-          svgEl("circle", { cx: it.x0, cy: it.y0, r: 5, fill: a.colour, stroke: "#ffffff",
+          svgEl("circle", { cx: it.x0, cy: it.y0, r: 4.5, fill: a.colour, stroke: "#ffffff",
             "stroke-width": 1.5 }, g);
         } else {
           [x1, y1] = arrowShape(g, it.x0, it.y0, u, it.len, a.colour, false);
-          svgEl("circle", { cx: it.x0, cy: it.y0, r: 3.5, fill: a.colour }, g);
+          svgEl("circle", { cx: it.x0, cy: it.y0, r: 2.5, fill: a.colour }, g);
         }
         // the drag handle sits just past the tip, so the head stays visible
         const editable = !a.locked && !state.answered;
@@ -1458,34 +1874,58 @@
           // 3 or more of the same force side by side (rope sections): just the
           // size on each, in two staggered rows, and the name once
           const row = it.k % 2;
-          const ty = u[1] < 0 ? y1 - 9 - (editable ? 14 : 0) - row * 15 : y1 + 20 + (editable ? 14 : 0) + row * 15;
-          const lab = svgEl("text", { x: x1, y: ty, "text-anchor": "middle", "font-size": 13, "font-weight": 700,
-            fill: a.colour, stroke: "#ffffff", "stroke-width": 4, "paint-order": "stroke",
-            "stroke-linejoin": "round", class: "frc-label" }, g);
+          const ty = u[1] < 0 ? y1 - 14 - (editable ? 14 : 0) - row * 19 : y1 + 26 + (editable ? 14 : 0) + row * 19;
+          const lab = svgEl("text", { x: x1, y: ty, "text-anchor": "middle", "font-size": 16, "font-weight": 700,
+            fill: a.colour, class: "frc-label" }, lg);
           lab.textContent = fmt(a.value) + " N";
           if (it.k === 0) {
-            const name = svgEl("text", { x: x1 - 16, y: (it.y0 + y1) / 2, "text-anchor": "end", "font-size": 14,
-              "font-weight": 700, fill: a.colour, stroke: "#ffffff", "stroke-width": 4, "paint-order": "stroke",
-              "stroke-linejoin": "round", class: "frc-label" }, g);
+            const name = svgEl("text", { x: x1 - 22, y: (it.y0 + y1) / 2, "text-anchor": "end", "font-size": 17,
+              "font-weight": 700, fill: a.colour, class: "frc-label" }, lg);
             name.textContent = a.label + " ×" + it.n;
           }
-        } else if (a.group === "tension" && Math.abs(u[1]) < 0.35 && it.len > 0) {
-          // a sideways string: the label goes above the arrow, not on the string
-          const lab = labelAt(g, { u: [0, -1], n: 1, off: 0 }, (it.x0 + x1) / 2, Math.min(it.y0, y1) - 2, 0,
-            a.label + " " + fmt(a.value) + " N", a.colour);
-          lab.setAttribute("text-anchor", "middle");
+        } else if (a.group === "tension" && it.len > 0 && it.n === 1 && it.b.frame === "slope" &&
+            axisOf(a.dir, "slope") === "x") {
+          // a string along a slope: above the string - over its middle when it runs on
+          // to a pulley (so the label misses the wheel), otherwise just past the tip
+          const toPulley = ropes.some(r => r.body === it.b);
+          const away = unitS("away");
+          const lab = toPulley
+            ? svgEl("text", { x: (it.x0 + x1) / 2 + away[0] * 24, y: (it.y0 + y1) / 2 + away[1] * 24 - 2,
+              "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: a.colour, class: "frc-label" }, lg)
+            : svgEl("text", { x: x1 + u[0] * (editable ? 28 : 15), y: y1 + u[1] * (editable ? 28 : 15) - 16,
+              "text-anchor": u[0] >= 0 ? "start" : "end", "font-size": 17, "font-weight": 700, fill: a.colour,
+              class: "frc-label" }, lg);
+          lab.textContent = a.label + " " + fmt(a.value) + " N";
+        } else if (a.group === "friction" && it.len > 0 && it.n === 1 && it.b.frame === "slope" &&
+            axisOf(a.dir, "slope") === "x") {
+          // friction on a slope: placed later, clear of the box, the ramp and the other labels
+          const away = unitS("away");
+          deferredLabels.push({ g: lg, text: a.label + " " + fmt(a.value) + " N", colour: a.colour, size: 17,
+            x: x1 + u[0] * (editable ? 13 : 0), y: y1 + u[1] * (editable ? 13 : 0),
+            pref: [away[0] + u[0] * 0.6, away[1] + u[1] * 0.6] });
+        } else if (a.group === "tension" && it.len > 0 && it.n === 1) {
+          // a string: the label goes beside the middle of the arrow, off the string -
+          // to the right of an upright string, above a sideways or sloping one
+          let px = -u[1], py = u[0];
+          if (Math.abs(u[1]) > 0.7 ? px < 0 : py > 0) { px = -px; py = -py; }
+          const mx = (it.x0 + x1) / 2 + px * 20, my = (it.y0 + y1) / 2 + py * 20;
+          const lab = svgEl("text", { x: mx, y: Math.abs(py) > 0.6 ? my - 4 : my + 6,
+            "text-anchor": px > 0.6 ? "start" : px < -0.6 ? "end" : "middle", "font-size": 17,
+            "font-weight": 700, fill: a.colour, class: "frc-label" }, lg);
+          lab.textContent = a.label + " " + fmt(a.value) + " N";
         } else {
-          labelAt(g, it, x1, y1, editable ? 14 : 0, a.label + " " + fmt(a.value) + " N", a.colour);
+          labelAt(lg, it, x1, y1, editable ? 14 : 0, a.label + " " + fmt(a.value) + " N", a.colour);
         }
         if (editable) {
-          const handle = svgEl("g", { class: "frc-handle", tabindex: -1 }, g);
+          const handle = svgEl("g", { class: "frc-handle", tabindex: -1 }, lg);
           svgEl("circle", { cx: hx1, cy: hy1, r: 20, fill: "transparent" }, handle);
-          svgEl("circle", { cx: hx1, cy: hy1, r: 7, fill: "#ffffff", stroke: a.colour,
-            "stroke-width": 3, class: "frc-handle-dot" }, handle);
+          svgEl("circle", { cx: hx1, cy: hy1, r: 6, fill: "#ffffff", stroke: a.colour,
+            "stroke-width": 2.5, class: "frc-handle-dot" }, handle);
           handle.addEventListener("pointerdown", ev => startDrag(ev, it));
         }
         if (state.showComponents) drawComponents(it);
       });
+      placeDeferred(items);
       svg.setAttribute("aria-label", "Force diagram: " +
         (state.arrows.length ? state.arrows.map(a => (multi ? a.body + " " : "") + a.label + " " + fmt(a.value) +
           " newtons " + DIR_NAME[a.dir]).join(", ") : "no forces yet") + ".");
@@ -1561,7 +2001,9 @@
         const valCell = htmlEl("td", "frc-c-value");
         if (a.locked || state.answered) {
           valCell.appendChild(htmlEl("span", "frc-value-fixed", fmt(a.value) + " N"));
-          if (a.locked && mode !== "analyse") valCell.appendChild(htmlEl("span", "frc-given", "given"));
+          if (a.locked && (mode === "build" || mode === "missing")) {
+            valCell.appendChild(htmlEl("span", "frc-given", "given"));
+          }
         } else {
           const minus = button("−", "frc-step");
           const input = htmlEl("input", "frc-value");
@@ -1588,7 +2030,9 @@
         tr.appendChild(valCell);
 
         if (config.contact) {
-          const cCell = htmlEl("td", "frc-c-contact" + (contactWrong.includes(a.id) ? " frc-cell-wrong" : ""));
+          const checked = !!state.marks && !state.answered;
+          const cWrong = contactWrong.includes(a.id);
+          const cCell = htmlEl("td", "frc-c-contact" + (checked ? (cWrong ? " frc-cell-wrong" : " frc-cell-right") : ""));
           [["contact", "Contact"], ["non", "Non-contact"]].forEach(([v, t]) => {
             const pill = button(t, "frc-pill frc-pill-small");
             pill.setAttribute("aria-pressed", state.contact[a.id] === v ? "true" : "false");
@@ -1601,6 +2045,12 @@
             });
             cCell.appendChild(pill);
           });
+          if (checked) {
+            const mark = htmlEl("span", "frc-c-mark " + (cWrong ? "frc-c-mark-wrong" : "frc-c-mark-right"),
+              cWrong ? "✗" : "✓");
+            mark.setAttribute("aria-label", cWrong ? (state.contact[a.id] ? "wrong" : "not chosen") : "correct");
+            cCell.appendChild(mark);
+          }
           tr.appendChild(cCell);
         }
 
@@ -2268,15 +2718,45 @@
       return { text: text, matches: matches };
     }
 
+    // is the student's diagram finished? (build and missing modes)
+    function diagramProblems() {
+      if (mode === "build") {
+        if (!state.arrows.some(a => !a.locked) && !answerForces.every(f => f.given)) return "empty";
+        const cmp = compareForces(state.arrows, answerForces);
+        const strand = cmp.issues.length ? null : strandIssue();
+        const join = cmp.issues.length ? null : joinedIssue();
+        return cmp.issues.length || strand || join || state.arrows.some(a => !a.locked && a.value <= 0)
+          ? "unfinished" : null;
+      }
+      if (mode === "missing") {
+        const added = state.arrows.filter(a => !a.locked);
+        if (!added.length) return "empty";
+        const cmp = compareForces(added, answerForces.filter(f => f.missing));
+        return cmp.issues.length || added.some(a => a.value <= 0) ? "unfinished" : null;
+      }
+      return null;
+    }
+
     function runTest() {
       if (state.testing) return;
       arm(null);
+      const problem = diagramProblems();
+      if (problem === "empty" && mode === "build") {
+        testNote.textContent = "There are no forces on the diagram yet. Add the forces acting on the " +
+          (multi ? "objects" : bodies[0].noun) + ", then test again.";
+        return;
+      }
       const results = bodies.map(describeBody);
       let text = (multi ? "With your forces: " : "") + results.map(r => r.text).join(" ");
       const known = results.filter(r => r.matches !== null);
-      if (known.length) {
-        text += known.every(r => r.matches) ? " That matches the description." :
-          " That does not match the description yet.";
+      if (problem === "empty") {
+        text += " Add the missing force, then test again.";
+      } else if (known.length) {
+        const all = known.every(r => r.matches);
+        if (!all) text += " That does not match the description yet.";
+        else if (problem) text += " That is the right motion, but the diagram is not finished: a force is " +
+          "missing, extra, the wrong way or 0 N. Press Check to find out.";
+        else text += " That matches the description.";
       }
       testNote.textContent = text;
       if (reduceMotion) return;

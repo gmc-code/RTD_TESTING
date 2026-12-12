@@ -74,6 +74,8 @@ extensions = [
     "moonseasons",
     "balanceeq",
     "forces",
+    "energy",
+    "rockcycle",
 ]
 
 # -- General -----------------------------------------------------------------

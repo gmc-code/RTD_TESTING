@@ -43,6 +43,8 @@ Modes
     analyse  the arrows are drawn; students work out the net force and the
              change in motion (and a = F/m in Year 10)
     missing  some arrows are drawn; students add the missing force
+    show     the whole diagram is drawn (no questions), for explaining it;
+             the net force read-out and the Test button are on
 
 This module reads the content, checks that the forces agree with the
 motion, and passes everything to the page as base64 JSON.  The JavaScript
@@ -76,15 +78,15 @@ FORCE_TYPES = {
     "gravity": ("Gravity", "gravity", False, "#dc2626"),
     "weight": ("Weight", "gravity", False, "#dc2626"),
     "normal": ("Normal force", "normal", True, "#2563eb"),
-    "friction": ("Friction", "friction", True, "#ea580c"),
-    "braking": ("Braking force", "friction", True, "#ea580c"),
+    "friction": ("Friction", "friction", True, "#7c3aed"),
+    "braking": ("Braking force", "friction", True, "#7c3aed"),
     "push": ("Push", "applied", True, "#16a34a"),
     "pull": ("Pull", "applied", True, "#16a34a"),
     "thrust": ("Thrust", "applied", True, "#16a34a"),
     "driving": ("Driving force", "applied", True, "#16a34a"),
-    "air-resistance": ("Air resistance", "drag", True, "#7c3aed"),
-    "water-resistance": ("Water resistance", "drag", True, "#7c3aed"),
-    "drag": ("Drag", "drag", True, "#7c3aed"),
+    "air-resistance": ("Air resistance", "drag", True, "#475569"),
+    "water-resistance": ("Water resistance", "drag", True, "#475569"),
+    "drag": ("Drag", "drag", True, "#475569"),
     "tension": ("Tension", "tension", True, "#92400e"),
     "buoyancy": ("Buoyancy", "buoyancy", True, "#0d9488"),
     "upthrust": ("Upthrust", "buoyancy", True, "#0d9488"),
@@ -157,12 +159,20 @@ def components(direction, value, frame, theta):
 # Must match SCENES in _static/forces.js
 SCENES = ("box", "push-box", "book", "car", "skydiver", "parachutist", "rocket",
           "ball", "boat", "stone", "cyclist", "plane", "hanging",
+          "electromagnet", "van-de-graaff", "charged-rod", "maglev", "bar-magnets",
           "ramp", "pulley", "table-pulley", "ramp-pulley", "block-and-tackle")
 SCENE_ALIASES = {"crate": "box", "block": "box", "person-pushing": "push-box",
                  "book-on-table": "book", "toy-car": "car", "truck": "car",
                  "parachute": "parachutist", "bike": "cyclist", "bicycle": "cyclist",
                  "aeroplane": "plane", "airplane": "plane", "rock": "stone",
                  "hanging-mass": "hanging", "mass": "hanging",
+                 "magnet-lift": "electromagnet", "magnet-above": "electromagnet",
+                 "hover-magnet": "electromagnet",
+                 "vdg": "van-de-graaff", "vandegraaff": "van-de-graaff",
+                 "van-de-graaf": "van-de-graaff", "static-dome": "van-de-graaff",
+                 "static-rod": "charged-rod", "electrostatic-rod": "charged-rod",
+                 "maglev-train": "maglev", "magnetic-levitation": "maglev",
+                 "magnets": "bar-magnets", "magnet-pair": "bar-magnets",
                  "slope": "ramp", "incline": "ramp", "inclined-plane": "ramp",
                  "atwood": "pulley", "atwood-machine": "pulley",
                  "table": "table-pulley", "pulley-table": "table-pulley",
@@ -171,6 +181,8 @@ SCENE_ALIASES = {"crate": "box", "block": "box", "person-pushing": "push-box",
                  "multiple-pulley": "block-and-tackle", "multiple-pulleys": "block-and-tackle",
                  "pulley-system": "block-and-tackle", "compound-pulley": "block-and-tackle",
                  "movable-pulley": "block-and-tackle"}
+ENVS = ("floor", "table", "sky", "water", "underwater", "ceiling", "space", "plain")
+POLES = ("attract", "repel")
 # the objects in each scene: "main" for one object, "A" and "B" for two
 SCENE_BODIES = {"pulley": ("A", "B"), "table-pulley": ("A", "B"), "ramp-pulley": ("A", "B")}
 # scenes with a ramp: the object on the ramp ("main" or A) uses the slope frame
@@ -271,6 +283,9 @@ SCENE_NOUNS = {"box": "box", "push-box": "box", "book": "book", "car": "car",
                "skydiver": "skydiver", "parachutist": "parachutist",
                "rocket": "rocket", "ball": "ball", "boat": "boat", "stone": "stone",
                "cyclist": "cyclist", "plane": "plane", "hanging": "mass",
+               "electromagnet": "steel block", "van-de-graaff": "foil tin",
+               "charged-rod": "foam ball", "maglev": "maglev train",
+               "bar-magnets": "magnet",
                "ramp": "box", "block-and-tackle": "load"}
 
 # ---------------------------------------------------------------------------
@@ -353,6 +368,51 @@ BANK = {
              "speed.",
         forces=["A down: gravity = 40", "A up: normal = 40", "A right: tension = 10",
                 "A left: friction = 10", "B down: gravity = 10", "B up: tension = 10"]),
+    "electromagnet-hover": dict(
+        year=7, title="A steel block hovering under an electromagnet", scene="electromagnet",
+        motion="hovering",
+        text="An electromagnet holds a small steel block hovering still in mid-air without "
+             "touching it.",
+        forces=["down: gravity = 15", "up: magnetic = 15"]),
+    "electromagnet-lift": dict(
+        year=7, title="An electromagnet lifting a steel block", scene="electromagnet",
+        motion="starting-up",
+        text="The current in the electromagnet is turned up, so the steel block starts to "
+             "move upwards.",
+        forces=["down: gravity = 15", "up: magnetic = 25"]),
+    "van-de-graaff-hover": dict(
+        year=7, title="A foil tin hovering above a Van de Graaff generator",
+        scene="van-de-graaff", motion="hovering",
+        text="A positively charged foil pie tin hovers still above a positively charged "
+             "Van de Graaff generator dome.",
+        forces=["down: gravity = 1", "up: electrostatic = 1"]),
+    "charged-rod-hover": dict(
+        year=7, title="A foam ball hovering under a charged rod", scene="charged-rod",
+        motion="hovering",
+        text="A negatively charged rod holds a light positively charged foam ball hovering "
+             "still in mid-air.",
+        forces=["down: gravity = 2", "up: electrostatic = 2"]),
+    "maglev-cruise": dict(
+        year=7, title="A maglev train gliding at a steady speed", scene="maglev",
+        motion="constant-right",
+        text="A maglev train hovers above its magnetic track (no friction!) and glides to "
+             "the right at a steady speed.",
+        forces=["down: gravity = 20000", "up: magnetic = 20000",
+                "right: thrust = 1500", "left: air-resistance = 1500"]),
+    "magnets-repel": dict(
+        year=7, title="Two bar magnets repelling", scene="bar-magnets", poles="repel",
+        motion="starting-right",
+        text="Two north poles face each other on a table. The fixed magnet pushes the "
+             "other magnet away to the right.",
+        forces=["down: gravity = 10", "up: normal = 10",
+                "right: magnetic = 6", "left: friction = 2"]),
+    "magnets-attract": dict(
+        year=7, title="Two bar magnets attracting", scene="bar-magnets", poles="attract",
+        motion="starting-left",
+        text="Opposite poles (S and N) face each other on a table. The fixed magnet pulls "
+             "the other magnet towards it to the left.",
+        forces=["down: gravity = 10", "up: normal = 10",
+                "left: magnetic = 8", "right: friction = 2"]),
     # ---- Year 10: Newton's laws and F = ma ----
     "car-cruising": dict(
         year=10, title="A car cruising", scene="car", motion="constant-right", mass=1000,
@@ -715,9 +775,9 @@ class ForcesDirective(SphinxDirective):
 
     option_spec = {
         "title": directives.unchanged,
-        "mode": choice(("build", "analyse", "missing"),
+        "mode": choice(("build", "analyse", "missing", "show"),
                        {"analyze": "analyse", "analysis": "analyse", "draw": "build",
-                        "missing-force": "missing"}),
+                        "missing-force": "missing", "demo": "show", "explain": "show"}),
         "year-level": year_level,
         "counts": choice(("live", "check", "none")),
         "values": choice(("exact", "relative")),
@@ -741,9 +801,9 @@ class ForcesDirective(SphinxDirective):
 
     # ---- content ----
     def _read_content(self):
-        data = {"scene": None, "motions": {}, "text": "", "goal": "", "masses": {},
-                "forces": [], "start": None, "title": "", "year": None, "angle": None,
-                "strands": None}
+        data = {"scene": None, "env": None, "poles": None, "motions": {}, "text": "",
+                "goal": "", "masses": {}, "forces": [], "start": None, "title": "",
+                "year": None, "angle": None, "strands": None}
         for offset, raw in enumerate(self.content):
             line = raw.strip()
             lineno = self.content_offset + offset + 1
@@ -769,6 +829,16 @@ class ForcesDirective(SphinxDirective):
                     if name not in SCENES:
                         raise ForceError('unknown scene "%s" (use %s)' % (value, ", ".join(SCENES)))
                     data["scene"] = name
+                elif key in ("env", "environment", "background"):
+                    name = re.sub(r"\s+", "-", value.lower())
+                    if name not in ENVS:
+                        raise ForceError('unknown env "%s" (use %s)' % (value, ", ".join(ENVS)))
+                    data["env"] = name
+                elif key == "poles":
+                    name = value.strip().lower()
+                    if name not in POLES:
+                        raise ForceError('unknown poles "%s" (use attract or repel)' % value)
+                    data["poles"] = name
                 elif key in ("angle", "slope-angle"):
                     angle = _number(value)
                     if angle is None or not 5 <= angle <= 60:
@@ -844,6 +914,8 @@ class ForcesDirective(SphinxDirective):
         data["year"] = entry["year"]
         data["angle"] = entry.get("angle")
         data["strands"] = entry.get("strands")
+        data["env"] = entry.get("env")
+        data["poles"] = entry.get("poles")
         data["forces"] = []
         for spec in entry["forces"]:
             data["forces"].extend(parse_spec(spec))
@@ -1030,7 +1102,7 @@ class ForcesDirective(SphinxDirective):
                            with_mass[0],
                            "there is no acceleration question" if with_mass[0] != bodies[0]["id"]
                            else "A and B's accelerations cannot be compared")
-        accel = year >= 10 and mode != "missing" and bool(bodies[0]["mass"])
+        accel = year >= 10 and mode in ("build", "analyse") and bool(bodies[0]["mass"])
         if accel and multi:
             rates = [math.hypot(*[v if abs(v) > tol else 0 for v in bd["net"]]) / bd["mass"]
                      for bd in bodies if bd["mass"]]
@@ -1068,7 +1140,8 @@ class ForcesDirective(SphinxDirective):
             default_values = "exact" if year >= 10 else "relative"
         else:
             default_values = "exact"
-        counts_default = {"build": "live", "analyse": "none", "missing": "check"}[mode]
+        counts_default = {"build": "live", "analyse": "none", "missing": "check",
+                          "show": "live"}[mode]
 
         if data["text"]:
             text = data["text"]
@@ -1087,6 +1160,8 @@ class ForcesDirective(SphinxDirective):
             "mode": mode,
             "year": year,
             "scene": scene,
+            "env": data["env"],
+            "poles": data["poles"],
             "angle": theta,
             "strands": strands,
             "bodies": bodies,
@@ -1096,15 +1171,15 @@ class ForcesDirective(SphinxDirective):
             "tol": tol,
             "forces": forces,
             "start": start or [],
-            "palette": self._palette(forces, year) if mode != "analyse" else [],
+            "palette": self._palette(forces, year) if mode in ("build", "missing") else [],
             "counts": self.options.get("counts", counts_default),
             "values": self.options.get("values", default_values),
             "max": scale,
             "step": step,
-            "testMotion": "test-motion" in self.options,
+            "testMotion": "test-motion" in self.options or mode == "show",
             "contact": "contact" in self.options,
             "components": components_mode,
-            "questions": "no-questions" not in self.options,
+            "questions": "no-questions" not in self.options and mode != "show",
             "hints": "no-hints" not in self.options,
             "noSolution": "no-solution" in self.options,
             "noPng": "no-png" in self.options,

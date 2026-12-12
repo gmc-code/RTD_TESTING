@@ -2,7 +2,9 @@
 Force diagrams
 ================================================
 
-The ``forces`` directive draws an object (a box, a car, a skydiver, a rocket ...) and lets students draw the force arrows on it. Each arrow's length is in proportion to the size of the force, so balanced and unbalanced forces can be seen as well as calculated. It covers Year 7 (contact and non-contact forces, balanced and unbalanced forces, net force) and Year 10 (Newton's laws, :math:`F_{net} = ma`, terminal velocity, ramps and pulleys).
+The ``forces`` directive draws an object (a box, a car, a skydiver, a rocket ...) and lets students draw the force arrows on it. Each arrow's length is in proportion to the size of the force, so balanced and unbalanced forces can be seen as well as calculated. It covers Year 7 (contact and non-contact forces - including magnets, electromagnets and static electricity - balanced and unbalanced forces, net force) and Year 10 (Newton's laws, :math:`F_{net} = ma`, terminal velocity, ramps and pulleys).
+
+| Two complete lessons are built with this directive: :doc:`Year 7 Science: Forces and Motion <../lesson/year7_forces>` and :doc:`Year 10 Physics: Newton's Laws, Forces, and Inclined Planes <../lesson/year10_forces>`. Every scene is shown in the :ref:`scene gallery <forces-gallery>` at the end of this page.
 
 .. list-table::
    :widths: 30 70
@@ -87,6 +89,15 @@ Quick start
    * - show a multiple pulley system
      - ``scene: block-and-tackle`` and ``strands:``
      - :ref:`Example 14 <forces-ex14>`
+   * - show non-contact forces (magnets, static)
+     - ``scene: electromagnet``, ``bar-magnets``, ``van-de-graaff`` ...
+     - :ref:`Example 15 <forces-ex15>`
+   * - explain a finished diagram
+     - ``:mode: show``
+     - :ref:`Example 16 <forces-ex16>`
+   * - see every scene
+     - ``:mode: show`` for each one
+     - :ref:`Scene gallery <forces-gallery>`
    * - print a worksheet or answer key
      - **Print ▾** > Worksheet (blank) or Answer key
      - :ref:`Buttons <forces-buttons>`
@@ -149,6 +160,15 @@ Each line of content is one of these:
      - | For ``scene: block-and-tackle``: how many sections of rope hold up the load (2 to 6).
        | Each section pulls up with the same tension, so the answer has that many
        | ``tension`` arrows up, all the same size, e.g. ``up: tension = 100, tension = 100, ...``.
+   * - ``poles: repel``
+     - | For ``scene: bar-magnets``: ``repel`` (like poles face each other) or ``attract``
+       | (unlike poles). Left out, it follows the magnetic force: to the right (away from the
+       | fixed magnet) is repel, to the left is attract.
+   * - ``env: space``
+     - | Changes the surroundings drawn behind the object: ``floor``, ``table``, ``sky``,
+       | ``water``, ``underwater``, ``ceiling``, ``space`` or ``plain``. With ``floor`` or
+       | ``table`` the object sits on the surface (so it gets a normal force hint and friction
+       | is drawn along the bottom); with the others it does not.
    * - ``goal: ...``
      - The task for ``:mode: missing``, e.g. ``goal: Make the crate speed up to the right.``
    * - ``start: ...``
@@ -180,7 +200,7 @@ Forces
    * - ``friction``, ``braking``
      - each other
      - contact
-     - orange
+     - purple
    * - ``push``, ``pull``, ``thrust``, ``driving``
      - each other
      - contact
@@ -188,7 +208,7 @@ Forces
    * - ``air-resistance``, ``water-resistance``, ``drag``
      - each other
      - contact
-     - purple
+     - slate grey
    * - ``tension``
      -
      - contact
@@ -218,6 +238,7 @@ Directions
 | Every object can have forces ``up``, ``down``, ``left`` and ``right`` (or ``↑ ↓ ← →``).
 | An object **on a ramp** (``scene: ramp``, and A in ``scene: ramp-pulley``) can also have ``up-slope``, ``down-slope``, ``away`` (at right angles out of the slope) and ``into``. Its net force is worked out **along** and **at right angles to** the slope, so the weight (drawn straight down) is split into a part along the slope (:math:`W \sin\theta`) and a part into the slope (:math:`W \cos\theta`).
 | Students can still choose ``up`` for the normal force on a ramp, so the classic mistake (normal force straight up) can be made and gets its own hint.
+| On a ramp every arrow starts from the middle of the bottom edge of the box, where it touches the slope, so the forces visibly act at one point.
 | Sizes on a ramp are usually rounded (e.g. :math:`100 \cos 30° = 86.6` N), so they are marked to within 1% of the biggest force.
 
 Scenes
@@ -249,6 +270,26 @@ Year 10 scenes:
        | tied (to the fixed block for an even number of sections, to the moving block for an
        | odd number). The free end drops off the last wheel and is marked "pulled here" (that
        | pull acts on the rope, not on the load).
+
+Non-contact scenes (Year 7):
+
+.. list-table::
+   :widths: 24 76
+   :header-rows: 1
+
+   * - Scene
+     - What is drawn
+   * - ``electromagnet``
+     - A steel block below an electromagnet (iron core, copper coil) hung from the ceiling.
+   * - ``van-de-graaff``
+     - A positively charged foil pie tin above the charged (+) dome of a Van de Graaff generator.
+   * - ``charged-rod``
+     - A light positively charged foam ball below a negatively charged (−) rod.
+   * - ``maglev``
+     - A maglev train hovering above its magnetic track (N facing N), with no wheels touching.
+   * - ``bar-magnets``
+     - | A bar magnet on a table next to a fixed, clamped magnet. ``poles:`` sets whether like or
+       | unlike poles face each other.
 
 Motions
 ^^^^^^^^^^^^^^^^^^^
@@ -384,6 +425,27 @@ Built-in scenarios
    * - ``pulley-system-3-lift``
      - 10
      - A 30 kg load with 3 rope sections of 120 N: 360 N up, 300 N down → 2 m/s² up.
+   * - ``electromagnet-hover``
+     - 7
+     - A steel block hovering still under an electromagnet (magnetic force = gravity, both non-contact).
+   * - ``electromagnet-lift``
+     - 7
+     - The current is turned up: magnetic force 25 N > gravity 15 N, so the block starts to rise.
+   * - ``van-de-graaff-hover``
+     - 7
+     - A foil tin hovering above a Van de Graaff dome (like charges repel: electrostatic = gravity).
+   * - ``charged-rod-hover``
+     - 7
+     - A foam ball hovering under a charged rod (unlike charges attract: electrostatic = gravity).
+   * - ``maglev-cruise``
+     - 7
+     - A maglev train at a steady speed: magnetic = gravity, thrust = air resistance (no friction).
+   * - ``magnets-repel``
+     - 7
+     - Like poles facing: the magnet is pushed away to the right (magnetic 6 N > friction 2 N).
+   * - ``magnets-attract``
+     - 7
+     - Unlike poles facing: the magnet is pulled to the left (magnetic 8 N > friction 2 N).
 
 Options for the forces directive
 --------------------------------------
@@ -401,11 +463,13 @@ Options for the forces directive
      - the scenario's title
      - Title shown above the diagram. ``:title:`` can be used instead.
    * - ``:mode:``
-     - ``build``, ``analyse``, ``missing``
+     - ``build``, ``analyse``, ``missing``, ``show``
      - ``build``
      - | **build**: students draw the diagram. **analyse**: the arrows are drawn; students work
        | out the net force, balanced or unbalanced, and the change in motion. **missing**: some
-       | arrows are drawn; students add the force marked ``?``.
+       | arrows are drawn; students add the force marked ``?``. **show**: the whole diagram is
+       | drawn with no questions, the net force read-out showing and **▶ Test** on, for
+       | explaining a diagram to the class.
    * - ``:year-level:``
      - 7 to 12
      - ``7`` (or the scenario's)
@@ -943,12 +1007,92 @@ Example 14: A multiple pulley system
 
 ----
 
+.. _forces-ex15:
+
+Example 15: Non-contact forces
+------------------------------------------
+
+| The non-contact scenes make magnetic and electrostatic forces visible: the object hovers with nothing touching it, so both forces on it are non-contact. ``:contact:`` asks students to sort them.
+
+.. code-block:: rst
+
+    .. forces:: A steel block under an electromagnet
+        :contact:
+        :test-motion:
+        :palette: gravity, magnetic, normal, electrostatic, tension
+
+        scenario: electromagnet-hover
+
+.. forces:: A steel block under an electromagnet
+    :contact:
+    :test-motion:
+    :palette: gravity, magnetic, normal, electrostatic, tension
+
+    scenario: electromagnet-hover
+
+| Bar magnets on a table mix both kinds: magnetic force and gravity (non-contact) with the normal force and friction (contact). ``poles: attract`` turns the fixed magnet round.
+
+.. code-block:: rst
+
+    .. forces:: Unlike poles attract
+        :contact:
+        :test-motion:
+
+        scene: bar-magnets
+        poles: attract
+        motion: starting-left | The fixed magnet's N pole faces this magnet's S pole... which way will it slide?
+        down: gravity = 10
+        up: normal = 10
+        left: magnetic = 8
+        right: friction = 2
+
+.. forces:: Unlike poles attract
+    :contact:
+    :test-motion:
+
+    scene: bar-magnets
+    poles: attract
+    motion: starting-left | The fixed magnet's N pole faces this magnet's S pole... which way will it slide?
+    down: gravity = 10
+    up: normal = 10
+    left: magnetic = 8
+    right: friction = 2
+
+----
+
+.. _forces-ex16:
+
+Example 16: Explaining a diagram (show mode)
+---------------------------------------------
+
+| ``:mode: show`` draws the finished diagram, with the net force read-out and **▶ Test**, and no questions - for talking through on the board. ``env: space`` changes the surroundings: far from any planet there is no gravity or air, so the engine's thrust is the only force (with the engine off, the rocket would coast at a steady speed with no forces at all).
+
+.. code-block:: rst
+
+    .. forces:: A rocket firing its engine in deep space
+        :mode: show
+
+        scene: rocket
+        env: space
+        motion: starting-up | Far out in space there is no gravity and no air. The engine fires.
+        up: thrust = 500
+
+.. forces:: A rocket firing its engine in deep space
+    :mode: show
+
+    scene: rocket
+    env: space
+    motion: starting-up | Far out in space there is no gravity and no air. The engine fires.
+    up: thrust = 500
+
+----
+
 .. _forces-ideas:
 
 Lesson ideas
 -------------------
 
-These use the options above. Each one can be copied into a lesson page.
+These use the options above. Each one can be copied into a lesson page. For complete worked lessons, see :doc:`Year 7 Science: Forces and Motion <../lesson/year7_forces>` and :doc:`Year 10 Physics: Newton's Laws, Forces, and Inclined Planes <../lesson/year10_forces>`.
 
 **1. Year 7: balanced or unbalanced?**
 
@@ -1121,3 +1265,189 @@ These use the options above. Each one can be copied into a lesson page.
     :test-motion:
 
     scenario: ramp-pulley-steady
+
+----
+
+.. _forces-gallery:
+
+Scene gallery
+-------------------
+
+| Every scene, drawn with a built-in scenario in ``:mode: show`` (press **▶ Test** on any of them). Each one is made like this:
+
+.. code-block:: rst
+
+    .. forces::
+        :mode: show
+
+        scenario: book-on-table
+
+Everyday scenes
+^^^^^^^^^^^^^^^
+
+**A box** - ``scene: box`` (``scenario: tug-of-war``)
+
+.. forces::
+    :mode: show
+
+    scenario: tug-of-war
+
+**A person pushing a box** - ``scene: push-box`` (``scenario: box-pushed-steady``)
+
+.. forces::
+    :mode: show
+
+    scenario: box-pushed-steady
+
+**A book on a table** - ``scene: book`` (``scenario: book-on-table``)
+
+.. forces::
+    :mode: show
+
+    scenario: book-on-table
+
+**A car** - ``scene: car`` (``scenario: car-cruising``)
+
+.. forces::
+    :mode: show
+
+    scenario: car-cruising
+
+**A cyclist** - ``scene: cyclist`` (``scenario: cyclist-steady``)
+
+.. forces::
+    :mode: show
+
+    scenario: cyclist-steady
+
+**A skydiver** - ``scene: skydiver`` (``scenario: skydiver-jump``)
+
+.. forces::
+    :mode: show
+
+    scenario: skydiver-jump
+
+**A parachutist** - ``scene: parachutist`` (``scenario: parachute-terminal``)
+
+.. forces::
+    :mode: show
+
+    scenario: parachute-terminal
+
+**A rocket** - ``scene: rocket`` (``scenario: rocket-liftoff``)
+
+.. forces::
+    :mode: show
+
+    scenario: rocket-liftoff
+
+**A plane** - ``scene: plane`` (``scenario: plane-cruising``)
+
+.. forces::
+    :mode: show
+
+    scenario: plane-cruising
+
+**A ball** - ``scene: ball`` (``scenario: ball-thrown-up``)
+
+.. forces::
+    :mode: show
+
+    scenario: ball-thrown-up
+
+**A floating boat** - ``scene: boat`` (``scenario: floating-boat``)
+
+.. forces::
+    :mode: show
+
+    scenario: floating-boat
+
+**A stone under water** - ``scene: stone`` (``scenario: sinking-stone``)
+
+.. forces::
+    :mode: show
+
+    scenario: sinking-stone
+
+**A hanging mass** - ``scene: hanging`` (``scenario: hanging-mass``)
+
+.. forces::
+    :mode: show
+
+    scenario: hanging-mass
+
+Ramps and pulleys
+^^^^^^^^^^^^^^^^^
+
+**A box on a ramp** - ``scene: ramp`` (``scenario: ramp-at-rest``)
+
+.. forces::
+    :mode: show
+
+    scenario: ramp-at-rest
+
+**Two masses on a pulley** - ``scene: pulley`` (``scenario: atwood``)
+
+.. forces::
+    :mode: show
+
+    scenario: atwood
+
+**A block on a table pulled by a hanging mass** - ``scene: table-pulley`` (``scenario: table-pulley-smooth``)
+
+.. forces::
+    :mode: show
+
+    scenario: table-pulley-smooth
+
+**A block pulled up a ramp by a hanging mass** - ``scene: ramp-pulley`` (``scenario: ramp-pulley``)
+
+.. forces::
+    :mode: show
+
+    scenario: ramp-pulley
+
+**A multiple pulley system** - ``scene: block-and-tackle`` (``scenario: pulley-system-4``)
+
+.. forces::
+    :mode: show
+
+    scenario: pulley-system-4
+
+Non-contact scenes
+^^^^^^^^^^^^^^^^^^
+
+**An electromagnet** - ``scene: electromagnet`` (``scenario: electromagnet-hover``)
+
+.. forces::
+    :mode: show
+
+    scenario: electromagnet-hover
+
+**A Van de Graaff generator** - ``scene: van-de-graaff`` (``scenario: van-de-graaff-hover``)
+
+.. forces::
+    :mode: show
+
+    scenario: van-de-graaff-hover
+
+**A charged rod** - ``scene: charged-rod`` (``scenario: charged-rod-hover``)
+
+.. forces::
+    :mode: show
+
+    scenario: charged-rod-hover
+
+**A maglev train** - ``scene: maglev`` (``scenario: maglev-cruise``)
+
+.. forces::
+    :mode: show
+
+    scenario: maglev-cruise
+
+**Two bar magnets** - ``scene: bar-magnets`` (``scenario: magnets-repel``)
+
+.. forces::
+    :mode: show
+
+    scenario: magnets-repel
