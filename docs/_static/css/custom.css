@@ -22,6 +22,11 @@ readthedocs-flyout {
 }
 */
 /* ========================================== */
+/* page width: the theme's default is 800px */
+.wy-nav-content {
+    max-width: 1200px;
+}
+/* ========================================== */
 /* inline literals; change colour from built in red to blue */
 
 .rst-content tt.literal, .rst-content tt.literal, .rst-content code.literal {

@@ -268,6 +268,7 @@ def _reset_counter(app, env, docname):
 # ---------------------------------------------------------------- page assets
 _PAGE_MARKERS = ("codeplayground-block",)
 _PAGE_ASSETS = (
+    ("js", "cp_assets.js", dict()),
     ("js", "codeplayground.js", dict()),
     ("css", "codeplayground.css", dict()),
 )
@@ -281,6 +282,33 @@ def _add_page_assets(app, pagename, templatename, context, doctree):
                 app.add_js_file(filename, **kwargs)
             else:
                 app.add_css_file(filename, **kwargs)
+
+
+def _write_asset_data(app, exception):
+    """Write _static/cp_assets.js: the sample pictures as data URLs.
+
+    The preview is a sandboxed frame, and a browser will not let a sandboxed
+    frame load files from disk. So when a built page is opened straight from
+    the computer (file://), codeplayground.js swaps images/... paths for these
+    data URLs. On a web server the pictures load from _static/cp_assets/ as
+    usual and this file is not used.
+    """
+    if exception or app.builder.format != "html":
+        return
+    import base64
+    folder = Path(__file__).parent / "_static" / "cp_assets" / "images"
+    types = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+             ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+    data = {}
+    for path in sorted(folder.iterdir()) if folder.is_dir() else []:
+        kind = types.get(path.suffix.lower())
+        if kind:
+            encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+            data["images/" + path.name] = f"data:{kind};base64,{encoded}"
+    out = Path(app.outdir) / "_static" / "cp_assets.js"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("window.CODEPLAYGROUND_ASSETS = " + json.dumps(data, indent=1) + ";\n",
+                   encoding="utf-8")
 
 
 def setup(app):
@@ -298,6 +326,7 @@ def setup(app):
         app.config.html_static_path.append(str(static_path))
 
     app.connect("html-page-context", _add_page_assets)
+    app.connect("build-finished", _write_asset_data)
     return {
         "version": "1.0",
         "parallel_read_safe": True,

@@ -22,6 +22,18 @@
     }
   })();
 
+  // A page opened straight from the computer (file://) cannot give the sandboxed
+  // preview its sample pictures, so swap images/... for the data URLs in
+  // cp_assets.js. On a web server the paths are left alone.
+  const LOCAL_ASSETS = (location.protocol === "file:" && window.CODEPLAYGROUND_ASSETS) || null;
+
+  function useLocalAssets(text) {
+    if (!LOCAL_ASSETS || !text) return text;
+    return text.replace(/(^|["'(\s=])(?:\.\/)?(images\/[\w.-]+)/g, function (match, before, path) {
+      return LOCAL_ASSETS[path] ? before + LOCAL_ASSETS[path] : match;
+    });
+  }
+
   // ------------------------------------------------------------ helpers
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
@@ -124,9 +136,10 @@
   // document on which the student's first line of JavaScript sits.
   function buildDocument(code, options) {
     const opts = options || {};
-    const htmlCode = code.html || "";
-    const cssCode = code.css || "";
-    const jsCode = code.js || "";
+    const local = opts.base ? useLocalAssets : function (text) { return text; };
+    const htmlCode = local(code.html || "");
+    const cssCode = local(code.css || "");
+    const jsCode = local(code.js || "");
     const parts = splitDocument(htmlCode);
 
     const headBits = [];
