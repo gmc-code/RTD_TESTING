@@ -1,0 +1,863 @@
+/* ==========================================================================
+   bodysystems - Multi-Cellular Organ Systems Simulator
+   ========================================================================== */
+.bs-block {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.95rem;
+  margin-bottom: 1.35rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  color: #334155;
+  max-width: 1120px;
+}
+.bs-block.bs-right { border-color: #16a34a; }
+.bs-block.bs-wrong { border-color: #fca5a5; }
+.bs-block.bs-answered { border-color: #38bdf8; }
+
+.bs-block.bs-is-fullscreen {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  border-radius: 0;
+  padding: 1.25rem;
+}
+
+.bs-title {
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+.bs-text {
+  font-size: 0.95rem;
+  color: #1f2937;
+  margin-bottom: 0.5rem;
+  line-height: 1.48;
+}
+.bs-goal {
+  font-weight: 600;
+  color: #065f46;
+  background: #ecfdf5;
+  border-left: 3px solid #10b981;
+  padding: 0.35rem 0.7rem;
+  margin: 0.25rem 0 0.7rem 0;
+  font-size: 0.92rem;
+  border-radius: 0 6px 6px 0;
+}
+.bs-panel-head {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.42rem 0;
+}
+
+/* Buttons */
+.bs-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.36rem 0.75rem;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+.bs-btn:hover { background: #f1f5f9; }
+.bs-btn:active { transform: translateY(1px); }
+.bs-btn:focus-visible,
+.bs-range:focus-visible,
+.bs-tab:focus-visible,
+.bs-pill:focus-visible,
+.bs-choice-btn:focus-visible,
+.bs-stage-btn:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+.bs-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.bs-btn-primary {
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+.bs-btn-primary:hover { background: #4338ca; }
+.bs-btn-sm {
+  padding: 0.24rem 0.55rem;
+  font-size: 0.81rem;
+}
+.bs-btn-ghost { margin-left: auto; }
+.bs-btn-active {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #312e81;
+}
+
+.bs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  align-items: center;
+  margin-top: 0.65rem;
+}
+
+/* Feedback banner */
+.bs-feedback {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.91rem;
+  line-height: 1.48;
+}
+.bs-fb-ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.bs-fb-err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+.bs-fb-hint { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
+.bs-fb-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+
+/* Main two-column layout */
+.bs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .bs-grid { grid-template-columns: 1fr; }
+}
+
+/* Stage / SVG container */
+.bs-stage-wrap {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.55rem;
+  position: relative;
+}
+.bs-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+/* Legend strip under SVG */
+.bs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  color: #475569;
+}
+.bs-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-weight: 600;
+}
+.bs-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Side cards */
+.bs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.bs-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 0.7rem 0.8rem;
+}
+.bs-card-white {
+  background: #ffffff;
+}
+
+/* Activity slider & presets */
+.bs-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.bs-activity-badge {
+  display: inline-block;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #e0e7ff;
+  color: #3730a3;
+}
+.bs-activity-badge.is-rest { background: #dcfce7; color: #166534; }
+.bs-activity-badge.is-walk { background: #e0f2fe; color: #075985; }
+.bs-activity-badge.is-jog { background: #fef3c7; color: #92400e; }
+.bs-activity-badge.is-sprint { background: #fee2e2; color: #991b1b; }
+
+.bs-range {
+  width: 100%;
+  accent-color: #4f46e5;
+  cursor: pointer;
+  margin: 0.2rem 0 0.45rem 0;
+}
+.bs-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.bs-pill {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.bs-pill:hover { background: #f1f5f9; }
+.bs-pill.is-active {
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+
+/* Live physiological vitals */
+.bs-vitals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.bs-vital {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+}
+.bs-vital-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+.bs-vital-val {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+  margin-top: 0.12rem;
+}
+.bs-vital-val small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748b;
+}
+.bs-vital-heart { border-left: 3px solid #ef4444; }
+.bs-vital-breath { border-left: 3px solid #0ea5e9; }
+
+/* Demand meters */
+.bs-meter-row {
+  margin-top: 0.48rem;
+}
+.bs-meter-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.18rem;
+}
+.bs-meter-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bs-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.bs-meter-o2 { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.bs-meter-co2 { background: linear-gradient(90deg, #3b82f6, #1d4ed8); }
+.bs-meter-atp { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+
+/* Cellular respiration equation bar */
+.bs-eq-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.84rem;
+  color: #78350f;
+  line-height: 1.4;
+}
+.bs-eq-formula {
+  font-weight: 700;
+  color: #92400e;
+  margin-top: 0.15rem;
+}
+
+/* Inspector card */
+.bs-inspect-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: #0f172a;
+  margin-bottom: 0.22rem;
+}
+.bs-inspect-sys {
+  display: inline-block;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.48rem;
+  border-radius: 4px;
+  margin-bottom: 0.35rem;
+  background: #e0e7ff;
+  color: #3730a3;
+}
+.bs-inspect-body {
+  font-size: 0.87rem;
+  line-height: 1.48;
+  color: #334155;
+}
+
+/* Interactive SVG hotspots */
+.bs-clickable {
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+.bs-clickable:hover {
+  filter: drop-shadow(0 0 5px rgba(79, 70, 229, 0.45));
+}
+
+/* Digestive step bar */
+.bs-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+.bs-stage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.36rem 0.68rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+.bs-stage-btn:hover { background: #eef2ff; border-color: #a5b4fc; }
+.bs-stage-btn.is-active {
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+.bs-stage-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.1);
+}
+.bs-stage-btn.is-active .bs-stage-num {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Digestion badges & detail rows */
+.bs-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.bs-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+}
+.bs-tag-mech { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.bs-tag-chem { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+.bs-tag-abs  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.bs-tag-none { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+
+.bs-detail-section {
+  margin-bottom: 0.5rem;
+  font-size: 0.87rem;
+  line-height: 1.46;
+}
+.bs-detail-section:last-child { margin-bottom: 0; }
+.bs-detail-label {
+  font-weight: 700;
+  color: #0f172a;
+}
+.bs-enzyme-pill {
+  display: inline-block;
+  margin-top: 0.18rem;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  color: #5b21b6;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.81rem;
+  font-weight: 600;
+}
+.bs-syslink-box {
+  background: #ecfeff;
+  border-left: 3px solid #06b6d4;
+  border-radius: 0 6px 6px 0;
+  padding: 0.42rem 0.62rem;
+  font-size: 0.84rem;
+  color: #155e75;
+  margin-top: 0.45rem;
+}
+
+/* Molecule breakdown visual strip */
+.bs-mol-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.42rem;
+  margin-top: 0.35rem;
+}
+@media (max-width: 520px) {
+  .bs-mol-grid { grid-template-columns: 1fr; }
+}
+.bs-mol-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 0.42rem 0.55rem;
+}
+.bs-mol-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.bs-mol-state {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin-top: 0.12rem;
+}
+.bs-mol-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 0.25rem;
+  align-items: center;
+}
+.bs-mol-chain {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+.bs-mol-unit {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Four-systems mode tabs */
+.bs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.7rem;
+}
+.bs-tab {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.38rem 0.75rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s ease;
+}
+.bs-tab:hover { background: #eef2ff; border-color: #a5b4fc; }
+.bs-tab.is-active {
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+
+.bs-step-list {
+  margin: 0.35rem 0 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #334155;
+}
+.bs-step-list li { margin-bottom: 0.28rem; }
+
+/* Assessment mode */
+.bs-progress-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #475569;
+}
+.bs-pips {
+  display: flex;
+  gap: 0.32rem;
+  flex-wrap: wrap;
+}
+.bs-pip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.bs-pip.is-current { border-color: #4f46e5; background: #eef2ff; color: #312e81; }
+.bs-pip.is-right { border-color: #16a34a; background: #dcfce7; color: #166534; }
+.bs-pip.is-wrong { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+.bs-q-prompt {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.45;
+  margin-bottom: 0.65rem;
+}
+.bs-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.bs-choice-btn {
+  text-align: left;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.58rem 0.78rem;
+  font-size: 0.9rem;
+  line-height: 1.42;
+  color: #1e293b;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.bs-choice-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #6366f1;
+}
+.bs-choice-btn.is-selected {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  font-weight: 600;
+}
+.bs-choice-btn.is-correct {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #166534;
+  font-weight: 600;
+}
+.bs-choice-btn.is-incorrect {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.bs-ref-details {
+  margin-top: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  background: #f8fafc;
+  font-size: 0.85rem;
+}
+.bs-ref-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #334155;
+}
+.bs-ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+}
+.bs-ref-table th,
+.bs-ref-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.32rem 0.48rem;
+  text-align: left;
+}
+.bs-ref-table th {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* ==========================================================================
+   Interactive Lab & Challenge Enhancements
+   ========================================================================== */
+
+.bs-mode-switch {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 0.65rem;
+}
+.bs-mode-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 0.32rem 0.72rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.bs-mode-btn:hover { color: #0f172a; }
+.bs-mode-btn.is-active {
+  background: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+/* Mission banner & stars */
+.bs-mission-box {
+  background: #eef2ff;
+  border: 1.5px solid #a5b4fc;
+  border-radius: 9px;
+  padding: 0.6rem 0.78rem;
+  margin-bottom: 0.6rem;
+}
+.bs-mission-box.is-success {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+.bs-mission-box.is-danger {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+.bs-mission-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.bs-mission-title {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #1e1b4b;
+}
+.bs-stars {
+  display: inline-flex;
+  gap: 0.22rem;
+  font-size: 0.95rem;
+}
+.bs-mission-desc {
+  font-size: 0.84rem;
+  color: #334155;
+  line-height: 1.42;
+}
+.bs-status-pill {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.bs-status-ok { background: #dcfce7; color: #166534; }
+.bs-status-warn { background: #fef3c7; color: #92400e; }
+.bs-status-err { background: #fee2e2; color: #991b1b; }
+
+/* Hold-in-zone progress bar */
+.bs-hold-track {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.42rem;
+}
+.bs-hold-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #10b981, #16a34a);
+  transition: width 0.12s linear;
+}
+
+/* Manual control slider rows */
+.bs-ctrl-row {
+  margin-top: 0.48rem;
+}
+.bs-ctrl-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.bs-ctrl-hint {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Lab action buttons (Digestive) */
+.bs-lab-card {
+  background: #eef2ff;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 9px;
+  padding: 0.7rem 0.8rem;
+}
+.bs-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.bs-action-btn {
+  background: #ffffff;
+  border: 1.5px solid #6366f1;
+  border-radius: 8px;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #312e81;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s ease;
+}
+.bs-action-btn:hover:not(:disabled) {
+  background: #4f46e5;
+  color: #ffffff;
+}
+.bs-action-btn.is-done {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+  cursor: default;
+}
+.bs-action-btn:disabled:not(.is-done) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.bs-lab-feedback {
+  margin-top: 0.48rem;
+  padding: 0.42rem 0.62rem;
+  border-radius: 6px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bs-stage-btn.is-completed {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #166534;
+}
+.bs-stage-btn.is-completed.is-active {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Pathway builder chips (Systems mode) */
+.bs-route-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.bs-route-chip {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #334155;
+}
+.bs-route-chip.is-filled {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+.bs-route-chip.is-next {
+  border-style: dashed;
+  border-color: #4f46e5;
+  color: #4f46e5;
+}
+.bs-route-arrow {
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+/* Assessment visual diagram */
+.bs-assess-visual {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.4rem;
+  margin-bottom: 0.65rem;
+  max-width: 440px;
+}
+.bs-streak-badge {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 0.14rem 0.52rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}

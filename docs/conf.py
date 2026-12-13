@@ -77,6 +77,17 @@ extensions = [
     "energy",
     "rockcycle",
     "tectonics",
+    "thermal",
+    "microscope",
+    "bodysystems",
+    # added for the Year 10 course: live coding, saved checklists,
+    # colour contrast and animation timing
+    "codeplayground",
+    "checklist",
+    "contrastchecker",
+    "framelab",
+    "litag",
+    "layoutlab",
 ]
 
 # -- General -----------------------------------------------------------------

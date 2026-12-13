@@ -300,7 +300,7 @@ the finishing message. Anything you set on the directive wins over the theme.
      - You found them all. Time to tidy up!
 
 * The effect is ``snow`` (falls), ``bubbles`` (rise from the bottom), ``confetti``
-  (falls and spins) or ``wind`` (streaks and grains of sand blow across from left to
+  (falls and spins) or ``wind`` (thin white streaks blow across from left to
   right). It always comes on when every picture has been found;
   ``:start-effect:`` also turns it on when the page opens.
 * ``:intensity:`` sets how much of the effect there is:
@@ -319,6 +319,36 @@ the finishing message. Anything you set on the directive wins over the theme.
      * - ``heavy``
        - More than twice as many pieces, moving faster: a blizzard, a gale, a
          shower of confetti.
+
+  Wind has its own settings, so even Heavy stays made of thin lines:
+
+  .. list-table::
+     :header-rows: 1
+     :widths: 20 16 22 20 22
+
+     * - Wind
+       - Streaks
+       - Length
+       - Thickness
+       - Speed
+     * - ``light``
+       - 10
+       - 30 to 70 px
+       - 1 to 2 px
+       - slow
+     * - ``medium``
+       - 17
+       - 60 to 170 px
+       - 1 to 2 px
+       - medium
+     * - ``heavy``
+       - 58
+       - 80 to 240 px
+       - 1 to 2 px
+       - fast
+
+  The numbers are in the ``WIND`` table near the top of ``gifscene.js``. Each level
+  also has ``sand: false``; set it to ``true`` to bring back grains of sand.
 
   In a student kit it is ``effectIntensity = "light"`` (or ``"medium"``,
   ``"heavy"``). This is only where it starts: choosing a level from the effect
@@ -479,7 +509,10 @@ Troubleshooting
      - Add ``seconds=`` to its line.
    * - No snow (or bubbles, confetti, wind)
      - Add ``:start-effect:`` or press the effect button. It always comes on when every
-       picture has been found.
+       picture has been found. If the computer is set to reduce motion (Windows:
+       Settings > Accessibility > Visual effects > Animation effects off), the effect
+       never starts by itself, but it still plays when it is chosen from the effect
+       button.
    * - Nothing comes out of a picture with ``spawn=``
      - Check the small GIF's file name and that it is in the same folder as the
        pictures. Spawning only happens in a scene, not a grid.

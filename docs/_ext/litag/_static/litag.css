@@ -1,0 +1,21 @@
+/* litag - learning intention badges */
+.li-tag {
+  background: #eef2ff;
+  border: 1px solid #a5b4fc;
+  border-radius: 999px;
+  color: #3730a3;
+  display: inline-block;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-right: 0.15em;
+  padding: 0 0.55em;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
+.li-tag abbr {
+  border: none;
+  cursor: help;
+  text-decoration: none;
+}

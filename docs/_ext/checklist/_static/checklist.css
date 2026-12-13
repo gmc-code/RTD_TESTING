@@ -1,0 +1,214 @@
+/* checklist - saved tick list */
+
+.checklist-block {
+  --cl-bg: #ffffff;
+  --cl-border: #cbd5e1;
+  --cl-text: #0f172a;
+  --cl-muted: #64748b;
+  --cl-head: #f1f5f9;
+  --cl-accent: #16a34a;
+  --cl-bar: #e2e8f0;
+  --cl-ticked: #f0fdf4;
+
+  background: var(--cl-bg);
+  border: 1px solid var(--cl-border);
+  border-radius: 8px;
+  color: var(--cl-text);
+  margin: 1.5em 0;
+  overflow: hidden;
+}
+
+.checklist-block.cl-theme-gold {
+  --cl-head: #fef9c3;
+  --cl-border: #eab308;
+  --cl-accent: #a16207;
+  --cl-ticked: #fefce8;
+}
+
+.checklist-block.cl-theme-dark {
+  --cl-bg: #0f172a;
+  --cl-border: #334155;
+  --cl-text: #e2e8f0;
+  --cl-muted: #94a3b8;
+  --cl-head: #1e293b;
+  --cl-accent: #4ade80;
+  --cl-bar: #334155;
+  --cl-ticked: #052e16;
+}
+
+.checklist-block .cl-head {
+  align-items: center;
+  background: var(--cl-head);
+  display: flex;
+  gap: 0.6em;
+  padding: 0.6em 0.9em;
+}
+
+.checklist-block .cl-icon {
+  color: var(--cl-accent);
+  font-weight: 900;
+}
+
+.checklist-block .cl-title {
+  font-weight: 700;
+}
+
+.checklist-block .cl-count {
+  color: var(--cl-muted);
+  font-size: 0.9em;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.checklist-block .cl-bar {
+  background: var(--cl-bar);
+  height: 6px;
+}
+
+.checklist-block .cl-bar-fill {
+  background: var(--cl-accent);
+  height: 100%;
+  transition: width 0.3s ease;
+  width: 0;
+}
+
+.checklist-block .cl-intro {
+  margin: 0.7em 0.9em 0 !important;
+}
+
+.checklist-block ul.cl-list {
+  list-style: none;
+  margin: 0.4em 0 !important;
+  padding: 0 !important;
+}
+
+.checklist-block li.cl-group {
+  color: var(--cl-muted);
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  list-style: none !important;
+  margin: 0.8em 0.9em 0.2em !important;
+  text-transform: uppercase;
+}
+
+.checklist-block li.cl-item {
+  list-style: none !important;
+  margin: 0 !important;
+}
+
+.checklist-block li.cl-item label {
+  align-items: flex-start;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  font-weight: normal;
+  gap: 0.65em;
+  margin: 0;
+  padding: 0.35em 0.9em;
+}
+
+.checklist-block li.cl-item label:hover {
+  background: var(--cl-head);
+}
+
+.checklist-block li.cl-item label > * {
+  margin-bottom: 0 !important;
+}
+
+.checklist-block li.cl-ticked label {
+  background: var(--cl-ticked);
+}
+
+.checklist-block li.cl-ticked .cl-text {
+  color: var(--cl-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--cl-accent);
+}
+
+.checklist-block .cl-box {
+  accent-color: var(--cl-accent);
+  flex: 0 0 auto;
+  height: 1.15em;
+  margin: 0.15em 0 0;
+  width: 1.15em;
+}
+
+.checklist-block .cl-box:focus-visible {
+  outline: 3px solid var(--cl-accent);
+  outline-offset: 2px;
+}
+
+.checklist-block .cl-text code {
+  font-size: 0.9em;
+}
+
+.checklist-block .cl-foot {
+  align-items: center;
+  border-top: 1px solid var(--cl-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  justify-content: space-between;
+  padding: 0.5em 0.9em;
+}
+
+.checklist-block .cl-message {
+  color: var(--cl-accent);
+  font-weight: 700;
+}
+
+.checklist-block .cl-buttons {
+  display: flex;
+  gap: 0.4em;
+  margin-left: auto;
+}
+
+.checklist-block .cl-btn {
+  background: var(--cl-bg);
+  border: 1px solid var(--cl-border);
+  border-radius: 6px;
+  color: var(--cl-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88em;
+  padding: 0.2em 0.7em;
+}
+
+.checklist-block .cl-btn:hover {
+  border-color: var(--cl-accent);
+}
+
+.checklist-block .cl-note {
+  color: var(--cl-muted);
+  font-size: 0.78em;
+  margin: 0 0.9em 0.5em !important;
+}
+
+@media print {
+  body.cl-printing * {
+    visibility: hidden;
+  }
+
+  body.cl-printing .cl-print-me,
+  body.cl-printing .cl-print-me * {
+    visibility: visible;
+  }
+
+  body.cl-printing .cl-print-me {
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  .checklist-block .cl-buttons,
+  .checklist-block .cl-note {
+    display: none !important;
+  }
+
+  .checklist-block .cl-box {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

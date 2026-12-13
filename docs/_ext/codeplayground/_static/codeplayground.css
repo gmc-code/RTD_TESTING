@@ -1,0 +1,551 @@
+/* codeplayground - live HTML, CSS and JavaScript editor */
+
+.codeplayground-block {
+  --cp-bg: #ffffff;
+  --cp-border: #cbd5e1;
+  --cp-text: #0f172a;
+  --cp-muted: #475569;
+  --cp-head-bg: #eef2ff;
+  --cp-accent: #4f46e5;
+  --cp-accent-text: #ffffff;
+  --cp-editor-bg: #f8fafc;
+  --cp-editor-text: #0f172a;
+  --cp-gutter-bg: #eef1f5;
+  --cp-gutter-text: #94a3b8;
+  --cp-chip-bg: #ffffff;
+  --cp-chip-border: #cbd5e1;
+  --cp-chip-on-bg: #1e293b;
+  --cp-chip-on-text: #ffffff;
+  --cp-ok: #15803d;
+  --cp-ok-bg: #f0fdf4;
+  --cp-err: #b91c1c;
+  --cp-err-bg: #fef2f2;
+  --cp-warn: #92400e;
+  --cp-warn-bg: #fffbeb;
+  --cp-html: #e34c26;
+  --cp-css: #2563eb;
+  --cp-js: #a16207;
+  --cp-mono: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: 8px;
+  color: var(--cp-text);
+  margin: 1.5em 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.codeplayground-block.cp-theme-dark {
+  --cp-bg: #0f172a;
+  --cp-border: #334155;
+  --cp-text: #e2e8f0;
+  --cp-muted: #94a3b8;
+  --cp-head-bg: #1e1b4b;
+  --cp-accent: #818cf8;
+  --cp-accent-text: #0f172a;
+  --cp-editor-bg: #111827;
+  --cp-editor-text: #e5e7eb;
+  --cp-gutter-bg: #0b1120;
+  --cp-gutter-text: #475569;
+  --cp-chip-bg: #1e293b;
+  --cp-chip-border: #475569;
+  --cp-chip-on-bg: #e2e8f0;
+  --cp-chip-on-text: #0f172a;
+  --cp-ok: #4ade80;
+  --cp-ok-bg: #052e16;
+  --cp-err: #fca5a5;
+  --cp-err-bg: #450a0a;
+  --cp-warn: #fcd34d;
+  --cp-warn-bg: #451a03;
+}
+
+.codeplayground-block .cp-header {
+  align-items: center;
+  background: var(--cp-head-bg);
+  border-bottom: 1px solid var(--cp-border);
+  display: flex;
+  gap: 0.6em;
+  padding: 0.55em 0.9em;
+}
+
+.codeplayground-block .cp-badge {
+  background: var(--cp-accent);
+  border-radius: 4px;
+  color: var(--cp-accent-text);
+  font-family: var(--cp-mono);
+  font-size: 0.8em;
+  font-weight: 700;
+  padding: 0.1em 0.45em;
+}
+
+.codeplayground-block .cp-title {
+  font-weight: 700;
+}
+
+.codeplayground-block .cp-task {
+  border-bottom: 1px solid var(--cp-border);
+  padding: 0.6em 0.9em;
+}
+
+.codeplayground-block .cp-task p {
+  margin: 0 0 0.5em;
+}
+
+.codeplayground-block .cp-task p:last-child {
+  margin-bottom: 0;
+}
+
+.codeplayground-block .cp-task code {
+  background: var(--cp-editor-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: 3px;
+  font-family: var(--cp-mono);
+  font-size: 0.88em;
+  padding: 0 0.25em;
+  color: inherit;
+}
+
+/* ---- toolbar */
+.codeplayground-block .cp-toolbar {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--cp-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  justify-content: space-between;
+  padding: 0.5em 0.9em 0;
+}
+
+.codeplayground-block .cp-tabs {
+  display: flex;
+  gap: 0.25em;
+}
+
+.codeplayground-block .cp-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: var(--cp-muted);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  margin-bottom: -1px;
+  padding: 0.35em 0.9em;
+}
+
+.codeplayground-block .cp-tab::before {
+  border-radius: 50%;
+  content: "";
+  display: inline-block;
+  height: 0.6em;
+  margin-right: 0.4em;
+  width: 0.6em;
+}
+
+.codeplayground-block .cp-tab-html::before { background: var(--cp-html); }
+.codeplayground-block .cp-tab-css::before { background: var(--cp-css); }
+.codeplayground-block .cp-tab-js::before { background: var(--cp-js); }
+
+.codeplayground-block .cp-tab[aria-selected="true"] {
+  background: var(--cp-editor-bg);
+  border-color: var(--cp-border);
+  color: var(--cp-text);
+}
+
+.codeplayground-block .cp-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  padding-bottom: 0.45em;
+}
+
+.codeplayground-block .cp-btn,
+.codeplayground-block .cp-chip {
+  background: var(--cp-chip-bg);
+  border: 1px solid var(--cp-chip-border);
+  border-radius: 6px;
+  color: var(--cp-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88em;
+  padding: 0.25em 0.7em;
+}
+
+.codeplayground-block .cp-btn:hover,
+.codeplayground-block .cp-chip:hover {
+  border-color: var(--cp-accent);
+}
+
+.codeplayground-block .cp-btn-run {
+  background: var(--cp-accent);
+  border-color: var(--cp-accent);
+  color: var(--cp-accent-text);
+  font-weight: 700;
+}
+
+.codeplayground-block .cp-btn-run.cp-run-pending {
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.35);
+}
+
+.codeplayground-block .cp-chip[aria-pressed="true"] {
+  background: var(--cp-chip-on-bg);
+  border-color: var(--cp-chip-on-bg);
+  color: var(--cp-chip-on-text);
+}
+
+.codeplayground-block .cp-auto {
+  align-items: center;
+  color: var(--cp-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.88em;
+  gap: 0.2em;
+  margin: 0;
+  font-weight: normal;
+}
+
+.codeplayground-block button:focus-visible,
+.codeplayground-block summary:focus-visible,
+.codeplayground-block .cp-auto-box:focus-visible {
+  outline: 3px solid var(--cp-accent);
+  outline-offset: 2px;
+}
+
+.codeplayground-block .cp-restored {
+  background: var(--cp-warn-bg);
+  border-bottom: 1px solid var(--cp-border);
+  color: var(--cp-warn);
+  font-size: 0.88em;
+  padding: 0.35em 0.9em;
+}
+
+/* ---- editor */
+.codeplayground-block .cp-editor {
+  background: var(--cp-editor-bg);
+  display: flex;
+  min-height: 120px;
+  resize: vertical;
+  overflow: hidden;
+}
+
+.codeplayground-block .cp-editor[hidden] {
+  display: none;
+}
+
+.codeplayground-block .cp-gutter {
+  background: var(--cp-gutter-bg);
+  color: var(--cp-gutter-text);
+  flex: 0 0 auto;
+  font-family: var(--cp-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 2.6em;
+  overflow: hidden;
+  padding: 0.6em 0.5em;
+  text-align: right;
+  user-select: none;
+  white-space: pre;
+}
+
+.codeplayground-block .cp-code {
+  background: transparent;
+  border: none;
+  box-sizing: border-box;
+  color: var(--cp-editor-text);
+  flex: 1 1 auto;
+  font-family: var(--cp-mono);
+  font-size: 14px;
+  height: 100%;
+  line-height: 1.5;
+  margin: 0;
+  min-width: 0;
+  outline: none;
+  overflow: auto;
+  padding: 0.6em 0.7em;
+  resize: none;
+  tab-size: 2;
+  white-space: pre;
+  width: 100%;
+}
+
+.codeplayground-block .cp-editor:focus-within {
+  box-shadow: inset 0 0 0 2px var(--cp-accent);
+}
+
+.codeplayground-block .cp-editor-foot {
+  border-bottom: 1px solid var(--cp-border);
+  border-top: 1px solid var(--cp-border);
+  color: var(--cp-muted);
+  display: flex;
+  font-size: 0.8em;
+  justify-content: space-between;
+  padding: 0.2em 0.9em;
+}
+
+/* ---- checks */
+.codeplayground-block .cp-checks {
+  border-bottom: 1px solid var(--cp-border);
+  padding: 0.5em 0.9em;
+}
+
+.codeplayground-block .cp-checks-head,
+.codeplayground-block .cp-preview-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin-bottom: 0.3em;
+}
+
+.codeplayground-block .cp-label {
+  color: var(--cp-muted);
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.codeplayground-block .cp-check-summary {
+  color: var(--cp-muted);
+  font-size: 0.88em;
+  margin-left: auto;
+}
+
+.codeplayground-block .cp-checks-all .cp-check-summary {
+  color: var(--cp-ok);
+  font-weight: 700;
+}
+
+.codeplayground-block .cp-check-list {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0;
+}
+
+.codeplayground-block .cp-check {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.5em;
+  list-style: none !important;
+  margin: 0.15em 0 !important;
+}
+
+.codeplayground-block .cp-check-mark {
+  border: 2px solid var(--cp-chip-border);
+  border-radius: 50%;
+  box-sizing: border-box;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 1.05em;
+  margin-top: 0.2em;
+  position: relative;
+  width: 1.05em;
+}
+
+.codeplayground-block .cp-check-ok .cp-check-mark {
+  background: var(--cp-ok);
+  border-color: var(--cp-ok);
+}
+
+.codeplayground-block .cp-check-ok .cp-check-mark::after {
+  color: var(--cp-bg);
+  content: "✓";
+  font-size: 0.75em;
+  font-weight: 900;
+  left: 50%;
+  line-height: 1;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.codeplayground-block .cp-check > span {
+  margin: 0 !important;
+}
+
+.codeplayground-block .cp-check-ok .cp-check-label {
+  color: var(--cp-ok);
+}
+
+.codeplayground-block .cp-visually-hidden {
+  clip: rect(0 0 0 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* ---- preview */
+.codeplayground-block .cp-preview-head {
+  padding: 0.5em 0.9em 0;
+}
+
+.codeplayground-block .cp-widths {
+  display: flex;
+  gap: 0.25em;
+}
+
+.codeplayground-block .cp-width-label {
+  color: var(--cp-muted);
+  font-size: 0.8em;
+}
+
+.codeplayground-block .cp-frame-wrap {
+  overflow-x: auto;
+  padding: 0 0.9em 0.7em;
+}
+
+.codeplayground-block .cp-frame-wrap.cp-frame-narrow {
+  background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(148, 163, 184, 0.15) 8px, rgba(148, 163, 184, 0.15) 16px);
+  padding-top: 0.5em;
+}
+
+.codeplayground-block .cp-frame {
+  background: #ffffff;
+  border: 1px solid var(--cp-border);
+  border-radius: 6px;
+  box-sizing: border-box;
+  display: block;
+  margin: 0 auto;
+  resize: vertical;
+  width: 100%;
+}
+
+/* ---- console */
+.codeplayground-block .cp-console {
+  border-top: 1px solid var(--cp-border);
+}
+
+.codeplayground-block .cp-console summary {
+  color: var(--cp-muted);
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 700;
+  padding: 0.4em 0.9em;
+}
+
+.codeplayground-block .cp-console.cp-has-errors summary {
+  color: var(--cp-err);
+}
+
+.codeplayground-block .cp-console-list {
+  font-family: var(--cp-mono);
+  font-size: 13px;
+  list-style: none;
+  margin: 0 !important;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 0 !important;
+}
+
+.codeplayground-block .cp-console-list:empty::before {
+  color: var(--cp-muted);
+  content: "Nothing yet. console.log(...) messages and errors show here.";
+  display: block;
+  font-family: inherit;
+  padding: 0.3em 0.9em;
+}
+
+.codeplayground-block .cp-console-list li {
+  border-top: 1px solid var(--cp-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0.25em 0.9em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.codeplayground-block .cp-console-error {
+  background: var(--cp-err-bg);
+  color: var(--cp-err);
+}
+
+.codeplayground-block .cp-console-warn {
+  background: var(--cp-warn-bg);
+  color: var(--cp-warn);
+}
+
+.codeplayground-block .cp-console-icon {
+  flex: 0 0 1em;
+}
+
+.codeplayground-block .cp-console-text {
+  flex: 1 1 0;
+}
+
+.codeplayground-block .cp-console-hint {
+  flex: 1 0 100%;
+  font-family: system-ui, sans-serif;
+  font-size: 0.95em;
+  padding-left: 1.5em;
+}
+
+.codeplayground-block .cp-console-hint:empty {
+  display: none;
+}
+
+.codeplayground-block .cp-console-foot {
+  padding: 0.3em 0.9em 0.5em;
+}
+
+/* ---- solution */
+.codeplayground-block .cp-solution {
+  border-top: 1px solid var(--cp-border);
+}
+
+.codeplayground-block .cp-solution summary {
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0.45em 0.9em;
+}
+
+.codeplayground-block .cp-solution-body {
+  padding: 0 0.9em 0.8em;
+}
+
+.codeplayground-block .cp-solution-label {
+  color: var(--cp-muted);
+  font-size: 0.8em;
+  font-weight: 700;
+  margin-top: 0.4em;
+}
+
+.codeplayground-block .cp-solution-code {
+  background: var(--cp-editor-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: 6px;
+  color: var(--cp-editor-text);
+  font-family: var(--cp-mono);
+  font-size: 13px;
+  margin: 0.2em 0 0.6em;
+  overflow-x: auto;
+  padding: 0.5em 0.7em;
+  white-space: pre;
+}
+
+@media print {
+  .codeplayground-block .cp-toolbar .cp-actions,
+  .codeplayground-block .cp-preview-head,
+  .codeplayground-block .cp-frame-wrap,
+  .codeplayground-block .cp-console,
+  .codeplayground-block .cp-editor-foot {
+    display: none !important;
+  }
+
+  .codeplayground-block .cp-editor {
+    height: auto !important;
+  }
+
+  .codeplayground-block .cp-editor[hidden] {
+    display: flex !important;
+  }
+}

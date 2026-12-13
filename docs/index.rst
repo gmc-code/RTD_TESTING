@@ -62,6 +62,15 @@ These docs provide details on sphinx extensions and how to use them. The extensi
     info/energy.rst
     info/rockcycle.rst
     info/tectonics.rst
+    info/thermal.rst
+    info/microscope.rst
+    info/bodysystems.rst
+    info/codeplayground.rst
+    info/checklist.rst
+    info/contrastchecker.rst
+    info/framelab.rst
+    info/litag.rst
+    info/layoutlab.rst
 
 
 

@@ -1,0 +1,242 @@
+/* framelab */
+
+.framelab-block {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  margin: 1.5em 0;
+  overflow: hidden;
+}
+
+.framelab-block .fl-head {
+  align-items: center;
+  background: #fff1f2;
+  border-bottom: 1px solid #cbd5e1;
+  display: flex;
+  font-weight: 700;
+  gap: 0.5em;
+  padding: 0.55em 0.9em;
+}
+
+.framelab-block .fl-task {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.6em 0.9em;
+}
+
+.framelab-block .fl-task p {
+  margin: 0 0 0.4em !important;
+}
+
+.framelab-block .fl-task p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.framelab-block .fl-mount {
+  padding: 0.8em 0.9em;
+}
+
+.framelab-block .fl-main {
+  display: grid;
+  gap: 0.9em;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+@media (max-width: 760px) {
+  .framelab-block .fl-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.framelab-block .fl-stage {
+  aspect-ratio: 16 / 9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.framelab-block .fl-stage:focus-visible,
+.framelab-block button:focus-visible,
+.framelab-block select:focus-visible,
+.framelab-block input:focus-visible {
+  outline: 3px solid #e11d48;
+  outline-offset: 2px;
+}
+
+.framelab-block .fl-transport {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin-top: 0.45em;
+}
+
+.framelab-block .fl-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #0f172a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9em;
+  padding: 0.25em 0.7em;
+}
+
+.framelab-block .fl-btn:hover {
+  border-color: #e11d48;
+}
+
+.framelab-block .fl-play {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+  font-weight: 700;
+  min-width: 6.5em;
+}
+
+.framelab-block .fl-frame-label {
+  color: #475569;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.framelab-block .fl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.framelab-block .fl-field {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85em;
+  font-weight: 700;
+  gap: 0.15em;
+  margin: 0;
+}
+
+.framelab-block .fl-range {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.framelab-block .fl-range span {
+  grid-column: 1 / -1;
+}
+
+.framelab-block .fl-out {
+  font-variant-numeric: tabular-nums;
+  min-width: 2em;
+  text-align: right;
+}
+
+.framelab-block .fl-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: normal;
+  padding: 0.25em 0.4em;
+}
+
+.framelab-block .fl-check {
+  align-items: center;
+  display: flex;
+  font-size: 0.9em;
+  font-weight: normal;
+  gap: 0.4em;
+  margin: 0;
+}
+
+.framelab-block .fl-check input {
+  accent-color: #e11d48;
+  height: 1.1em;
+  width: 1.1em;
+}
+
+.framelab-block .fl-facts {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.88em;
+  margin: 0.7em 0 0 !important;
+  padding: 0.4em 0.6em;
+}
+
+.framelab-block .fl-facts dt {
+  background: none !important;
+  border: none !important;
+  color: #64748b !important;
+  display: block !important;
+  font-size: 0.85em !important;
+  font-weight: 700;
+  margin: 0.3em 0 0 !important;
+  padding: 0 !important;
+}
+
+.framelab-block .fl-facts dd {
+  font-variant-numeric: tabular-nums;
+  margin: 0 !important;
+}
+
+.framelab-block .fl-warn {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  color: #78350f;
+  font-size: 0.88em;
+  margin: 0.6em 0 0 !important;
+  padding: 0.35em 0.6em;
+}
+
+.framelab-block .fl-label {
+  color: #64748b;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 0.9em 0 0.3em;
+  text-transform: uppercase;
+}
+
+.framelab-block .fl-strip {
+  display: flex;
+  gap: 0.35em;
+  overflow-x: auto;
+  padding-bottom: 0.3em;
+}
+
+.framelab-block .fl-thumb {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 5px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 0.75em;
+  padding: 2px;
+  text-align: center;
+}
+
+.framelab-block .fl-thumb canvas {
+  aspect-ratio: 16 / 9;
+  display: block;
+  height: auto;
+  width: 72px;
+}
+
+.framelab-block .fl-thumb-now {
+  border-color: #e11d48;
+}
+
+.framelab-block .fl-spacing {
+  display: block;
+  height: 56px;
+  width: 100%;
+}
+
+.framelab-block .fl-spacing-note {
+  color: #475569;
+  font-size: 0.85em;
+  margin: 0.2em 0 0 !important;
+}

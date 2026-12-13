@@ -350,13 +350,16 @@
 }
 
 .gs-wind-streak {
-  border-radius: 2px;
-  box-shadow: 0 1px 2px rgba(0, 50, 90, 0.25);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95) 40%, rgba(255, 255, 255, 0.95) 60%, rgba(255, 255, 255, 0));
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff 35%, #ffffff 65%, rgba(255, 255, 255, 0));
+  /* A dark edge that follows the streak's shape, so white wind shows on a pale sky and on foam. */
+  filter: drop-shadow(0 1px 1.5px rgba(8, 55, 95, 0.6));
 }
 
 .gs-wind-sand {
-  background: #e9c46a;
+  /* Darker than the beach sand so the grains show up against it. */
+  background: #b7862b;
+  filter: drop-shadow(0 0 1px rgba(60, 35, 0, 0.6));
 }
 
 @keyframes gs-wind {
@@ -526,6 +529,14 @@
 @media (prefers-reduced-motion: reduce) {
   .gs-item {
     transition: none;
+  }
+
+  /* The site's reduce-motion rule (custom.css) stops all CSS animations. The effect does not
+     start by itself then, but when a student chooses it from the effect button it plays. */
+  .gifscene .gs-effects.gs-fx-chosen .gs-piece {
+    animation-duration: var(--gs-dur, 3s) !important;
+    animation-delay: var(--gs-delay, 0s) !important;
+    animation-iteration-count: infinite !important;
   }
 }
 

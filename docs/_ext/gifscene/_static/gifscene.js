@@ -83,6 +83,15 @@
     medium: { pieces: 1, speed: 1 },
     heavy: { pieces: 2.2, speed: 1.5 }
   };
+
+  // Wind levels: how many pieces, how fast, streak length and thickness (px, shortest or
+  // thinnest plus a random extra) and whether sand blows (off at every level, so the wind
+  // is lines only). Thin lines look best.
+  var WIND = {
+    light: { pieces: 10, speed: 0.3, len: 30, lenRange: 40, thick: 1, thickRange: 1, sand: false },
+    medium: { pieces: 17, speed: 0.55, len: 60, lenRange: 110, thick: 1, thickRange: 1, sand: false },
+    heavy: { pieces: 58, speed: 1.5, len: 80, lenRange: 160, thick: 1, thickRange: 1, sand: false }
+  };
   // choices in the effect button's panel
   var EFFECT_CHOICES = [
     { level: "off", label: "Off" },
@@ -656,8 +665,15 @@
 
   // ------------------------------------------------------------------ effects
 
+  // True when the computer is set to reduce motion (Windows: Settings > Accessibility > Visual
+  // effects > Animation effects off). The effect then never starts by itself; it plays only when
+  // someone chooses it from the effect button.
+  function reduceMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
   // The effect: snow (falls), bubbles (rise), confetti (falls and spins) or wind (gusts of
-  // streaks and grains of sand blowing across from left to right).
+  // streaks blowing across from left to right).
   // Open or close the effect panel (open = true/false, or leave it out to switch).
   Scene.prototype.toggleEffectPanel = function (open) {
     if (open === undefined) open = this.effectPanel.hidden;
@@ -675,7 +691,7 @@
       this.setEffect(false);
     } else if (INTENSITY[level]) {
       this.intensity = level;
-      this.setEffect(true);
+      this.setEffect(true, true);
     }
     this.toggleEffectPanel(false);
     this.effectBtn.focus();
@@ -686,12 +702,26 @@
     var state = this.effectOn ? this.intensity : "off";
     var word = state.charAt(0).toUpperCase() + state.slice(1);
     this.effectBtn.textContent = EFFECTS[this.effect].label + ": " + word;
-    this.effectBtn.title = "Choose how much " + this.effect + " (now " + state + ")";
+    this.effectBtn.title = "Choose how much " + this.effect + " (now " + state + ")" +
+      (reduceMotion() ? ". Your computer is set to reduce motion, so it only starts when you choose it here." : "");
     this.effectChoices.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.level === state); });
   };
 
-  Scene.prototype.setEffect = function (on) {
+  // Each piece's speed and start point. They are also kept as CSS variables so gifscene.css can
+  // keep a chosen effect moving when the site's reduce-motion rule stops other animations.
+  function setTiming(piece, time) {
+    var delay = -Math.random() * time + "s";
+    piece.style.animationDuration = time + "s";
+    piece.style.animationDelay = delay;
+    piece.style.setProperty("--gs-dur", time + "s");
+    piece.style.setProperty("--gs-delay", delay);
+  }
+
+  // chosen is true when the student picked it from the effect button.
+  Scene.prototype.setEffect = function (on, chosen) {
+    if (on && !chosen && reduceMotion()) on = false;
     this.effectOn = on;
+    this.effectLayer.classList.toggle("gs-fx-chosen", !!(on && chosen));
     this.effectBtn.setAttribute("aria-pressed", on);
     this.showEffectState();
     this.effectLayer.textContent = "";
@@ -701,18 +731,22 @@
     var count = Math.round(40 * level.pieces);
     var i, piece, time;
     if (effect === "wind") {
+      // Wind has its own settings: Light is a gentle breeze (a few thin, slow lines and no
+      // sand), Medium is in between, Heavy is a strong gust.
+      var wind = WIND[this.intensity] || WIND.medium;
+      count = wind.pieces;
       for (i = 0; i < count; i++) {
-        var sand = i % 3 === 0;
+        var sand = wind.sand && i % 3 === 0;
         piece = el("span", "gs-piece gs-fx-wind " + (sand ? "gs-wind-sand" : "gs-wind-streak"));
-        var len = sand ? 3 + Math.random() * 3 : (60 + Math.random() * 140) * (0.8 + 0.2 * level.speed);
-        time = (sand ? 2.5 + Math.random() * 3 : 1.4 + Math.random() * 1.8) / level.speed;
+        // Grains are 5-9 px. Streaks are short on Light and longer as the wind gets stronger.
+        var len = sand ? 5 + Math.random() * 4 : wind.len + Math.random() * wind.lenRange;
+        time = (sand ? 2.5 + Math.random() * 3 : 1.4 + Math.random() * 1.8) / wind.speed;
         piece.style.top = 4 + Math.random() * 92 + "%";
         piece.style.width = len + "px";
-        piece.style.height = (sand ? len : 2 + Math.random() * 2) + "px";
-        piece.style.animationDuration = time + "s";
-        piece.style.animationDelay = -Math.random() * time + "s";
-        piece.style.setProperty("--gs-lift", (Math.random() * 40 - 20) * level.speed + "px");
-        piece.style.setProperty("--gs-o", (sand ? 0.7 : 0.55) + Math.random() * 0.3);
+        piece.style.height = (sand ? len : wind.thick + Math.random() * wind.thickRange) + "px";
+        setTiming(piece, time);
+        piece.style.setProperty("--gs-lift", (Math.random() * 40 - 20) * wind.speed + "px");
+        piece.style.setProperty("--gs-o", (sand ? 0.85 : 0.75) + Math.random() * 0.15);
         this.effectLayer.appendChild(piece);
       }
       return;
@@ -727,8 +761,7 @@
       piece.style.width = size + "px";
       piece.style.height = (effect === "confetti" ? size * 0.5 : size) + "px";
       piece.style.opacity = 0.5 + Math.random() * 0.5;
-      piece.style.animationDuration = time + "s";
-      piece.style.animationDelay = -Math.random() * time + "s";
+      setTiming(piece, time);
       piece.style.setProperty("--gs-drift", (Math.random() * 60 - 30) * level.speed + "px");
       if (effect === "confetti") piece.style.background = colours[i % colours.length];
       this.effectLayer.appendChild(piece);
